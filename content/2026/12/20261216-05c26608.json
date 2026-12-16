@@ -1,0 +1,29 @@
+{
+  "id": "20261216-05c26608",
+  "published": "2026-12-16T00:54+09:00",
+  "added": "2026-12-16T15:40+09:00",
+  "title": "Ledger、ハードウェアウォレットの乱数生成の不具合を公表",
+  "summary": [
+    "OSの乱数生成に偏りがあり秘密鍵が復元される恐れがあった。",
+    "同社はすでに原因の特定と影響範囲の調査を行っている。",
+    "利用者に対して適切な対応と注意を呼びかけている。"
+  ],
+  "why": "資産の保管に直結するハードウェアウォレットのセキュリティ問題であり、全ユーザーが確認すべき情報です。",
+  "term": {
+    "word": "秘密鍵",
+    "meaning": "暗号資産の所有権を証明し、送金を行うために必要なパスワードのような文字列。"
+  },
+  "importance": 3,
+  "category": "tech",
+  "tags": [
+    "Ledger",
+    "ウォレット",
+    "セキュリティ"
+  ],
+  "source_name": "Decrypt",
+  "source_url": "https://decrypt.co/385155/ledger-traces-bitcoin-taproot-key-flaw-to-randomness-bug-affecting-eight-apps",
+  "original_title": "Ledger Traces Bitcoin Taproot Key Flaw to Randomness Bug, Affecting Eight Apps",
+  "batch": "2026-12-16-noon",
+  "coin": null,
+  "image": null
+}

@@ -1,40 +1,40 @@
 {
-  "updated": "2026-12-16T15:01+09:00",
+  "updated": "2026-12-16T15:40+09:00",
   "coins": [
     {
       "id": "bitcoin",
       "symbol": "BTC",
       "name": "ビットコイン",
-      "jpy": 7245059,
-      "change_24h": 0.99
+      "jpy": 7193192,
+      "change_24h": 0.96
     },
     {
       "id": "ethereum",
       "symbol": "ETH",
       "name": "イーサリアム",
-      "jpy": 227547,
-      "change_24h": 2.45
+      "jpy": 225884,
+      "change_24h": 1.86
     },
     {
       "id": "ripple",
       "symbol": "XRP",
       "name": "エックスアールピー",
-      "jpy": 120.07,
-      "change_24h": 0.68
+      "jpy": 119.69,
+      "change_24h": 0.29
     },
     {
       "id": "solana",
       "symbol": "SOL",
       "name": "ソラナ",
-      "jpy": 9029.05,
-      "change_24h": 1.4
+      "jpy": 8973.25,
+      "change_24h": 0.52
     },
     {
       "id": "dogecoin",
       "symbol": "DOGE",
       "name": "ドージコイン",
-      "jpy": 7.21,
-      "change_24h": -0.54
+      "jpy": 7.16,
+      "change_24h": -0.99
     }
   ]
 }

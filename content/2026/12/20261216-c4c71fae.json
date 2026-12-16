@@ -1,0 +1,33 @@
+{
+  "id": "20261216-c4c71fae",
+  "published": "2026-12-16T04:10+09:00",
+  "added": "2026-12-16T15:40+09:00",
+  "title": "イーサリアム、ステーキング出金の高速化テストを実施",
+  "summary": [
+    "次期アップグレードで出金容量が5倍以上に増える可能性がある。",
+    "現在多くのETHが引き出し待ちの状態となっている。",
+    "市場価格への影響についてアナリストが動向を注視している。"
+  ],
+  "why": "ネットワークの利便性向上やイーサリアムの需給バランスに直接関わるため、保有者にとって重要です。",
+  "term": {
+    "word": "ステーキング",
+    "meaning": "暗号資産をネットワークに預けてブロックチェーンの維持に協力し、報酬を得る仕組み。"
+  },
+  "importance": 2,
+  "category": "tech",
+  "tags": [
+    "Ethereum",
+    "ステーキング",
+    "アップグレード"
+  ],
+  "source_name": "Cointelegraph",
+  "source_url": "https://cointelegraph.com/news/ethereum-tests-faster-staking-exits-2b-eth-awaits-withdrawal?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+  "original_title": "Ethereum tests faster staking exits as $2B in ETH awaits withdrawal",
+  "batch": "2026-12-16-noon",
+  "coin": {
+    "symbol": "ETH",
+    "name": "イーサリアム",
+    "change_24h": 1.86
+  },
+  "image": null
+}
