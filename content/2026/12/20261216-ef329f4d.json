@@ -1,0 +1,33 @@
+{
+  "id": "20261216-ef329f4d",
+  "published": "2026-12-16T22:15+09:00",
+  "added": "2026-12-16T23:16+09:00",
+  "title": "イーサリアム、出金待ち150万ETH突破もステーキングは堅調",
+  "summary": [
+    "イーサリアムの出金待ちが150万ETHに達したと判明した。",
+    "グラムステルダム・アップグレードで出金時間が短縮される見込み。",
+    "大量の出金待ちがある中でもステーキング自体は堅調を維持している。"
+  ],
+  "why": "ネットワークのアップグレードによる出金遅延の改善期待は、長期的な保有者の安心感につながるため重要です。",
+  "term": {
+    "word": "ステーキング",
+    "meaning": "暗号資産をネットワークに預けて報酬を得る仕組みのこと。"
+  },
+  "importance": 2,
+  "category": "altcoin",
+  "tags": [
+    "Ethereum",
+    "ステーキング",
+    "アップグレード"
+  ],
+  "source_name": "Cointelegraph",
+  "source_url": "https://cointelegraph.com/news/ethereum-staking-holds-up-exit-queue-figment?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+  "original_title": "Ethereum staking holds up despite 1.5M ETH exit queue: Figment",
+  "batch": "2026-12-16-pm",
+  "coin": {
+    "symbol": "ETH",
+    "name": "イーサリアム",
+    "change_24h": -1.53
+  },
+  "image": "2026/12/20261216-ef329f4d.jpg"
+}

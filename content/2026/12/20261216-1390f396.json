@@ -1,0 +1,29 @@
+{
+  "id": "20261216-1390f396",
+  "published": "2026-12-16T19:26+09:00",
+  "added": "2026-12-16T23:16+09:00",
+  "title": "ZKsync、プロトコルアップグレードの投票義務化を廃止へ",
+  "summary": [
+    "ZKsyncはプロトコルアップグレードの仕組み変更を提案した。",
+    "トークン保有者による必須の投票プロセスを終了する方針である。",
+    "11月のガバナンス見直しの一環として権限の移管が進められている。"
+  ],
+  "why": "プロジェクトの意思決定プロセスやガバナンスの構造変化は、エコシステムの方向性に直結するため重要です。",
+  "term": {
+    "word": "ガバナンス",
+    "meaning": "プロジェクトの方針や変更について、参加者が投票などで意思決定を行う仕組み。"
+  },
+  "importance": 1,
+  "category": "tech",
+  "tags": [
+    "ZKsync",
+    "ガバナンス",
+    "アップグレード"
+  ],
+  "source_name": "Cointelegraph",
+  "source_url": "https://cointelegraph.com/news/zksync-protocol-upgrades-pass-without-tokenholder-approval?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+  "original_title": "ZKsync votes to end mandatory tokenholder approval for protocol upgrades",
+  "batch": "2026-12-16-pm",
+  "coin": null,
+  "image": "2026/12/20261216-1390f396.jpg"
+}

@@ -1,0 +1,33 @@
+{
+  "id": "20261216-35e98de2",
+  "published": "2026-12-16T22:05+09:00",
+  "added": "2026-12-16T23:16+09:00",
+  "title": "AIの暗号理論に関する論文、ビットコインへの実質的脅威なし",
+  "summary": [
+    "AIが提案した古典アルゴリズムに関する研究結果が発表された。",
+    "ビットコインの秘密鍵を復元する実用的な近道にはならないという。",
+    "長年のセキュリティ前提に議論を呼ぶものの、直近の脅威はない。"
+  ],
+  "why": "AIによる暗号解読の可能性とビットコインのセキュリティの堅牢性を測る上で、正確な事実把握が必要だからです。",
+  "term": {
+    "word": "秘密鍵",
+    "meaning": "暗号資産の送金や管理に必要な、自分だけが知っておくべきパスワード。"
+  },
+  "importance": 2,
+  "category": "tech",
+  "tags": [
+    "Bitcoin",
+    "AI",
+    "セキュリティ"
+  ],
+  "source_name": "Cointelegraph",
+  "source_url": "https://cointelegraph.com/news/ai-paper-cryptographic-advance-no-bitcoin-threat?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+  "original_title": "AI paper claims cryptographic advance, poses no immediate Bitcoin threat",
+  "batch": "2026-12-16-pm",
+  "coin": {
+    "symbol": "BTC",
+    "name": "ビットコイン",
+    "change_24h": -3.46
+  },
+  "image": "2026/12/20261216-35e98de2.jpg"
+}

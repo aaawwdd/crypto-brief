@@ -1,0 +1,29 @@
+{
+  "id": "20261216-4ee739d2",
+  "published": "2026-12-16T20:00+09:00",
+  "added": "2026-12-16T23:16+09:00",
+  "title": "Curve Finance、ブロックオラクルにChainlinkを統合",
+  "summary": [
+    "Curve FinanceはBlock OracleにChainlinkを統合した。",
+    "LayerZeroと並行して機能する2-of-3の仕組みを採用している。",
+    "異なるプロトコル間の意見の不一致を解消するための対応となる。"
+  ],
+  "why": "DeFiプロトコル間の連携と安全性確保のためのオラクル導入は、スマートコントラクトの信頼性を支えるためです。",
+  "term": {
+    "word": "オラクル",
+    "meaning": "ブロックチェーンの外側のデータを内部に取り込むための仕組みやサービス。"
+  },
+  "importance": 1,
+  "category": "altcoin",
+  "tags": [
+    "Curve",
+    "Chainlink",
+    "DeFi"
+  ],
+  "source_name": "The Block",
+  "source_url": "https://www.theblock.co/news/defi/2026-12-16-curve-finance-chainlink-layerzero-455755",
+  "original_title": "Curve Finance integrates Chainlink into Block Oracle to work alongside LayerZero",
+  "batch": "2026-12-16-pm",
+  "coin": null,
+  "image": "2026/12/20261216-4ee739d2.jpg"
+}

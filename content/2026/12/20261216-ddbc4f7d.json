@@ -1,0 +1,29 @@
+{
+  "id": "20261216-ddbc4f7d",
+  "published": "2026-12-16T23:00+09:00",
+  "added": "2026-12-16T23:16+09:00",
+  "title": "セキュライタイズのトークン化ファンド、Injectiveの担保に",
+  "summary": [
+    "Securitizeのトークン化ファンドがInjective上で利用可能になった。",
+    "一流のCLOファンドなどがDeFiの担保として活用される形となる。",
+    "現実資産の暗号資産エコシステムへの統合がさらに進んでいる。"
+  ],
+  "why": "現実世界の資産がDeFiの担保として使われることで、資本効率の向上と新たなユースケースが生まれるためです。",
+  "term": {
+    "word": "担保",
+    "meaning": "借入金の返済を保証するために、金融機関などに差し出す資産のこと。"
+  },
+  "importance": 2,
+  "category": "tech",
+  "tags": [
+    "DeFi",
+    "RWA",
+    "Injective"
+  ],
+  "source_name": "The Block",
+  "source_url": "https://www.theblock.co/news/business/2026-12-16-securitize-injective-tokenized-funds-hinc-stac-scope-455710",
+  "original_title": "Securitize’s tokenized funds can now be used as DeFi collateral on Injective",
+  "batch": "2026-12-16-pm",
+  "coin": null,
+  "image": "2026/12/20261216-ddbc4f7d.jpg"
+}

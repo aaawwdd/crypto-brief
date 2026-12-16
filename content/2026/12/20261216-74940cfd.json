@@ -1,0 +1,29 @@
+{
+  "id": "20261216-74940cfd",
+  "published": "2026-12-16T22:01+09:00",
+  "added": "2026-12-16T23:16+09:00",
+  "title": "コインベース、ブラックロックのETF連動トークンをBaseで提供",
+  "summary": [
+    "コインベースはBlackRockのETFに連動するトークンを導入した。",
+    "国債や金、国際株式など11のiSharesファンドが含まれている。",
+    "対象となる米国外の投資家が24時間取引できるようになる。"
+  ],
+  "why": "伝統的な金融資産とブロックチェーンの融合が進み、DeFiでの投資選択肢が大きく広がるため重要です。",
+  "term": {
+    "word": "ETF",
+    "meaning": "上場投資信託のことで、証券取引所で株のように売買できる商品。"
+  },
+  "importance": 2,
+  "category": "etf",
+  "tags": [
+    "Coinbase",
+    "BlackRock",
+    "ETF"
+  ],
+  "source_name": "Decrypt",
+  "source_url": "https://decrypt.co/385223/coinbase-blackrock-etfs-base-lineup",
+  "original_title": "From Apple Shares to Treasuries: Coinbase Adds BlackRock ETFs to Its Base Lineup",
+  "batch": "2026-12-16-pm",
+  "coin": null,
+  "image": "2026/12/20261216-74940cfd.jpg"
+}
