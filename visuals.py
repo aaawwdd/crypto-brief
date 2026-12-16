@@ -85,7 +85,7 @@ def article_visual(a, site_name):
 def briefing_visual(b, site_name):
     """まとめ用: 実際の24時間変動率の棒グラフ。"""
     uid = "b" + b["id"].replace("-", "")
-    title = "MORNING BRIEF" if b["slot"] == "am" else "EVENING BRIEF"
+    title = {"am": "MORNING BRIEF", "noon": "MIDDAY BRIEF"}.get(b["slot"], "EVENING BRIEF")
     coins = b.get("prices") or []
     rows = []
     if coins:
