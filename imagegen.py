@@ -58,11 +58,11 @@ PERSON_WORDS = re.compile(
 
 # ---------------------------------------------------------------- 設定
 def ai_enabled():
-    return bool(os.environ.get("CF_ACCOUNT_ID") and os.environ.get("CF_API_TOKEN") and Image)
+    return bool(_env("CF_ACCOUNT_ID") and _env("CF_API_TOKEN") and Image)
 
 
 def r2_enabled():
-    return all(os.environ.get(k) for k in ("R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "R2_BUCKET", "CF_ACCOUNT_ID"))
+    return all(_env(k) for k in ("R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "R2_BUCKET", "CF_ACCOUNT_ID"))
 
 
 def font(size, weight="Bold"):
@@ -83,15 +83,32 @@ def safe_prompt(prompt, category):
     return f"{prompt}, {STYLE}"
 
 
-def generate_background(prompt):
-    acct, token = os.environ["CF_ACCOUNT_ID"], os.environ["CF_API_TOKEN"]
+def _env(name):
+    return (os.environ.get(name) or "").strip()
+
+
+def _call_workers_ai(body):
+    acct, token = _env("CF_ACCOUNT_ID"), _env("CF_API_TOKEN")
     url = f"https://api.cloudflare.com/client/v4/accounts/{acct}/ai/run/@cf/black-forest-labs/flux-1-schnell"
-    body = json.dumps({"prompt": prompt, "steps": 4, "seed": random.randint(1, 2**31 - 1)}).encode()
-    req = urllib.request.Request(url, data=body, headers={
+    req = urllib.request.Request(url, data=json.dumps(body).encode(), headers={
         "Authorization": f"Bearer {token}", "Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=90) as r:
-        ctype = r.headers.get("Content-Type", "")
-        raw = r.read()
+    try:
+        with urllib.request.urlopen(req, timeout=90) as r:
+            return r.headers.get("Content-Type", ""), r.read()
+    except urllib.error.HTTPError as e:
+        detail = e.read().decode("utf-8", "ignore")[:400]
+        raise RuntimeError(f"HTTP {e.code}: {detail}") from None
+
+
+def generate_background(prompt):
+    body = {"prompt": prompt[:2000], "steps": 4, "seed": random.randint(1, 2**31 - 1)}
+    try:
+        ctype, raw = _call_workers_ai(body)
+    except RuntimeError as e:
+        if "HTTP 400" not in str(e):
+            raise
+        print(f"[info] 1回目の画像生成エラー、設定を変えて再試行します: {e}")
+        ctype, raw = _call_workers_ai({"prompt": prompt[:2000]})   # 最小限の指定で再試行
     if ctype.startswith("image/"):
         return Image.open(io.BytesIO(raw)).convert("RGB")
     data = json.loads(raw)
@@ -212,10 +229,10 @@ def store(key, data):
         import boto3  # R2 を使う時だけ必要
         s3 = boto3.client(
             "s3", region_name="auto",
-            endpoint_url=f"https://{os.environ['CF_ACCOUNT_ID']}.r2.cloudflarestorage.com",
-            aws_access_key_id=os.environ["R2_ACCESS_KEY_ID"],
-            aws_secret_access_key=os.environ["R2_SECRET_ACCESS_KEY"])
-        s3.put_object(Bucket=os.environ["R2_BUCKET"], Key=key, Body=data, ContentType="image/jpeg",
+            endpoint_url=f"https://{_env('CF_ACCOUNT_ID')}.r2.cloudflarestorage.com",
+            aws_access_key_id=_env("R2_ACCESS_KEY_ID"),
+            aws_secret_access_key=_env("R2_SECRET_ACCESS_KEY"))
+        s3.put_object(Bucket=_env("R2_BUCKET"), Key=key, Body=data, ContentType="image/jpeg",
                       CacheControl="public, max-age=31536000, immutable")
     else:
         p = IMAGES_DIR / key
