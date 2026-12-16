@@ -1,0 +1,347 @@
+"""
+ニュースを集めて、AIで日本語の3行要約と画像を作り、content/ に保存する。
+
+使い方:
+  python update.py          本番(GEMINI_API_KEY が必要)
+  python update.py --demo   通信なしでサンプル記事を作る(見た目の確認用)
+
+終了コード: 0=成功 / 3=AI要約に失敗(価格だけ更新。GitHubからメールで通知される)
+"""
+import hashlib
+import html
+import json
+import os
+import re
+import sys
+import urllib.error
+import urllib.request
+import xml.etree.ElementTree as ET
+from datetime import datetime, timedelta
+from email.utils import parsedate_to_datetime
+
+sys.path.insert(0, os.path.dirname(__file__))
+from common import (BRIEFING_DIR, CONTENT_DIR, DATA_DIR, JST, load_articles,  # noqa: E402
+                    load_config, now_jst, read_json, write_json)
+from headline import enforce_headline_rules  # noqa: E402
+from visuals import detect_coin  # noqa: E402
+import imagegen  # noqa: E402
+
+UA = "Mozilla/5.0 (compatible; crypto-brief-bot/1.0)"
+SEEN_PATH = DATA_DIR / "seen.json"
+PRICES_PATH = DATA_DIR / "prices.json"
+MAX_AGE_HOURS = 36   # これより古いニュースは扱わない
+
+
+class AIError(Exception):
+    pass
+
+
+# ---------------------------------------------------------------- 通信
+def http_get(url, timeout=20):
+    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read()
+
+
+def http_post_json(url, payload, headers, timeout=120):
+    data = json.dumps(payload).encode("utf-8")
+    req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json", **headers})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+
+# ---------------------------------------------------------------- RSS
+def clean_text(s, limit=600):
+    s = re.sub(r"<[^>]+>", " ", s or "")
+    s = html.unescape(s)
+    s = re.sub(r"\s+", " ", s).strip()
+    return s[:limit]
+
+
+def parse_date(s):
+    if not s:
+        return now_jst()
+    try:
+        d = parsedate_to_datetime(s)
+    except (TypeError, ValueError):
+        try:
+            d = datetime.fromisoformat(s.replace("Z", "+00:00"))
+        except ValueError:
+            return now_jst()
+    if d.tzinfo is None:
+        d = d.replace(tzinfo=JST)
+    return d.astimezone(JST)
+
+
+def fetch_feed(feed):
+    """RSS 2.0 と Atom の両方に対応。"""
+    try:
+        root = ET.fromstring(http_get(feed["url"]))
+    except (urllib.error.URLError, ET.ParseError, TimeoutError, OSError) as e:
+        print(f"[warn] {feed['name']} を取得できませんでした: {e}")
+        return []
+    items = []
+    atom = "{http://www.w3.org/2005/Atom}"
+    for it in root.iter("item"):
+        items.append({
+            "title": clean_text(it.findtext("title"), 200),
+            "link": (it.findtext("link") or "").strip(),
+            "desc": clean_text(it.findtext("description")),
+            "date": parse_date(it.findtext("pubDate")),
+            "source": feed["name"],
+        })
+    for it in root.iter(atom + "entry"):
+        link_el = it.find(atom + "link")
+        items.append({
+            "title": clean_text(it.findtext(atom + "title"), 200),
+            "link": link_el.get("href", "") if link_el is not None else "",
+            "desc": clean_text(it.findtext(atom + "summary") or it.findtext(atom + "content")),
+            "date": parse_date(it.findtext(atom + "updated") or it.findtext(atom + "published")),
+            "source": feed["name"],
+        })
+    return [i for i in items if i["title"] and i["link"].startswith("http")]
+
+
+def pick_new_items(cfg, seen):
+    """各ソースの新着(36時間以内)を、ソースが偏らないよう交互に選ぶ。"""
+    oldest = now_jst() - timedelta(hours=MAX_AGE_HOURS)
+    per_feed = []
+    for feed in cfg["feeds"]:
+        items = [i for i in fetch_feed(feed) if i["link"] not in seen and i["date"] >= oldest]
+        items.sort(key=lambda i: i["date"], reverse=True)
+        per_feed.append(items)
+        print(f"  {feed['name']}: 新着 {len(items)} 件")
+
+    # AIが重複や宣伝記事を除外するので、少し多めに候補を渡す
+    limit = cfg["max_articles_per_run"] + 4
+    picked, titles = [], set()
+    while len(picked) < limit and any(per_feed):
+        for items in per_feed:
+            if items and len(picked) < limit:
+                it = items.pop(0)
+                key = re.sub(r"\W", "", it["title"].lower())[:60]
+                if key not in titles:
+                    titles.add(key)
+                    picked.append(it)
+    return picked
+
+
+# ---------------------------------------------------------------- 価格
+def fetch_prices(cfg):
+    ids = ",".join(c["id"] for c in cfg["coins"])
+    url = ("https://api.coingecko.com/api/v3/simple/price"
+           f"?ids={ids}&vs_currencies=jpy&include_24hr_change=true")
+    key = os.environ.get("COINGECKO_API_KEY")
+    if key:
+        url += f"&x_cg_demo_api_key={key}"
+    try:
+        raw = json.loads(http_get(url))
+    except (urllib.error.URLError, json.JSONDecodeError, TimeoutError, OSError) as e:
+        print(f"[warn] 価格を取得できませんでした: {e}")
+        return read_json(PRICES_PATH)
+    coins = []
+    for c in cfg["coins"]:
+        d = raw.get(c["id"], {})
+        if "jpy" in d:
+            coins.append({**c, "jpy": d["jpy"], "change_24h": round(d.get("jpy_24h_change") or 0, 2)})
+    if not coins:
+        return read_json(PRICES_PATH)
+    return {"updated": now_jst().isoformat(timespec="minutes"), "coins": coins}
+
+
+# ---------------------------------------------------------------- AI要約
+PROMPT = """あなたは日本の暗号資産ニュースサイト「{site}」の編集者です。
+忙しい日本の会社員が通勤中に読む、短くて信頼できるニュース要約を作ります。
+
+# 現在の価格(24時間変動率)
+{prices}
+
+# 選別(とても重要)
+次のものは "skip": true にして要約しない:
+- 宣伝・プレスリリース・スポンサー記事、「今買うべきコイン○選」「価格予想」のような記事
+- 下の「最近掲載した記事」と同じ出来事を扱うもの、または今回の候補同士で重複するもの(良い方だけ残す)
+- 日本の読者にとって価値が低いもの
+残す記事は最大 {limit} 本。
+
+# 見出しの強さのルール(必ず守る)
+値動きを表す言葉は、上の実際の変動率に合わせること。
+- 2%未満: 「横ばい」「小動き」 / 2〜5%: 「上昇」「下落」 / 5〜10%: 「急騰」「急落」 / 10%以上: 「暴騰」「暴落」
+価格に触れないニュースでは値動きの言葉を使わない。
+
+# 見出しのコツ
+- 30文字前後。数字・疑問形・【速報】などで興味を引く
+  例:「ビットコイン、1日で7%急落 どこまで下がる?」「仮想通貨の税金20%へ 結局いつから?」
+- 禁止: 売買を勧める表現(今すぐ買え、買い時、売り時)、断定的な予想(確実、必ず)、事実と違う誇張
+
+# 要約のルール
+- "summary": 3行。1行40〜60文字。体言止めや「〜した」で簡潔に
+- "why": なぜ重要か・日本の読者への影響を1文(60文字以内)
+- "term": 初心者がつまずきそうな用語が1つあれば {{"word": "用語", "meaning": "40文字以内の説明"}}。なければ null
+- 元記事の文章をそのまま訳さず、自分の言葉でまとめる。元の情報にない数字や事実を足さない
+- "importance": 1〜3(3=市場全体や日本の規制に関わる大ニュース、1=小さな話題)
+
+# 画像の指示 "image_prompt"(英語)
+記事の内容を象徴する、報道写真風のシーンを英語で1文。
+- 実在の人物名・人物・顔は絶対に入れない(物・建物・風景・抽象で表現する)
+- 文字・ロゴ・旗の細部は入れない
+- 例: "a stack of gold coins on a dark trading desk with red market screens in the background"
+
+# 出力(JSONのみ)
+{{
+  "articles": [
+    {{"index": 元の番号, "skip": false, "title": "興味を引く見出し", "plain_title": "事実だけの落ち着いた見出し(予備)",
+      "summary": ["1行目", "2行目", "3行目"], "why": "…", "term": null, "importance": 2,
+      "category": {categories} のどれか1つ, "tags": ["最大3つ"], "image_prompt": "…"}}
+  ],
+  "briefing": {{"headline": "今回のまとめの見出し(30文字前後)", "lines": ["全体の流れを3行で", "", ""]}}
+}}
+
+# 最近掲載した記事(重複チェック用)
+{recent}
+
+# 今回の候補
+{news}
+"""
+
+
+def format_prices(prices):
+    if not prices:
+        return "(取得できず。値動きの言葉は使わないこと)"
+    return "\n".join(f"- {c['name']}({c['symbol']}): {c['jpy']:,.0f}円 / {c['change_24h']:+.2f}%"
+                     for c in prices["coins"])
+
+
+def summarize_with_gemini(cfg, items, prices):
+    key = os.environ.get("GEMINI_API_KEY")
+    if not key:
+        raise AIError("GEMINI_API_KEY が設定されていません。README の手順を確認してください。")
+    recent = "\n".join(f"- {a['original_title']}" for a in load_articles()[:40]) or "(なし)"
+    news = "\n\n".join(f"[{n}] {it['title']}\n出典: {it['source']}\n概要: {it['desc'] or '(なし)'}"
+                       for n, it in enumerate(items))
+    prompt = PROMPT.format(site=cfg["site_name"], prices=format_prices(prices), news=news, recent=recent,
+                           limit=cfg["max_articles_per_run"], categories=list(cfg["categories"].keys()))
+    model = os.environ.get("GEMINI_MODEL") or cfg.get("gemini_model", "gemini-2.5-flash")
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+    payload = {"contents": [{"parts": [{"text": prompt}]}],
+               "generationConfig": {"responseMimeType": "application/json", "temperature": 0.6}}
+    try:
+        res = http_post_json(url, payload, {"x-goog-api-key": key})
+        return json.loads(res["candidates"][0]["content"]["parts"][0]["text"])
+    except urllib.error.HTTPError as e:
+        raise AIError(f"Gemini API エラー {e.code}: {e.read().decode('utf-8', 'ignore')[:400]}")
+    except (urllib.error.URLError, TimeoutError, OSError) as e:
+        raise AIError(f"Gemini に接続できませんでした: {e}")
+    except (KeyError, IndexError, json.JSONDecodeError) as e:
+        raise AIError(f"Gemini の返答を読めませんでした: {e}")
+
+
+# ---------------------------------------------------------------- 保存
+def slot_of(now):
+    return "am" if now.hour < 11 else "noon" if now.hour < 16 else "pm"
+
+
+def to_importance(v):
+    try:
+        return max(1, min(3, int(v)))
+    except (TypeError, ValueError):
+        return 1
+
+
+def save_results(cfg, items, ai, prices):
+    now = now_jst()
+    batch_id = f"{now:%Y-%m-%d}-{slot_of(now)}"
+    coins = prices["coins"] if prices else []
+    saved = []
+    for a in ai.get("articles", []):
+        if a.get("skip") or len(saved) >= cfg["max_articles_per_run"]:
+            continue
+        try:
+            it = items[int(a["index"])]
+        except (KeyError, ValueError, IndexError, TypeError):
+            continue
+        summary = [s.strip() for s in a.get("summary", []) if isinstance(s, str) and s.strip()][:3]
+        if len(summary) < 2:
+            continue
+        title = enforce_headline_rules(a.get("title", ""), a.get("plain_title") or it["title"], prices, cfg)
+        coin = detect_coin(title, coins)
+        term = a.get("term") if isinstance(a.get("term"), dict) and a["term"].get("word") else None
+        article = {
+            "id": f"{now:%Y%m%d}-{hashlib.sha1(it['link'].encode()).hexdigest()[:8]}",
+            "published": it["date"].isoformat(timespec="minutes"),
+            "added": now.isoformat(timespec="minutes"),
+            "title": title,
+            "summary": summary,
+            "why": (a.get("why") or "").strip()[:90] or None,
+            "term": term,
+            "importance": to_importance(a.get("importance")),
+            "category": a.get("category") if a.get("category") in cfg["categories"] else "market",
+            "tags": [t for t in a.get("tags", []) if isinstance(t, str)][:3],
+            "source_name": it["source"],
+            "source_url": it["link"],
+            "original_title": it["title"],
+            "batch": batch_id,
+            # 画像に載せる、記事作成時点のコインの実際の変動率
+            "coin": ({"symbol": coin["symbol"], "name": coin["name"], "change_24h": coin["change_24h"]}
+                     if coin else None),
+            "image": None,
+        }
+        article["image"] = imagegen.make_article_image(article, a.get("image_prompt"), cfg["site_name"])
+        write_json(CONTENT_DIR / f"{now:%Y}" / f"{now:%m}" / f"{article['id']}.json", article)
+        saved.append(article["id"])
+        print(f"  ✓ {title}{'  [画像あり]' if article['image'] else ''}")
+
+    b = ai.get("briefing") or {}
+    if saved and b.get("headline"):
+        brief = {
+            "id": batch_id, "date": f"{now:%Y-%m-%d}", "slot": slot_of(now),
+            "created": now.isoformat(timespec="minutes"),
+            "headline": enforce_headline_rules(b["headline"], "今回のニュースまとめ", prices, cfg),
+            "lines": [s for s in b.get("lines", []) if isinstance(s, str) and s.strip()][:3],
+            "article_ids": saved, "prices": coins,
+        }
+        brief["image"] = imagegen.make_briefing_image(brief, cfg["site_name"])
+        write_json(BRIEFING_DIR / f"{batch_id}.json", brief)
+    return saved
+
+
+def main():
+    cfg = load_config()
+    if "--demo" in sys.argv:
+        from demo import make_demo
+        make_demo(cfg)
+        return 0
+
+    print("価格を取得中…")
+    prices = fetch_prices(cfg)
+    if prices:
+        write_json(PRICES_PATH, prices)
+
+    removed = imagegen.prune_local_images(cfg.get("image_keep_days", 90))
+    if removed:
+        print(f"古い画像を {removed} 枚削除しました")
+    print("AI画像:", "ON" if imagegen.ai_enabled() else "OFF(SVGで表示)",
+          "/ 保存先:", "R2" if imagegen.r2_enabled() else "リポジトリ")
+
+    print("ニュースを取得中…")
+    seen_list = read_json(SEEN_PATH, [])
+    items = pick_new_items(cfg, set(seen_list))
+    if not items:
+        print("新しいニュースはありませんでした。")
+        return 0
+
+    print(f"{len(items)} 件をAIで選別・要約中…")
+    try:
+        ai = summarize_with_gemini(cfg, items, prices)
+    except AIError as e:
+        print(f"[error] {e}")
+        return 3
+    saved = save_results(cfg, items, ai, prices)
+
+    seen_list += [i["link"] for i in items]       # スキップしたものも再度候補にしない
+    write_json(SEEN_PATH, seen_list[-5000:])
+    print(f"保存しました: {len(saved)} 件(候補 {len(items)} 件)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
