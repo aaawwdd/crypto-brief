@@ -1,0 +1,29 @@
+{
+  "id": "20261216-6d5b419c",
+  "published": "2026-12-16T13:23+09:00",
+  "added": "2026-12-16T15:01+09:00",
+  "title": "Tornado Cash開発者、1月8日に無罪申し立ての裁定へ",
+  "summary": [
+    "米国の裁判所がトルネードキャッシュ開発者の審理を予定している",
+    "無罪の申し立てに対する判断が1月8日下される見通しである",
+    "無許可の送金ビジネス運営の罪などで陪審員による評決が行われた"
+  ],
+  "why": "プライバシーツールと法規制の境界線に関する裁判であり、業界全体の法的リスクを占う重要事項です。",
+  "term": {
+    "word": "トルネードキャッシュ",
+    "meaning": "ブロックチェーン上の取引履歴を曖昧にしプライバシーを強化する匿名化ツール。"
+  },
+  "importance": 3,
+  "category": "regulation",
+  "tags": [
+    "規制",
+    "裁判",
+    "プライバシー"
+  ],
+  "source_name": "The Block",
+  "source_url": "https://www.theblock.co/news/regulation/2026-12-15-us-court-jan-8-oral-ruling-tornado-cash-roman-storm-455725",
+  "original_title": "US court schedules Jan. 8 oral ruling on Tornado Cash developer Roman Storm’s motion for acquittal",
+  "batch": "2026-12-16-noon",
+  "coin": null,
+  "image": null
+}

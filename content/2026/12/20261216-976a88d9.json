@@ -1,0 +1,26 @@
+{
+  "id": "20261216-976a88d9",
+  "published": "2026-12-16T05:46+09:00",
+  "added": "2026-12-16T15:01+09:00",
+  "title": "Zcash、次期ネットワークアップグレードで耐量子性へ",
+  "summary": [
+    "Zcash財団が新バージョン「Zebra 8.0.0」をリリースした",
+    "ネットワークのアップグレードで耐量子署名を導入する方針だ",
+    "古いシールドプールを段階的に廃止しセキュリティを高める"
+  ],
+  "why": "プライバシーコインの代表格がいち早く量子対策に動き出しており、他チェーンへの影響も注目されます。",
+  "term": null,
+  "importance": 2,
+  "category": "altcoin",
+  "tags": [
+    "Zcash",
+    "アップグレード",
+    "プライバシー"
+  ],
+  "source_name": "Decrypt",
+  "source_url": "https://decrypt.co/385211/zcash-quantum-resistant-upgrade-mainnet",
+  "original_title": "Zcash Is Preparing to Go Quantum-Resistant: Here's How",
+  "batch": "2026-12-16-noon",
+  "coin": null,
+  "image": null
+}

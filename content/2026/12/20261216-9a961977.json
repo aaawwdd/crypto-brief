@@ -1,0 +1,30 @@
+{
+  "id": "20261216-9a961977",
+  "published": "2026-12-16T10:55+09:00",
+  "added": "2026-12-16T15:01+09:00",
+  "title": "急ぐと危険？イーサリアム開発者が警告する量子対策",
+  "summary": [
+    "耐量子ウォレットへの急速な移行にはリスクがあると指摘された",
+    "ユーザーが誤って自身の資金にアクセスできなくなる恐れがある",
+    "慎重な検証なしの移行はかえって危険だとの見解が示された"
+  ],
+  "why": "技術的な安全性を急ぐあまり、ユーザー自身が資金を失うリスクに対する注意喚起として重要です。",
+  "term": null,
+  "importance": 2,
+  "category": "tech",
+  "tags": [
+    "イーサリアム",
+    "ウォレット",
+    "セキュリティ"
+  ],
+  "source_name": "Cointelegraph",
+  "source_url": "https://cointelegraph.com/news/rushing-to-quantum-safe-wallets-isnt-worth-the-risk-ethereum-dev-says?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+  "original_title": "Rushing to quantum-safe wallets isn’t worth the risk, Ethereum dev says",
+  "batch": "2026-12-16-noon",
+  "coin": {
+    "symbol": "ETH",
+    "name": "イーサリアム",
+    "change_24h": 2.45
+  },
+  "image": null
+}

@@ -1,0 +1,33 @@
+{
+  "id": "20261216-74b529dc",
+  "published": "2026-12-16T08:00+09:00",
+  "added": "2026-12-16T15:01+09:00",
+  "title": "ビットコインを量子から守る？エール大の新しい対策",
+  "summary": [
+    "エール大の暗号研究者がビットコインの新手法を発表した",
+    "合意形成を変更せずに二重のロックを追加する仕組みである",
+    "将来の量子コンピューターの脅威への対策として注目される"
+  ],
+  "why": "ビットコインの長期的な安全性に関わる重要な技術的提案であり、将来のプロトコル変更の議論に影響を与えます。",
+  "term": {
+    "word": "耐量子性",
+    "meaning": "強力な量子コンピューターによる暗号解読の試みに耐えられるセキュリティ性能のこと。"
+  },
+  "importance": 2,
+  "category": "bitcoin",
+  "tags": [
+    "ビットコイン",
+    "セキュリティ",
+    "量子コンピューター"
+  ],
+  "source_name": "Bitcoin Magazine",
+  "source_url": "https://bitcoinmagazine.com/videos/yale-cryptographer-reveals-new-method-to-make-your-bitcoin-quantum-safe",
+  "original_title": "Yale Cryptographer Reveals New Method to Make Your Bitcoin Quantum-Safe",
+  "batch": "2026-12-16-noon",
+  "coin": {
+    "symbol": "BTC",
+    "name": "ビットコイン",
+    "change_24h": 0.99
+  },
+  "image": null
+}
