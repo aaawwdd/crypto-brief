@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /search/
+Sitemap: https://crypto-brief.pages.dev/sitemap.xml
+Sitemap: https://crypto-brief.pages.dev/sitemap-news.xml
