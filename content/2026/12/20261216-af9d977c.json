@@ -1,0 +1,33 @@
+{
+  "id": "20261216-af9d977c",
+  "published": "2026-12-15T20:50+09:00",
+  "added": "2026-12-16T15:47+09:00",
+  "title": "ヴィタリック氏、AIの脅威に備えイーサリアムのセキュリティ強化を提案",
+  "summary": [
+    "イーサリアム共同創業者が将来の安全性を訴えた",
+    "AI技術の急速な進化を見据えたアップグレードが必要",
+    "従来の128ビットから将来的な移行を検討"
+  ],
+  "why": "将来的なネットワークの安全性と技術的進化の方向性を示す重要な提案だからです。",
+  "term": {
+    "word": "暗号学的セキュリティ",
+    "meaning": "データを保護するために使われる暗号の強度や耐性を表す指標。"
+  },
+  "importance": 2,
+  "category": "tech",
+  "tags": [
+    "Ethereum",
+    "AI",
+    "セキュリティ"
+  ],
+  "source_name": "Decrypt",
+  "source_url": "https://decrypt.co/385131/vitalik-buterin-says-ethereum-should-move-to-160-bit-security-as-ai-threat-looms",
+  "original_title": "Vitalik Buterin Says Ethereum Should Move to 160-Bit Security as AI Threat Looms",
+  "batch": "2026-12-16-noon",
+  "coin": {
+    "symbol": "ETH",
+    "name": "イーサリアム",
+    "change_24h": 2.56
+  },
+  "image": "2026/12/20261216-af9d977c.jpg"
+}

@@ -1,0 +1,29 @@
+{
+  "id": "20261216-2e38e20f",
+  "published": "2026-12-16T02:38+09:00",
+  "added": "2026-12-16T15:47+09:00",
+  "title": "グーグルクラウド、ブロックチェーンノードサービスを終了へ",
+  "summary": [
+    "大手IT企業のグーグルクラウドが関連サービスを停止へ",
+    "デジタル資産チーム設立から4年での方針転換となる",
+    "開発者向けのインフラ提供に影響が出る見込み"
+  ],
+  "why": "大手テック企業のインフラ撤退は、暗号資産開発のエコシステムに少なからず影響を与えます。",
+  "term": {
+    "word": "ノード",
+    "meaning": "ブロックチェーンネットワークに参加し、取引の検証や記録を行うコンピューター。"
+  },
+  "importance": 2,
+  "category": "tech",
+  "tags": [
+    "Google",
+    "インフラ",
+    "開発者"
+  ],
+  "source_name": "Cointelegraph",
+  "source_url": "https://cointelegraph.com/news/google-cloud-shuts-down-blockchain-node-services-institutional-push?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+  "original_title": "Google Cloud shuts down blockchain node services amid institutional push",
+  "batch": "2026-12-16-noon",
+  "coin": null,
+  "image": "2026/12/20261216-2e38e20f.jpg"
+}
