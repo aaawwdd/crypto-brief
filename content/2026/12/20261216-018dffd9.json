@@ -1,0 +1,29 @@
+{
+  "id": "20261216-018dffd9",
+  "published": "2026-12-16T03:46+09:00",
+  "added": "2026-12-16T15:27+09:00",
+  "title": "ウィズダムツリー、米SECからトークン化ETFの承認を獲得",
+  "summary": [
+    "米証券取引委員会がウィズダムツリーの新しい仕組みを容認した。",
+    "従来の株券とトークン化された株式を1対1で相互に交換できる。",
+    "伝統的な金融商品とブロックチェーン技術の融合がさらに進む形だ。"
+  ],
+  "why": "巨大な伝統金融市場でトークン化された資産の活用が進むことで、業界全体の信頼性と利便性が向上するため重要です。",
+  "term": {
+    "word": "トークン化",
+    "meaning": "株式や不動産などの実物資産の権利をブロックチェーン上のデジタルデータに変換し、取引しやすくすること。"
+  },
+  "importance": 3,
+  "category": "etf",
+  "tags": [
+    "SEC",
+    "ETF",
+    "RWA"
+  ],
+  "source_name": "Decrypt",
+  "source_url": "https://decrypt.co/385204/sec-clears-wisdomtree-etf-shares-onchain",
+  "original_title": "The SEC Just Cleared the Way for WisdomTree to Put ETF Shares Directly Onchain",
+  "batch": "2026-12-16-noon",
+  "coin": null,
+  "image": null
+}
