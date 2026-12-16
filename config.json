@@ -2,58 +2,23 @@
   "site_name": "CRYPTO BRIEF",
   "site_name_ja": "クリプトブリーフ",
   "site_tagline": "3分でわかる、暗号資産ニュース",
-  "site_url": "https://crypto-brief.tkssbj95.workers.dev",",
+  "site_url": "https://crypto-brief.tkssbj95.workers.dev",
   "update_times": "毎日 7:15 / 12:15 / 18:15 更新",
   "language": "ja",
   "feeds": [
-    {
-      "name": "CoinDesk",
-      "url": "https://www.coindesk.com/arc/outboundfeeds/rss/"
-    },
-    {
-      "name": "Cointelegraph",
-      "url": "https://cointelegraph.com/rss"
-    },
-    {
-      "name": "Decrypt",
-      "url": "https://decrypt.co/feed"
-    },
-    {
-      "name": "Bitcoin Magazine",
-      "url": "https://bitcoinmagazine.com/.rss/full/"
-    },
-    {
-      "name": "The Block",
-      "url": "https://www.theblock.co/rss.xml"
-    }
+    {"name": "CoinDesk", "url": "https://www.coindesk.com/arc/outboundfeeds/rss/"},
+    {"name": "Cointelegraph", "url": "https://cointelegraph.com/rss"},
+    {"name": "Decrypt", "url": "https://decrypt.co/feed"},
+    {"name": "Bitcoin Magazine", "url": "https://bitcoinmagazine.com/.rss/full/"},
+    {"name": "The Block", "url": "https://www.theblock.co/rss.xml"}
   ],
   "max_articles_per_run": 6,
   "coins": [
-    {
-      "id": "bitcoin",
-      "symbol": "BTC",
-      "name": "ビットコイン"
-    },
-    {
-      "id": "ethereum",
-      "symbol": "ETH",
-      "name": "イーサリアム"
-    },
-    {
-      "id": "ripple",
-      "symbol": "XRP",
-      "name": "エックスアールピー"
-    },
-    {
-      "id": "solana",
-      "symbol": "SOL",
-      "name": "ソラナ"
-    },
-    {
-      "id": "dogecoin",
-      "symbol": "DOGE",
-      "name": "ドージコイン"
-    }
+    {"id": "bitcoin", "symbol": "BTC", "name": "ビットコイン"},
+    {"id": "ethereum", "symbol": "ETH", "name": "イーサリアム"},
+    {"id": "ripple", "symbol": "XRP", "name": "エックスアールピー"},
+    {"id": "solana", "symbol": "SOL", "name": "ソラナ"},
+    {"id": "dogecoin", "symbol": "DOGE", "name": "ドージコイン"}
   ],
   "categories": {
     "bitcoin": "ビットコイン",
