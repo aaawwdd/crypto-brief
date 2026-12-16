@@ -13,6 +13,7 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -220,19 +221,32 @@ def summarize_with_gemini(cfg, items, prices):
                        for n, it in enumerate(items))
     prompt = PROMPT.format(site=cfg["site_name"], prices=format_prices(prices), news=news, recent=recent,
                            limit=cfg["max_articles_per_run"], categories=list(cfg["categories"].keys()))
-    model = os.environ.get("GEMINI_MODEL") or cfg.get("gemini_model", "gemini-2.5-flash")
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+    model = os.environ.get("GEMINI_MODEL") or cfg.get("gemini_model", "gemini-3.5-flash-lite")
     payload = {"contents": [{"parts": [{"text": prompt}]}],
                "generationConfig": {"responseMimeType": "application/json", "temperature": 0.6}}
-    try:
-        res = http_post_json(url, payload, {"x-goog-api-key": key})
-        return json.loads(res["candidates"][0]["content"]["parts"][0]["text"])
-    except urllib.error.HTTPError as e:
-        raise AIError(f"Gemini API エラー {e.code}: {e.read().decode('utf-8', 'ignore')[:400]}")
-    except (urllib.error.URLError, TimeoutError, OSError) as e:
-        raise AIError(f"Gemini に接続できませんでした: {e}")
-    except (KeyError, IndexError, json.JSONDecodeError) as e:
-        raise AIError(f"Gemini の返答を読めませんでした: {e}")
+    # 混雑(503)や一時的な制限(429)はよくあるので、少し待って自動でやり直す
+    waits = [0, 20, 60]
+    last = None
+    for attempt, wait in enumerate(waits, 1):
+        if wait:
+            print(f"  {wait}秒待ってやり直します…({attempt}/{len(waits)}回目)")
+            time.sleep(wait)
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+        try:
+            res = http_post_json(url, payload, {"x-goog-api-key": key})
+            return json.loads(res["candidates"][0]["content"]["parts"][0]["text"])
+        except urllib.error.HTTPError as e:
+            last = f"Gemini API エラー {e.code}: {e.read().decode('utf-8', 'ignore')[:400]}"
+            if e.code not in (429, 500, 502, 503, 504):
+                raise AIError(last)
+            print(f"[info] Gemini が一時的に使えません({e.code})")
+        except (urllib.error.URLError, TimeoutError, OSError) as e:
+            last = f"Gemini に接続できませんでした: {e}"
+            print(f"[info] {last}")
+        except (KeyError, IndexError, json.JSONDecodeError) as e:
+            last = f"Gemini の返答を読めませんでした: {e}"
+            print(f"[info] {last}")
+    raise AIError(last + "(次回の自動更新で、同じニュースをもう一度処理します)")
 
 
 # ---------------------------------------------------------------- 保存
