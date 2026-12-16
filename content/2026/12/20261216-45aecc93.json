@@ -1,0 +1,33 @@
+{
+  "id": "20261216-45aecc93",
+  "published": "2026-12-16T01:05+09:00",
+  "added": "2026-12-16T15:53+09:00",
+  "title": "ビットコイン保有者の6割以上が含み損に、2015年以来の水準",
+  "summary": [
+    "流通するビットコインの約60%が含み損の状態にある。",
+    "2015年以来となる高水準に達したと分析されている。",
+    "足元の相場下落が投資家の損益状況に影響を与えた。"
+  ],
+  "why": "現在の市場参加者の心理状態やオンチェーン上の需給バランスを把握するために重要です。",
+  "term": {
+    "word": "含み損",
+    "meaning": "保有している資産を現在の価格で売却した際に発生する損失のこと。"
+  },
+  "importance": 2,
+  "category": "bitcoin",
+  "tags": [
+    "Bitcoin",
+    "オンチェーン",
+    "市場動向"
+  ],
+  "source_name": "The Block",
+  "source_url": "https://www.theblock.co/news/markets/2026-12-15-share-bitcoin-supply-held-at-loss-11-year-high-btc-erases-first-weekly-gain-since-october-455632",
+  "original_title": "Share of bitcoin supply held at a loss hits 11-year high as BTC erases first weekly gain since October",
+  "batch": "2026-12-16-noon",
+  "coin": {
+    "symbol": "BTC",
+    "name": "ビットコイン",
+    "change_24h": 1.52
+  },
+  "image": "2026/12/20261216-45aecc93.jpg"
+}

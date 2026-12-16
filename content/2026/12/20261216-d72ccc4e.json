@@ -1,0 +1,29 @@
+{
+  "id": "20261216-d72ccc4e",
+  "published": "2026-12-15T22:17+09:00",
+  "added": "2026-12-16T15:53+09:00",
+  "title": "香港、時間外のデリバティブ取引に卸売型CBDCの活用を開始",
+  "summary": [
+    "香港で卸売型CBDCを用いた決済システムが稼働した。",
+    "時間外のデリバティブ取引をサポートする仕組み。",
+    "3月に予定される取引時間の延長に向けた基盤。"
+  ],
+  "why": "アジアにおける中央銀行デジタル通貨の具体的な実用化の進展を示す事例です。",
+  "term": {
+    "word": "卸売型CBDC",
+    "meaning": "中央銀行と金融機関の間でのみ利用される中央銀行デジタル通貨のこと。"
+  },
+  "importance": 2,
+  "category": "tech",
+  "tags": [
+    "CBDC",
+    "香港",
+    "デリバティブ"
+  ],
+  "source_name": "Cointelegraph",
+  "source_url": "https://cointelegraph.com/news/hong-kong-wholesale-cbdc-derivatives-trading?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+  "original_title": "Hong Kong taps wholesale CBDC for after-hours derivatives trading",
+  "batch": "2026-12-16-noon",
+  "coin": null,
+  "image": "2026/12/20261216-d72ccc4e.jpg"
+}

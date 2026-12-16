@@ -1,0 +1,29 @@
+{
+  "id": "20261216-29413352",
+  "published": "2026-12-15T21:49+09:00",
+  "added": "2026-12-16T15:53+09:00",
+  "title": "Ledger、秘密鍵の脆弱性の原因はOSの不具合だったと特定",
+  "summary": [
+    "Ledgerが秘密鍵に関連するプログラミングエラーを特定。",
+    "署名時に予測可能な値が生成される不具合があった。",
+    "攻撃者が秘密鍵を復元できる可能性があった問題。"
+  ],
+  "why": "多くのユーザーが利用するハードウェアウォレットのセキュリティに関わる重大な情報です。",
+  "term": {
+    "word": "秘密鍵",
+    "meaning": "暗号資産の所有権を証明し、送金などの操作を行うために必要な固有の暗号キー。"
+  },
+  "importance": 3,
+  "category": "tech",
+  "tags": [
+    "Ledger",
+    "ウォレット",
+    "セキュリティ"
+  ],
+  "source_name": "Cointelegraph",
+  "source_url": "https://cointelegraph.com/news/ledger-traces-private-key-vulnerability-operating-system-bug?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+  "original_title": "Ledger traces private key vulnerability to operating system bug",
+  "batch": "2026-12-16-noon",
+  "coin": null,
+  "image": "2026/12/20261216-29413352.jpg"
+}

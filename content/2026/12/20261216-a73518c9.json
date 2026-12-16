@@ -1,0 +1,29 @@
+{
+  "id": "20261216-a73518c9",
+  "published": "2026-12-16T01:39+09:00",
+  "added": "2026-12-16T15:53+09:00",
+  "title": "コインベース、量子コンピュータ対策のボルト機能を急ピッチで開発",
+  "summary": [
+    "コインベースが量子コンピュータ対策を加速している。",
+    "18ヶ月間の準備を経て暗号化責任者が開発を指揮。",
+    "将来の暗号解読リスクに備える取り組み。"
+  ],
+  "why": "将来の技術的脅威に対する主要取引所の具体的なセキュリティ対策の進展を示しています。",
+  "term": {
+    "word": "量子耐性",
+    "meaning": "量子コンピュータでも解読が困難とされる暗号技術やその仕組みのこと。"
+  },
+  "importance": 2,
+  "category": "tech",
+  "tags": [
+    "Coinbase",
+    "セキュリティ",
+    "量子コンピュータ"
+  ],
+  "source_name": "The Block",
+  "source_url": "https://www.theblock.co/news/ecosystems/2026-12-15-coinbase-fast-tracks-post-quantum-vault-upgrade-cryptography-chief-says-all-hands-on-deck-455628",
+  "original_title": "Coinbase fast-tracks post-quantum vault upgrade, cryptography chief says it’s ‘all hands on deck’",
+  "batch": "2026-12-16-noon",
+  "coin": null,
+  "image": "2026/12/20261216-a73518c9.jpg"
+}
