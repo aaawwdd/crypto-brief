@@ -1,0 +1,29 @@
+{
+  "id": "20261216-1f668e9a",
+  "published": "2026-12-15T07:09+09:00",
+  "added": "2026-12-16T16:23+09:00",
+  "title": "米OCCがステーブルコイン認可の受付開始 5週間後の期限に注目",
+  "summary": [
+    "米通貨監督庁がステーブルコインの認可申請受付を開始した。",
+    "ジェニウス法のコンプライアンス期限まで約5週間となっている。",
+    "発行体は短期間での対応や規制への適合を迫られる状況にある。"
+  ],
+  "why": "米国の新しい規制フレームワークの本格稼働に伴い、市場の法的透明性が大きく変わるため重要です。",
+  "term": {
+    "word": "ステーブルコイン",
+    "meaning": "価格が米ドルなどの法定通貨に連動するように設計された暗号資産のこと。"
+  },
+  "importance": 3,
+  "category": "regulation",
+  "tags": [
+    "規制",
+    "ステーブルコイン",
+    "米国"
+  ],
+  "source_name": "Decrypt",
+  "source_url": "https://decrypt.co/385114/stablecoin-issuers-five-weeks-genius-act-deadline-occ-opens-doors",
+  "original_title": "Stablecoin Issuers Have Five Weeks to Beat the GENIUS Act Deadline as OCC Opens Its Doors",
+  "batch": "2026-12-16-pm",
+  "coin": null,
+  "image": "2026/12/20261216-1f668e9a.jpg"
+}

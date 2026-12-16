@@ -1,0 +1,29 @@
+{
+  "id": "20261216-a06e144c",
+  "published": "2026-12-15T19:57+09:00",
+  "added": "2026-12-16T16:23+09:00",
+  "title": "EU規制当局、無認可の暗号資産サービス利用に改めて警告",
+  "summary": [
+    "EUの証券市場監督局が無認可の暗号資産提供者の利用を避けるよう促した。",
+    "MiCA規制の認可を受けていない業者を使うと保護が受けられない恐れがある。",
+    "利用者はサービス提供者の登録状況を事前に確認することが求められる。"
+  ],
+  "why": "欧州で包括的な規制が本格化する中、利用者が詐欺や資産消失のリスクから身を守るための重要な注意喚起です。",
+  "term": {
+    "word": "MiCA規制",
+    "meaning": "欧州連合が制定した暗号資産に関する包括的な市場規制のこと。"
+  },
+  "importance": 2,
+  "category": "regulation",
+  "tags": [
+    "EU",
+    "規制",
+    "セキュリティ"
+  ],
+  "source_name": "Cointelegraph",
+  "source_url": "https://cointelegraph.com/news/esma-urge-avoid-unauthorized-providers-mica?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+  "original_title": "EU regulator urges crypto users to avoid unauthorized providers",
+  "batch": "2026-12-16-pm",
+  "coin": null,
+  "image": "2026/12/20261216-a06e144c.jpg"
+}
