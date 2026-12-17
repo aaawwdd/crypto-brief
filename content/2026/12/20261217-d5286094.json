@@ -1,0 +1,29 @@
+{
+  "id": "20261217-d5286094",
+  "published": "2026-12-17T03:17+09:00",
+  "added": "2026-12-17T09:30+09:00",
+  "title": "オランダ上院、税制改革案を可決 含み益への課税を維持",
+  "summary": [
+    "オランダ上院が仮想通貨の含み益課税を維持する税制改革案を可決した。",
+    "直接保有する投資家は2029年から含み益に対して課税される予定。",
+    "将来的に実現益のみへの課税へ移行するかは今後の法制化次第となる。"
+  ],
+  "why": "欧州における仮想通貨の税制動向が、投資家の資産管理や居住地に影響を与えるため。",
+  "term": {
+    "word": "含み益",
+    "meaning": "保有している資産が購入時より値上がりしている状態で、まだ売却していない利益のこと。"
+  },
+  "importance": 2,
+  "category": "regulation",
+  "tags": [
+    "税金",
+    "オランダ",
+    "欧州"
+  ],
+  "source_name": "Cointelegraph",
+  "source_url": "https://cointelegraph.com/news/dutch-senate-passes-tax-reform-keeps-crypto-subject-unrealized-gains-tax?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+  "original_title": "Dutch Senate passes tax reform, keeps crypto subject to unrealized gains tax",
+  "batch": "2026-12-17-am",
+  "coin": null,
+  "image": "2026/12/20261217-d5286094.jpg"
+}

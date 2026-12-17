@@ -1,0 +1,33 @@
+{
+  "id": "20261217-4a515f96",
+  "published": "2026-12-17T03:12+09:00",
+  "added": "2026-12-17T09:30+09:00",
+  "title": "量子リスクに曝露するビットコイン供給量、約91万BTC減少",
+  "summary": [
+    "量子リスクにさらされていたビットコインの数量が大幅に減少した。",
+    "バイナンスやアップビットなどの主要取引所からの移動が主な要因。",
+    "公開鍵が隠されたアドレスへの移行が急速に進められている。"
+  ],
+  "why": "将来の量子コンピュータ脅威に対するビットコイン業界のセキュリティ対策の進捗を示すから。",
+  "term": {
+    "word": "公開鍵",
+    "meaning": "暗号通信やブロックチェーンで本人確認や取引の検証に使われる暗号データのひとつ。"
+  },
+  "importance": 3,
+  "category": "tech",
+  "tags": [
+    "ビットコイン",
+    "セキュリティ",
+    "量子コンピュータ"
+  ],
+  "source_name": "The Block",
+  "source_url": "https://www.theblock.co/news/macro/2026-12-16-bitcoin-supply-exposed-to-quantum-risk-drops-cryptoquant-455839",
+  "original_title": "Bitcoin supply exposed to quantum risk drops by 919,000 BTC as coins move: CryptoQuant",
+  "batch": "2026-12-17-am",
+  "coin": {
+    "symbol": "BTC",
+    "name": "ビットコイン",
+    "change_24h": -0.62
+  },
+  "image": "2026/12/20261217-4a515f96.jpg"
+}

@@ -1,0 +1,33 @@
+{
+  "id": "20261217-2a3d316b",
+  "published": "2026-12-17T03:54+09:00",
+  "added": "2026-12-17T09:30+09:00",
+  "title": "ジェミナイ、5000万ドルの債券発行を計画 ビットコイン売却の懸念も",
+  "summary": [
+    "ジェミナイが無担保債券の発行を通じて5000万ドルの資金調達を計画。",
+    "調達した資金はマージン融資や一般的な企業目的の資金に充てられる。",
+    "同社の株価が今年に入り大きく下落している中での財務戦略となる。"
+  ],
+  "why": "大手仮想通貨関連企業の財務状況や市場への影響を測るうえで重要な動向だから。",
+  "term": {
+    "word": "マージン融資",
+    "meaning": "保有する資産を担保にして取引所などから資金を借り入れる仕組みのこと。"
+  },
+  "importance": 2,
+  "category": "market",
+  "tags": [
+    "Gemini",
+    "資金調達",
+    "ビットコイン"
+  ],
+  "source_name": "Cointelegraph",
+  "source_url": "https://cointelegraph.com/news/gemini-50m-debt-raise-flags-potential-bitcoin-sales?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+  "original_title": "Gemini seeks $50M debt raise, flags potential Bitcoin sales",
+  "batch": "2026-12-17-am",
+  "coin": {
+    "symbol": "BTC",
+    "name": "ビットコイン",
+    "change_24h": -0.62
+  },
+  "image": "2026/12/20261217-2a3d316b.jpg"
+}
