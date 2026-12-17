@@ -30,6 +30,16 @@ AD_FILE = ROOT / "ad.html"
 AD = AD_FILE.read_text(encoding="utf-8").strip() if AD_FILE.exists() else ""
 AD = "" if AD.startswith("<!--") and AD.endswith("-->") else AD
 WEEK = "月火水木金土日"
+
+
+def asset_ver(name):
+    """CSS/JSを変えたら、スマホに古いものが残らないよう URL に目印を付ける。"""
+    import hashlib
+    f = ROOT / name
+    return hashlib.md5(f.read_bytes()).hexdigest()[:8] if f.exists() else "0"
+
+
+CSS_V, JS_V = asset_ver("style.css"), asset_ver("app.js")
 SLOT_JA = {"am": "朝のまとめ", "noon": "昼のまとめ", "pm": "夜のまとめ"}
 
 
@@ -293,8 +303,8 @@ def page(title, body, ctx, *, desc=None, path="/", head_extra="", noindex=False,
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="alternate" type="application/rss+xml" title="{e(SITE)}" href="/feed.xml">
-<link rel="stylesheet" href="/style.css">
-<script src="/app.js" defer></script>
+<link rel="stylesheet" href="/style.css?v={CSS_V}">
+<script src="/app.js?v={JS_V}" defer></script>
 {head_extra}
 </head>
 <body>
