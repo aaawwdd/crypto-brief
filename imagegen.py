@@ -265,6 +265,23 @@ def square_thumb(bg, size=240):
     return out.getvalue()
 
 
+def thumb_from_saved(key, size=240):
+    """以前の記事画像(文字入り 1200x675)から、文字の無い中央上寄りを切り出す。
+    左の文字(〜x340)と右下の変動率パネル(x820〜, y500〜)を避ける。"""
+    p = IMAGES_DIR / key
+    if not p.exists():
+        return None
+    try:
+        img = Image.open(p).convert("RGB")
+        sx, sy = img.width / W, img.height / H
+        img = img.crop((int(360 * sx), int(20 * sy), int(840 * sx), int(500 * sy)))
+        out = io.BytesIO()
+        img.resize((size, size), Image.LANCZOS).save(out, "JPEG", quality=80)
+        return store(key[:-4] + "-t.jpg", out.getvalue())
+    except OSError:
+        return None
+
+
 def make_briefing_image(b, site_name):
     if not Image:
         return None

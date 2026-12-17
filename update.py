@@ -88,6 +88,9 @@ def parse_date(s):
     return d.astimezone(JST)
 
 
+CONTENT_ENCODED = "{http://purl.org/rss/1.0/modules/content/}encoded"
+
+
 def fetch_feed(feed):
     """RSS 2.0 と Atom の両方に対応。"""
     try:
@@ -102,6 +105,8 @@ def fetch_feed(feed):
             "title": clean_text(it.findtext("title"), 200),
             "link": (it.findtext("link") or "").strip(),
             "desc": clean_text(it.findtext("description")),
+            # 全文を配信しているサイトもある(元記事ページが読めない時の予備)
+            "full": clean_text(it.findtext(CONTENT_ENCODED) or it.findtext("description"), 4000),
             "date": parse_date(it.findtext("pubDate")),
             "source": feed["name"],
         })
@@ -111,6 +116,7 @@ def fetch_feed(feed):
             "title": clean_text(it.findtext(atom + "title"), 200),
             "link": link_el.get("href", "") if link_el is not None else "",
             "desc": clean_text(it.findtext(atom + "summary") or it.findtext(atom + "content")),
+            "full": clean_text(it.findtext(atom + "content") or it.findtext(atom + "summary"), 4000),
             "date": parse_date(it.findtext(atom + "updated") or it.findtext(atom + "published")),
             "source": feed["name"],
         })
@@ -226,22 +232,54 @@ BROWSER_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
               "(KHTML, like Gecko) Chrome/131.0 Safari/537.36")
 
 
-def fetch_article_text(url, limit=4000):
-    """元記事の本文(段落)を読む。サイトには載せず、AIが正確に要約するための材料にだけ使う。"""
-    try:
-        req = urllib.request.Request(url, headers={"User-Agent": BROWSER_UA, "Accept-Language": "en,ja;q=0.8"})
-        with urllib.request.urlopen(req, timeout=20) as r:
-            raw = r.read(2_000_000)
-    except (urllib.error.URLError, TimeoutError, OSError, ValueError):
-        return ""
-    html_text = raw.decode("utf-8", "ignore")
-    html_text = re.sub(r"(?is)<(script|style|noscript|svg|nav|header|footer|aside|form)[^>]*>.*?</\1>", " ", html_text)
-    arts = re.findall(r"(?is)<article[^>]*>(.*?)</article>", html_text)
-    scope = max(arts, key=len) if arts else html_text
+def _ld_article_body(html_text):
+    """ニュースサイトの多くは検索エンジン向けに本文(articleBody)を埋め込んでいる。"""
+    for block in re.findall(r'(?is)<script[^>]+application/ld\+json[^>]*>(.*?)</script>', html_text):
+        try:
+            data = json.loads(block.strip())
+        except (json.JSONDecodeError, ValueError):
+            continue
+        stack = [data]
+        while stack:
+            d = stack.pop()
+            if isinstance(d, list):
+                stack.extend(d)
+            elif isinstance(d, dict):
+                body = d.get("articleBody")
+                if isinstance(body, str) and len(body) >= 300:
+                    return clean_text(body, 4000)
+                stack.extend(v for v in d.values() if isinstance(v, (dict, list)))
+    return ""
+
+
+def _paragraphs(scope):
     paras = [clean_text(p, 2000) for p in re.findall(r"(?is)<p[^>]*>(.*?)</p>", scope)]
-    paras = [p for p in paras if len(p) >= 40 and "cookie" not in p.lower()]
-    text = "\n".join(paras)[:limit]
-    return text if len(text) >= 300 else ""
+    return "\n".join(p for p in paras if len(p) >= 40 and "cookie" not in p.lower())
+
+
+def fetch_article_text(url, limit=4000):
+    """元記事の本文を読む。サイトには載せず、AIが正確に要約するための材料にだけ使う。
+    戻り値: (本文, 読めなかった理由)"""
+    try:
+        req = urllib.request.Request(url, headers={
+            "User-Agent": BROWSER_UA, "Accept": "text/html,application/xhtml+xml",
+            "Accept-Language": "en-US,en;q=0.9,ja;q=0.8"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            raw = r.read(3_000_000)
+    except urllib.error.HTTPError as e:
+        return "", f"HTTP {e.code}"
+    except (urllib.error.URLError, TimeoutError, OSError, ValueError) as e:
+        return "", f"接続エラー {str(e)[:60]}"
+    html_text = raw.decode("utf-8", "ignore")
+    text = _ld_article_body(html_text)
+    if len(text) < 300:
+        html_text = re.sub(r"(?is)<(script|style|noscript|svg|nav|header|footer|aside|form)[^>]*>.*?</\1>", " ", html_text)
+        arts = re.findall(r"(?is)<article[^>]*>(.*?)</article>", html_text)
+        text = _paragraphs(max(arts, key=len)) if arts else ""
+        if len(text) < 300:                       # <article> が無い・小さいサイトはページ全体から
+            text = _paragraphs(html_text)
+    text = text[:limit]
+    return (text, "") if len(text) >= 300 else ("", "本文が見つからない")
 
 
 # ---------------------------------------------------------------- AI要約
@@ -455,6 +493,21 @@ def save_results(cfg, items, ai, prices):
     return saved
 
 
+def backfill_thumbs():
+    """一覧用の小さな画像が無い以前の記事に、記事画像の文字が無い部分から作る(1回だけ)。"""
+    if imagegen.r2_enabled() or not imagegen.Image:
+        return 0
+    n = 0
+    for f in sorted(CONTENT_DIR.rglob("*.json")):
+        a = read_json(f)
+        if not a or "thumb" in a or not a.get("image") or is_price_story(a):
+            continue
+        a["thumb"] = imagegen.thumb_from_saved(a["image"])
+        write_json(f, a)
+        n += bool(a["thumb"])
+    return n
+
+
 def main():
     cfg = load_config()
     if "--demo" in sys.argv:
@@ -473,6 +526,10 @@ def main():
     print("AI画像:", "ON" if imagegen.ai_enabled() else "OFF(SVGで表示)",
           "/ 保存先:", "R2" if imagegen.r2_enabled() else "リポジトリ")
 
+    made = backfill_thumbs()
+    if made:
+        print(f"以前の記事の一覧用画像を {made} 枚作りました")
+
     print("ニュースを取得中…")
     seen_list = read_json(SEEN_PATH, [])
     items = pick_new_items(cfg, set(seen_list))
@@ -484,9 +541,16 @@ def main():
     for it in items:
         if it.get("official"):
             it["body"] = it.get("desc", "")
+            how = "公式ページ" if it["body"] else "なし"
         else:
-            it["body"] = fetch_article_text(it["link"])
+            it["body"], why = fetch_article_text(it["link"])
+            how = "元記事ページ"
+            if not it["body"] and len(it.get("full") or "") >= 300:
+                it["body"], how = it["full"], "RSSの全文"
+            elif not it["body"]:
+                how = f"読めず({why})"
         got += bool(it["body"])
+        print(f"  本文 {it['source']}: {how}")
     print(f"元記事の本文を読めた記事: {got}/{len(items)} 件")
     print(f"{len(items)} 件をAIで選別・要約中…")
     try:
