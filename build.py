@@ -15,6 +15,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from common import (ROOT, PUBLIC_DIR, STATIC_FILES, DATA_DIR, IMAGES_DIR, load_articles,  # noqa: E402
                     load_briefings, load_config, now_jst, read_json)
 from visuals import article_visual, briefing_visual, detect_coin  # noqa: E402
+from guides import load_guides  # noqa: E402
 
 PER_PAGE = 20
 cfg = load_config()
@@ -150,7 +151,10 @@ def chip(cat):
 
 
 def badge(a):
-    return '<span class="hot">重要</span>' if a.get("importance") == 3 else ""
+    out = '<span class="hot">重要</span>' if a.get("importance") == 3 else ""
+    if a.get("official"):
+        out += '<span class="official">公式発表</span>'
+    return out
 
 
 def three(lines, cls="three"):
@@ -237,6 +241,13 @@ def pagination(base, page, total_pages):
     return f'<nav class="pager">{"".join(parts)}</nav>'
 
 
+def guide_box(ctx):
+    items = "".join(f'<li><a href="/guide/{e(g["slug"])}/">{e(g["title"])}</a></li>' for g in ctx.get("guides", [])[:6])
+    if not items:
+        return ""
+    return f'<div class="box guide-box"><h3>初心者ガイド</h3><ul class="sb-list">{items}</ul><a class="small-link" href="/guide/">ガイド一覧 →</a></div>'
+
+
 def sidebar(ctx):
     cats = "".join(f'<li><a href="/category/{k}/">{e(v)}</a></li>' for k, v in CATS.items())
     arch = "".join(f'<li><a href="/archive/{m}/">{m[:4]}年{int(m[5:])}月</a></li>' for m in ctx["months"][:12])
@@ -248,6 +259,7 @@ def sidebar(ctx):
   {f'<div class="box"><h3>重要ニュース</h3><ul class="sb-list">{important}</ul></div>' if important else ''}
   {f'<div class="box"><h3>朝・昼・夜のまとめ</h3><ul class="sb-list">{briefs}</ul><a class="small-link" href="/briefing/">一覧へ →</a></div>' if briefs else ''}
   {ad_block()}
+  {guide_box(ctx)}
   <div class="box policy">
     <h3>編集方針</h3>
     <ul class="checks">
@@ -266,7 +278,7 @@ def page(title, body, ctx, *, desc=None, path="/", head_extra="", noindex=False,
     full_title = f"{title} | {SITE}" if title != SITE else f"{SITE}({SITE_JA})| {TAGLINE}"
     desc = desc or f"{SITE}({SITE_JA})は、海外・国内の暗号資産ニュースを3行で要約。{UPDATE_TIMES}"
     og_image = og_image or f"{URL}/og-default.jpg"
-    nav = ('<a href="/">トップ</a><a href="/market/">相場</a>' +
+    nav = ('<a href="/">トップ</a><a href="/market/">相場</a><a href="/guide/">ガイド</a>' +
            "".join(f'<a href="/category/{k}/">{e(v)}</a>' for k, v in CATS.items()) +
            '<a href="/briefing/">まとめ</a><a href="/search/">検索</a>')
     robots = ('<meta name="robots" content="noindex">' if noindex
@@ -328,7 +340,9 @@ def page(title, body, ctx, *, desc=None, path="/", head_extra="", noindex=False,
       <p>{e(SITE_JA)} — {e(TAGLINE)}<br>{e(UPDATE_TIMES)}</p>
     </div>
     <div class="foot-links">
-      <a href="/about/">このサイトについて・編集方針</a>
+      <a href="/about/">このサイトについて・運営者情報</a>
+      <a href="/guide/">初心者ガイド</a>
+      <a href="/contact/">お問い合わせ</a>
       <a href="/privacy/">プライバシーポリシー</a>
       <a href="/market/">暗号資産の価格一覧</a>
       <a href="/briefing/">朝・昼・夜のまとめ</a>
@@ -584,6 +598,44 @@ def build_share_kit(articles, briefings, ctx):
 
 
 
+def build_guides(guides, ctx):
+    for g in guides:
+        path = f"/guide/{g['slug']}/"
+        toc = ""
+        if len(g["toc"]) >= 3:
+            toc = ('<nav class="guide-toc"><div class="toc-label">目次</div><ol>' +
+                   "".join(f'<li><a href="#{hid}">{e(t)}</a></li>' for hid, t in g["toc"]) + "</ol></nav>")
+        others = "".join(f'<li><a href="/guide/{e(o["slug"])}/">{e(o["title"])}</a></li>' for o in guides if o is not g)
+        ld = json.dumps({
+            "@context": "https://schema.org", "@type": "Article", "headline": g["title"][:110],
+            "description": g["description"], "dateModified": g["updated"], "mainEntityOfPage": f"{URL}{path}",
+            "author": {"@type": "Organization", "name": SITE, "url": URL},
+            "publisher": {"@type": "Organization", "name": SITE},
+        }, ensure_ascii=False)
+        body = f"""<nav class="crumb"><a href="/">トップ</a><span>›</span><a href="/guide/">初心者ガイド</a></nav>
+<article class="post guide">
+  <div class="kicker gold">GUIDE</div>
+  <h1>{e(g['title'])}</h1>
+  <div class="byline"><span>最終更新 {e(g['updated_ja'])}</span><span>{e(SITE)} 編集部</span></div>
+  <p class="guide-lead">{e(g['description'])}</p>
+  {toc}
+  <div class="prose-body">{g['html']}</div>
+  {share_bar(g['title'], path)}
+  {ad_block()}
+  <p class="note">この記事は一般的な情報の提供を目的としたもので、投資・税務・法律に関する助言ではありません。制度は変更されることがあるため、最新の情報は金融庁・国税庁などの公式発表や専門家にご確認ください。</p>
+</article>
+{f'<section class="related">{section_head("ほかのガイド", "GUIDES")}<ul class="guide-others">{others}</ul></section>' if others else ''}"""
+        write(path, page(g["title"], body, ctx, desc=g["description"][:120], path=path, og_type="article",
+                         head_extra=f'<script type="application/ld+json">{ld}</script>'))
+    cards = "".join(f'<a class="guide-card" href="/guide/{e(g["slug"])}/"><strong>{e(g["title"])}</strong>'
+                    f'<span>{e(g["description"])}</span><em>最終更新 {e(g["updated_ja"])}</em></a>' for g in guides)
+    body = (f"<div class='page-head'><span>GUIDES</span><h1>初心者ガイド</h1></div>"
+            f"<p class='guide-intro'>暗号資産の税金や制度、取引所の選び方など、知っておきたい基本をまとめました。</p>"
+            f"<div class='guide-grid'>{cards or '<p class=empty>準備中です。</p>'}</div>")
+    write("/guide/", page("初心者ガイド", body, ctx, path="/guide/",
+                          desc="暗号資産の税金・ETF・取引所の選び方など、初心者が知っておきたい基本をわかりやすく解説。"))
+
+
 def build_static_pages(ctx):
     about = f"""<div class='page-head'><span>ABOUT</span><h1>このサイトについて</h1></div>
 <div class="prose">
@@ -597,6 +649,13 @@ def build_static_pages(ctx):
 <li>特定の銘柄の売買を勧めることはしません。</li>
 <li>記事の画像はAIで生成したイメージです。実在の人物は描写しません。画像内の変動率は記事作成時点の実際の数値です。</li>
 </ul>
+<h2 id="operator">運営者情報</h2>
+<table class="info-table">
+<tr><th>サイト名</th><td>{e(SITE)}({e(SITE_JA)})</td></tr>
+<tr><th>運営</th><td>{e(SITE)} 編集部</td></tr>
+<tr><th>URL</th><td>{e(URL)}/</td></tr>
+<tr><th>お問い合わせ</th><td><a href="/contact/">お問い合わせページ</a></td></tr>
+</table>
 <h2>広告について</h2>
 <p>当サイトは広告およびアフィリエイトプログラムによる収益で運営しています。アフィリエイトリンクを含む記事には「PR」と表示します。</p>
 <h2>免責事項</h2>
@@ -614,7 +673,27 @@ def build_static_pages(ctx):
 <p>当サイトの要約記事は各出典元の報道を参考に独自に作成したものです。元記事の著作権は各出典元に帰属します。</p>
 <p>制定日: {now_jst():%Y年%m月%d日}</p>
 </div>"""
-    write("/about/", page("このサイトについて・編集方針", about, ctx, path="/about/"))
+    contact_url = (cfg.get("contact_url") or "").strip()
+    if contact_url:
+        how = (f'<p>下のボタンからお問い合わせフォームを開いてください。内容を確認のうえ、必要に応じてご返信します。</p>'
+               f'<p><a class="source-btn" href="{e(contact_url)}" target="_blank" rel="noopener">お問い合わせフォームを開く<span>↗</span></a></p>')
+    elif X_ACCOUNT:
+        how = (f'<p>現在、お問い合わせは X(旧Twitter)のダイレクトメッセージで受け付けています。</p>'
+               f'<p><a class="source-btn" href="https://x.com/{e(X_ACCOUNT)}" target="_blank" rel="noopener">@{e(X_ACCOUNT)} にメッセージを送る<span>↗</span></a></p>')
+    else:
+        how = '<p>お問い合わせフォームは現在準備中です。</p>'
+    contact = f"""<div class='page-head'><span>CONTACT</span><h1>お問い合わせ</h1></div>
+<div class="prose">
+<p>{e(SITE)} へのご意見・記事内容の誤りのご指摘・広告掲載などのご相談はこちらからお願いします。</p>
+{how}
+<h2>ご注意</h2>
+<ul>
+<li>個別の銘柄の売買や投資判断に関するご相談にはお答えできません。</li>
+<li>記事の誤りのご指摘には、該当ページのURLを添えていただけると助かります。</li>
+</ul>
+</div>"""
+    write("/contact/", page("お問い合わせ", contact, ctx, path="/contact/"))
+    write("/about/", page("このサイトについて・運営者情報", about, ctx, path="/about/"))
     write("/privacy/", page("プライバシーポリシー", privacy, ctx, path="/privacy/"))
     nf = ("<div class='page-head'><span>404</span><h1>ページが見つかりません</h1></div>"
           "<p>お探しのページは移動または削除された可能性があります。</p><p><a href='/'>トップページへ戻る</a> ・ <a href='/search/'>ニュースを検索</a></p>")
@@ -627,7 +706,9 @@ def build_feeds(articles, briefings):
         return f"<url><loc>{URL}{loc}</loc>{lm}</url>"
 
     today = now_jst().isoformat(timespec="minutes")
-    urls = [u("/", today), u("/market/", today), u("/briefing/", today), u("/about/"), u("/privacy/")]
+    urls = [u("/", today), u("/market/", today), u("/briefing/", today), u("/about/"), u("/privacy/"),
+            u("/contact/"), u("/guide/")]
+    urls += [u(f"/guide/{g['slug']}/", g["updated"] or None) for g in load_guides(ROOT)]
     urls += [u(f"/category/{k}/", today) for k in CATS]
     urls += [u(article_url(a), a["added"]) for a in articles]
     urls += [u(briefing_url(b), b["created"]) for b in briefings]
@@ -675,7 +756,8 @@ def main():
     months = sorted({a["published"][:7] for a in articles}, reverse=True)
     week_ago = (now_jst() - timedelta(days=7)).isoformat()
     important = [a for a in articles if a.get("importance") == 3 and a["added"] >= week_ago]
-    ctx = {"prices": prices, "months": months, "briefings": briefings, "important": important}
+    guides = load_guides(ROOT)
+    ctx = {"prices": prices, "months": months, "briefings": briefings, "important": important, "guides": guides}
 
     if PUBLIC_DIR.exists():
         shutil.rmtree(PUBLIC_DIR)
@@ -705,6 +787,7 @@ def main():
     build_market(articles, ctx)
     build_search(articles, ctx)
     build_share_kit(articles, briefings, ctx)
+    build_guides(guides, ctx)
     build_static_pages(ctx)
     build_feeds(articles, briefings)
 

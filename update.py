@@ -36,6 +36,15 @@ FAIL_PATH = DATA_DIR / "ai_failures.json"     # 連続失敗の回数
 ALERT_AFTER = 3                               # この回数(=約1日)続けて失敗したら知らせる
 
 
+# 日本国内のニュース源。公的機関の発表は暗号資産関連のキーワードで絞り込む
+JAPAN_FEEDS = [
+    {"name": "金融庁", "url": "https://www.fsa.go.jp/fsaNewsListAll_rss2.xml", "official": True, "japan": True,
+     "fetch_page": True, "max_age_hours": 168,
+     "keywords": ["暗号資産", "仮想通貨", "ステーブルコイン", "電子決済手段", "ブロックチェーン", "Web3", "NFT", "トークン"]},
+    {"name": "Cointelegraph", "url": "https://cointelegraph.com/rss/tag/japan", "japan": True, "max_age_hours": 168},
+]
+
+
 class AIError(Exception):
     def __init__(self, msg, transient=False):
         super().__init__(msg)
@@ -105,30 +114,69 @@ def fetch_feed(feed):
             "date": parse_date(it.findtext(atom + "updated") or it.findtext(atom + "published")),
             "source": feed["name"],
         })
-    return [i for i in items if i["title"] and i["link"].startswith("http")]
+    items = [i for i in items if i["title"] and i["link"].startswith("http")]
+    kws = feed.get("keywords")
+    if kws:
+        items = [i for i in items if any(k.lower() in (i["title"] + i["desc"]).lower() for k in kws)]
+    for i in items:
+        i["official"] = bool(feed.get("official"))
+        i["japan"] = bool(feed.get("japan"))
+        i["fetch_page"] = bool(feed.get("fetch_page"))
+    return items
+
+
+def fetch_page_text(url, limit=1500):
+    """公的機関の発表ページ本文を少しだけ読む(RSS に概要が無いため)。"""
+    try:
+        raw = http_get(url, timeout=20)
+    except (urllib.error.URLError, TimeoutError, OSError):
+        return ""
+    for enc in ("utf-8", "cp932", "euc-jp"):
+        try:
+            text = raw.decode(enc)
+            break
+        except UnicodeDecodeError:
+            continue
+    else:
+        return ""
+    text = re.sub(r"(?is)<(script|style|nav|header|footer)[^>]*>.*?</\1>", " ", text)
+    return clean_text(text, limit)
 
 
 def pick_new_items(cfg, seen):
-    """各ソースの新着(36時間以内)を、ソースが偏らないよう交互に選ぶ。"""
-    oldest = now_jst() - timedelta(hours=MAX_AGE_HOURS)
-    per_feed = []
-    for feed in cfg["feeds"]:
+    """各ソースの新着を集め、日本のニュースを優先しつつ、ソースが偏らないよう交互に選ぶ。"""
+    feeds = list(cfg["feeds"]) + list(cfg.get("japan_feeds", JAPAN_FEEDS))
+    now = now_jst()
+    per_feed, japan = [], []
+    for feed in feeds:
+        oldest = now - timedelta(hours=feed.get("max_age_hours", MAX_AGE_HOURS))
         items = [i for i in fetch_feed(feed) if i["link"] not in seen and i["date"] >= oldest]
         items.sort(key=lambda i: i["date"], reverse=True)
-        per_feed.append(items)
-        print(f"  {feed['name']}: 新着 {len(items)} 件")
+        (japan if feed.get("japan") else per_feed).append(items)
+        print(f"  {feed['name']}{'(日本)' if feed.get('japan') else ''}: 新着 {len(items)} 件")
 
-    # AIが重複や宣伝記事を除外するので、少し多めに候補を渡す
-    limit = cfg["max_articles_per_run"] + 4
-    picked, titles = [], set()
+    limit = cfg["max_articles_per_run"] + 4    # AIが重複や宣伝を除くので少し多めに
+    picked, keys = [], set()
+
+    def take(it):
+        key = re.sub(r"\W", "", it["title"].lower())[:60]
+        if key in keys or any(p["link"] == it["link"] for p in picked):
+            return
+        keys.add(key)
+        if it.get("fetch_page") and not it["desc"]:
+            it["desc"] = fetch_page_text(it["link"])
+        picked.append(it)
+
+    # 日本のニュースを最大2件まで先に確保
+    jp = sorted([i for items in japan for i in items], key=lambda i: i["date"], reverse=True)
+    for it in jp:
+        if sum(1 for p in picked if p.get("japan")) >= 2:
+            break
+        take(it)
     while len(picked) < limit and any(per_feed):
         for items in per_feed:
             if items and len(picked) < limit:
-                it = items.pop(0)
-                key = re.sub(r"\W", "", it["title"].lower())[:60]
-                if key not in titles:
-                    titles.add(key)
-                    picked.append(it)
+                take(items.pop(0))
     return picked
 
 
@@ -168,6 +216,11 @@ PROMPT = """あなたは日本の暗号資産ニュースサイト「{site}」�
 - 下の「最近掲載した記事」と同じ出来事を扱うもの、または今回の候補同士で重複するもの(良い方だけ残す)
 - 日本の読者にとって価値が低いもの
 残す記事は最大 {limit} 本。
+
+# 日本のニュースの扱い(重要)
+- 候補に【日本】と付いたものは日本に関するニュース。内容に価値があれば優先して残し、category は "japan" にする
+- 【公的機関】(金融庁など)の発表は宣伝扱いせず、暗号資産に関係があれば残す。役所の硬い表現は、一般の人にわかる言葉に言い換える
+- 日本語の元記事・発表文は、文章をそのまま使わず必ず自分の言葉で要約する
 
 # 見出しの強さのルール(必ず守る)
 値動きを表す言葉は、上の実際の変動率に合わせること。
@@ -222,7 +275,9 @@ def summarize_with_gemini(cfg, items, prices):
     if not key:
         raise AIError("GEMINI_API_KEY が設定されていません。README の手順を確認してください。")
     recent = "\n".join(f"- {a['original_title']}" for a in load_articles()[:40]) or "(なし)"
-    news = "\n\n".join(f"[{n}] {it['title']}\n出典: {it['source']}\n概要: {it['desc'] or '(なし)'}"
+    def mark(it):
+        return ("【日本】" if it.get("japan") else "") + ("【公的機関】" if it.get("official") else "")
+    news = "\n\n".join(f"[{n}] {mark(it)}{it['title']}\n出典: {it['source']}\n概要: {it['desc'] or '(なし)'}"
                        for n, it in enumerate(items))
     prompt = PROMPT.format(site=cfg["site_name"], prices=format_prices(prices), news=news, recent=recent,
                            limit=cfg["max_articles_per_run"], categories=list(cfg["categories"].keys()))
@@ -307,6 +362,7 @@ def save_results(cfg, items, ai, prices):
             "category": a.get("category") if a.get("category") in cfg["categories"] else "market",
             "tags": [t for t in a.get("tags", []) if isinstance(t, str)][:3],
             "source_name": it["source"],
+            "official": bool(it.get("official")),
             "source_url": it["link"],
             "original_title": it["title"],
             "batch": batch_id,
