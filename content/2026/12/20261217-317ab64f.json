@@ -1,0 +1,29 @@
+{
+  "id": "20261217-317ab64f",
+  "published": "2026-12-17T04:21+09:00",
+  "added": "2026-12-17T09:19+09:00",
+  "title": "ロビンフッド、米連邦銀行ライセンスを申請へ",
+  "summary": [
+    "オンライン証券大手のロビンフッドが銀行免許を申請した。",
+    "米通貨監督庁に対し、暗号資産の保管業務の提供を目指す。",
+    "規制当局からの認可取得に向けた動きが活発化している。"
+  ],
+  "why": "主要なフィンテック企業による銀行免許の取得やカストディ事業参入は、米国市場の信頼性と利便性を高めるため重要です。",
+  "term": {
+    "word": "カストディ",
+    "meaning": "顧客の代わりに暗号資産などの資産を安全に保管・管理する業務のこと。"
+  },
+  "importance": 2,
+  "category": "regulation",
+  "tags": [
+    "ロビンフッド",
+    "カストディ",
+    "規制"
+  ],
+  "source_name": "The Block",
+  "source_url": "https://www.theblock.co/news/regulation/2026-12-16-robinhood-seeks-occ-national-trust-bank-charter-provide-crypto-custody-455856",
+  "original_title": "Robinhood seeks OCC national trust bank charter to provide crypto custody",
+  "batch": "2026-12-17-am",
+  "coin": null,
+  "image": "2026/12/20261217-317ab64f.jpg"
+}
