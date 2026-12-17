@@ -31,10 +31,15 @@ UA = "Mozilla/5.0 (compatible; crypto-brief-bot/1.0)"
 SEEN_PATH = DATA_DIR / "seen.json"
 PRICES_PATH = DATA_DIR / "prices.json"
 MAX_AGE_HOURS = 36   # これより古いニュースは扱わない
+TRANSIENT_CODES = (429, 500, 502, 503, 504)   # 時間が経てば直るエラー
+FAIL_PATH = DATA_DIR / "ai_failures.json"     # 連続失敗の回数
+ALERT_AFTER = 3                               # この回数(=約1日)続けて失敗したら知らせる
 
 
 class AIError(Exception):
-    pass
+    def __init__(self, msg, transient=False):
+        super().__init__(msg)
+        self.transient = transient   # True = Google側の混雑など、時間が経てば直るもの
 
 
 # ---------------------------------------------------------------- 通信
@@ -221,32 +226,43 @@ def summarize_with_gemini(cfg, items, prices):
                        for n, it in enumerate(items))
     prompt = PROMPT.format(site=cfg["site_name"], prices=format_prices(prices), news=news, recent=recent,
                            limit=cfg["max_articles_per_run"], categories=list(cfg["categories"].keys()))
-    model = os.environ.get("GEMINI_MODEL") or cfg.get("gemini_model", "gemini-3.5-flash-lite")
+    primary = os.environ.get("GEMINI_MODEL") or cfg.get("gemini_model", "gemini-3.5-flash-lite")
+    backup = cfg.get("gemini_fallback_model", "gemini-3.1-flash-lite")
     payload = {"contents": [{"parts": [{"text": prompt}]}],
                "generationConfig": {"responseMimeType": "application/json", "temperature": 0.6}}
-    # 混雑(503)や一時的な制限(429)はよくあるので、少し待って自動でやり直す
-    waits = [0, 20, 60]
-    last = None
-    for attempt, wait in enumerate(waits, 1):
-        if wait:
-            print(f"  {wait}秒待ってやり直します…({attempt}/{len(waits)}回目)")
-            time.sleep(wait)
+
+    def call(model):
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+        res = http_post_json(url, payload, {"x-goog-api-key": key})
+        return json.loads(res["candidates"][0]["content"]["parts"][0]["text"])
+
+    # 混雑(503)や一時的な制限(429)はよくあるので、待ってやり直す
+    last = ""
+    for attempt, wait in enumerate([0, 30, 90], 1):
+        if wait:
+            print(f"  {wait}秒待ってやり直します…({attempt}/3回目)")
+            time.sleep(wait)
         try:
-            res = http_post_json(url, payload, {"x-goog-api-key": key})
-            return json.loads(res["candidates"][0]["content"]["parts"][0]["text"])
+            return call(primary)
         except urllib.error.HTTPError as e:
-            last = f"Gemini API エラー {e.code}: {e.read().decode('utf-8', 'ignore')[:400]}"
-            if e.code not in (429, 500, 502, 503, 504):
-                raise AIError(last)
-            print(f"[info] Gemini が一時的に使えません({e.code})")
-        except (urllib.error.URLError, TimeoutError, OSError) as e:
-            last = f"Gemini に接続できませんでした: {e}"
+            last = f"Gemini API エラー {e.code}: {e.read().decode('utf-8', 'ignore')[:300]}"
+            if e.code not in TRANSIENT_CODES:
+                raise AIError(last)                      # キーや設定の問題 → すぐ知らせる
+            print(f"[info] Gemini が混雑しています({e.code})")
+        except (urllib.error.URLError, TimeoutError, OSError, KeyError, IndexError, json.JSONDecodeError) as e:
+            last = f"Gemini との通信に失敗: {e}"
             print(f"[info] {last}")
-        except (KeyError, IndexError, json.JSONDecodeError) as e:
-            last = f"Gemini の返答を読めませんでした: {e}"
-            print(f"[info] {last}")
-    raise AIError(last + "(次回の自動更新で、同じニュースをもう一度処理します)")
+
+    # 予備のモデルで1回だけ試す(予備が使えなくても、それだけでは知らせない)
+    if backup and backup != primary:
+        print(f"[info] 予備のモデル {backup} で試します")
+        try:
+            return call(backup)
+        except urllib.error.HTTPError as e:
+            print(f"[info] 予備モデルも使えませんでした({e.code})")
+        except (urllib.error.URLError, TimeoutError, OSError, KeyError, IndexError, json.JSONDecodeError) as e:
+            print(f"[info] 予備モデルも使えませんでした: {e}")
+    raise AIError(last, transient=True)
 
 
 # ---------------------------------------------------------------- 保存
@@ -347,8 +363,19 @@ def main():
     try:
         ai = summarize_with_gemini(cfg, items, prices)
     except AIError as e:
-        print(f"[error] {e}")
-        return 3
+        if not e.transient:
+            print(f"[error] {e}")
+            return 3
+        fails = read_json(FAIL_PATH, {"count": 0}).get("count", 0) + 1
+        write_json(FAIL_PATH, {"count": fails, "last": now_jst().isoformat(timespec="minutes"), "error": str(e)[:300]})
+        if fails >= ALERT_AFTER:
+            print(f"[error] Google AI の混雑が {fails} 回続いています。最後のエラー: {e}")
+            return 3
+        print(f"[warn] Google AI が混雑していたため今回は見送り({fails}回目)。"
+              f"このニュースは次回の更新で処理します。{ALERT_AFTER}回続いたらメールで知らせます。")
+        return 0
+    if read_json(FAIL_PATH, {"count": 0}).get("count"):
+        write_json(FAIL_PATH, {"count": 0})
     saved = save_results(cfg, items, ai, prices)
 
     seen_list += [i["link"] for i in items]       # スキップしたものも再度候補にしない
