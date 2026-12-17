@@ -331,3 +331,4 @@ main, .side, .lead, .brief, .card-body, .lead-body, .post { min-width: 0; }
 .detail h2 { font-size: 19px; font-weight: 800; margin: 0 0 8px; padding-left: 12px; border-left: 4px solid var(--navy); }
 .detail p { font-size: 16px; line-height: 1.95; margin: 10px 0; color: var(--ink); }
 .hero-sub img, .hero-sub svg.visual { max-width: 560px; }
+.point-bg { margin-top: 22px; }
