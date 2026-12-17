@@ -1,0 +1,42 @@
+{
+  "id": "20261217-4573b340",
+  "published": "2026-12-17T18:26+09:00",
+  "added": "2026-12-17T18:41+09:00",
+  "title": "Zcash、量子耐性を強化するネットワーク更新を実施",
+  "summary": [
+    "Zcashがネットワークアップグレードを実施した。",
+    "新しい透明アドレスで量子コンピュータ攻撃対策に対応する。",
+    "旧プールからの資金移行や報酬配分の変更も行われた。"
+  ],
+  "why": "将来の量子コンピュータ脅威に備える暗号資産のセキュリティ向上策として重要です。",
+  "detail": [
+    "Zcashは木曜日に最新のネットワークアップグレードを実施し、ユーザーが新しいタイプの透明アドレスを通じて量子コンピュータ攻撃から資金を保護できるようにしました。",
+    "ブロック高3,685,000で稼働を開始した「ネットワークアップグレード8（NU8）」では、新しいアドレスからの支払いにおいて楕円曲線暗号に代わるハッシュベースの署名方式「Bonsai」が導入されました。",
+    "今回のアップグレードにより、従来の脆弱性を持つ古いプライバシープールからの新アドレスへの資金移行や、開発・法的防衛基金へのブロック報酬の割り当て変更なども行われています。"
+  ],
+  "background": "量子コンピュータの進化による既存の暗号技術への脅威が増す中、主要なプライバシーコインであるZcashがいち早く耐量子性の実装を進めた。将来的なセキュリティリスクに備える動きとして市場や開発者の注目を集めている。",
+  "key_figure": {
+    "value": "166.9",
+    "unit": "百万ドル",
+    "label": "サプリングプールの残高"
+  },
+  "term": {
+    "word": "量子耐性",
+    "meaning": "次世代の超高性能な量子コンピュータによる解析でも解読されない暗号技術のこと。"
+  },
+  "importance": 2,
+  "category": "tech",
+  "tags": [
+    "Zcash",
+    "セキュリティ",
+    "アップグレード"
+  ],
+  "source_name": "Cointelegraph",
+  "official": false,
+  "source_url": "https://cointelegraph.com/news/zcash-introduces-quantum-resistant-payments-nu8-mainnet-upgrade?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+  "original_title": "Zcash activates quantum-resistant payments in latest network upgrade",
+  "batch": "2026-12-17-pm",
+  "coin": null,
+  "image": "2026/12/20261217-4573b340.jpg",
+  "thumb": "2026/12/20261217-4573b340-t.jpg"
+}
