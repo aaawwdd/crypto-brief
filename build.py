@@ -449,12 +449,10 @@ def build_article(a, related, newer, older, ctx):
     if a.get("detail"):
         detail = ('<section class="detail"><h2>詳しく</h2>' +
                   "".join(f"<p>{e(p)}</p>" for p in a["detail"]) + "</section>")
-    if a.get("background"):
-        why = f'<div class="point"><div class="point-label">背景・日本への影響</div><p>{e(a["background"])}</p></div>'
-    elif a.get("why"):
-        why = f'<div class="point"><div class="point-label">なぜ重要?</div><p>{e(a["why"])}</p></div>'
-    else:
-        why = ""
+    why = (f'<div class="point"><div class="point-label">なぜ重要?</div><p>{e(a["why"])}</p></div>'
+           if a.get("why") else "")
+    bg = (f'<div class="point point-bg"><div class="point-label">背景・日本への影響</div><p>{e(a["background"])}</p></div>'
+          if a.get("background") else "")
     term = (f'<div class="term"><span class="term-label">用語メモ</span><strong>{e(a["term"]["word"])}</strong>'
             f'<span>{e(a["term"].get("meaning", ""))}</span></div>' if a.get("term") else "")
     nav = ""
@@ -485,7 +483,7 @@ def build_article(a, related, newer, older, ctx):
     <div class="three-label">3行でわかる</div>
     {three(a['summary'])}
   </div>
-  {figure}{detail}{why}{mini_chart}{sub_visual}{term}
+  {why}{term}{figure}{detail}{bg}{mini_chart}{sub_visual}
   <a class="source-btn" href="{e(a['source_url'])}" target="_blank" rel="noopener nofollow">元記事を読む({e(a['source_name'])})<span>↗</span></a>
   <p class="orig">原題: {e(a['original_title'])}</p>
   <div class="tags">{tags}</div>
