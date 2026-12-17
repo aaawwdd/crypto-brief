@@ -1,0 +1,30 @@
+{
+  "id": "20261217-8676a4d1",
+  "published": "2026-12-14T19:25+09:00",
+  "added": "2026-12-17T14:01+09:00",
+  "title": "SBIと韓国Kbank、円とウォンのステーブルコイン送金へ",
+  "summary": [
+    "SBIと韓国Kbankが国際送金の実証実験へ",
+    "円とウォン建てのステーブルコインを活用する",
+    "アジア間の決済効率化に向けた動きが加速"
+  ],
+  "why": "日本の主要金融機関がアジア間の新しいデジタル決済網を構築する動きであり、将来の実需につながるため。",
+  "term": {
+    "word": "ステーブルコイン",
+    "meaning": "価格が法定通貨と連動するように設計され、価値が安定している暗号資産のこと。"
+  },
+  "importance": 3,
+  "category": "japan",
+  "tags": [
+    "日本",
+    "ステーブルコイン",
+    "SBI"
+  ],
+  "source_name": "Cointelegraph",
+  "official": false,
+  "source_url": "https://cointelegraph.com/news/japans-sbi-upbit-banking-partner-cross-border-stablecoin-payments?utm_source=rss_feed&utm_medium=rss_tag_japan&utm_campaign=rss_partner_inbound",
+  "original_title": "Japan’s SBI and Upbit’s banking partner eye cross-border stablecoin payments",
+  "batch": "2026-12-17-noon",
+  "coin": null,
+  "image": "2026/12/20261217-8676a4d1.jpg"
+}

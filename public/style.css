@@ -254,3 +254,38 @@ main, .side, .lead, .brief, .card-body, .lead-body, .post { min-width: 0; }
 .kit-text { white-space: pre-wrap; word-break: break-all; font-family: var(--font); font-size: 13px; background: #f6f7f9; padding: 12px 14px; margin: 0 0 12px; color: var(--ink2); }
 .kit-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .kit-label { margin-left: auto; font-size: 12px; color: var(--sub); }
+
+/* 公式発表バッジ */
+.official { font-size: 11px; font-weight: 800; color: #fff; background: #2f5fb5; padding: 2px 8px; border-radius: 3px; letter-spacing: .06em; }
+
+/* 初心者ガイド */
+.guide-intro { color: var(--ink2); margin: -6px 0 18px; }
+.guide-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 640px) { .guide-grid { grid-template-columns: minmax(0, 1fr); } }
+.guide-card { display: flex; flex-direction: column; gap: 6px; background: var(--card); border: 1px solid var(--line); border-top: 3px solid var(--gold-l); padding: 18px 20px; }
+.guide-card strong { font-size: 17px; line-height: 1.5; }
+.guide-card span { font-size: 14px; color: var(--ink2); }
+.guide-card em { font-style: normal; font-size: 12px; color: var(--sub); margin-top: auto; }
+.guide-card:hover strong { color: var(--gold); }
+.guide-lead { font-size: 16px; color: var(--ink2); margin: 18px 0; }
+.guide-toc { background: #f6f7f9; border: 1px solid var(--line); padding: 14px 20px; margin: 18px 0 8px; }
+.toc-label { font-size: 12px; font-weight: 800; letter-spacing: .14em; color: var(--gold); margin-bottom: 4px; }
+.guide-toc ol { margin: 0; padding-left: 1.3em; font-size: 15px; }
+.guide-toc li { margin: 3px 0; }
+.guide-toc a:hover { color: var(--gold); }
+.prose-body { font-size: 16px; line-height: 1.9; }
+.prose-body h2 { font-size: 21px; font-weight: 800; margin: 36px 0 12px; padding-left: 12px; border-left: 4px solid var(--gold-l); line-height: 1.5; scroll-margin-top: 16px; }
+.prose-body h3 { font-size: 17px; font-weight: 800; margin: 24px 0 8px; }
+.prose-body p { margin: 12px 0; }
+.prose-body ul, .prose-body ol { padding-left: 1.4em; }
+.prose-body li { margin: 6px 0; }
+.prose-body a { color: #2f5fb5; text-decoration: underline; text-underline-offset: 2px; }
+.prose-body strong { background: linear-gradient(transparent 62%, #fbe7c2 62%); }
+.callout { background: #fffaf2; border: 1px solid #f1dcb4; border-left: 4px solid var(--gold-l); padding: 12px 16px; margin: 16px 0; font-size: 15px; }
+.table-wrap { overflow-x: auto; margin: 16px 0; }
+.prose-body table, .info-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.prose-body th, .prose-body td, .info-table th, .info-table td { border: 1px solid var(--line); padding: 10px 12px; text-align: left; vertical-align: top; }
+.prose-body th, .info-table th { background: #f6f7f9; font-weight: 700; }
+.info-table th { white-space: nowrap; width: 30%; }
+.guide-others { list-style: none; padding: 0; display: grid; gap: 10px; }
+.guide-others li a { display: block; background: var(--card); border: 1px solid var(--line); padding: 12px 16px; font-weight: 700; }
