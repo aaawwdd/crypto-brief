@@ -24,8 +24,8 @@ img { max-width: 100%; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .skip { position: absolute; left: -999px; top: 0; background: var(--navy); color: #fff; padding: 8px 14px; z-index: 10; }
 .skip:focus { left: 8px; }
-svg.visual { display: block; width: 100%; height: 100%; font-family: var(--font); }
-.thumb img, .lead-visual img, .hero img, .rel-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; background: var(--navy); }
+svg.visual { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; font-family: var(--font); }
+.thumb img, .lead-visual img, .hero img, .rel-thumb img { display: block; width: 100%; max-width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: var(--navy); }
 :focus-visible { outline: 2px solid var(--gold-l); outline-offset: 2px; }
 
 /* ---- 上部の日付バー ---- */
@@ -53,7 +53,7 @@ svg.visual { display: block; width: 100%; height: 100%; font-family: var(--font)
 .tk-label { display: flex; align-items: center; gap: 8px; padding: 0 16px; font-size: 11px; font-weight: 700; letter-spacing: .18em; color: var(--gold-l); background: #07101f; white-space: nowrap; z-index: 1; }
 .pulse { width: 7px; height: 7px; border-radius: 50%; background: #34d399; animation: pulse 2s infinite; }
 @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, .6); } 70% { box-shadow: 0 0 0 7px rgba(52, 211, 153, 0); } 100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); } }
-.tk-viewport { flex: 1; overflow: hidden;
+.tk-viewport { flex: 1; min-width: 0; overflow: hidden;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent);
           mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent); }
 .tk-track { display: flex; width: max-content; animation: tk-scroll 60s linear infinite; }
@@ -71,8 +71,9 @@ svg.visual { display: block; width: 100%; height: 100%; font-family: var(--font)
 @media (prefers-reduced-motion: reduce) { .tk-track { animation: none; } .tk-viewport { overflow-x: auto; } .pulse { animation: none; } }
 
 /* ---- レイアウト ---- */
+main, .side, .lead, .brief, .card-body, .lead-body, .post { min-width: 0; }
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 36px; padding-top: 28px; padding-bottom: 56px; }
-@media (max-width: 960px) { .layout { grid-template-columns: 1fr; gap: 24px; } }
+@media (max-width: 960px) { .layout { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
 .section-head { display: flex; align-items: baseline; gap: 12px; border-bottom: 2px solid var(--navy); margin: 36px 0 18px; padding-bottom: 8px; }
 .section-head h2 { font-size: 19px; font-weight: 800; margin: 0; }
 .section-head span, .page-head span { font-size: 11px; font-weight: 700; letter-spacing: .2em; color: var(--gold); }
@@ -94,14 +95,14 @@ svg.visual { display: block; width: 100%; height: 100%; font-family: var(--font)
 
 /* ---- トップの大きな記事 + まとめ ---- */
 .lead-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 22px; }
-@media (max-width: 760px) { .lead-grid { grid-template-columns: 1fr; } }
+@media (max-width: 760px) { .lead-grid { grid-template-columns: minmax(0, 1fr); } }
 .lead { background: var(--card); border: 1px solid var(--line); }
-.lead-visual { display: block; aspect-ratio: 16 / 9; overflow: hidden; }
+.lead-visual { display: block; overflow: hidden; }
 .lead-body { padding: 20px 22px 22px; }
 .lead-title { font-size: 25px; font-weight: 800; line-height: 1.5; margin: 8px 0 12px; }
 .lead-title a:hover, .card-title a:hover, .brief-title a:hover { color: var(--gold); }
 .brief { background: var(--navy); color: #e5e7eb; display: flex; flex-direction: column; }
-.brief-visual { display: block; aspect-ratio: 16 / 9; border-bottom: 1px solid rgba(255, 255, 255, .08); }
+.brief-visual { display: block; overflow: hidden; border-bottom: 1px solid rgba(255, 255, 255, .08); }
 .brief-body { padding: 18px 20px 20px; }
 .brief-title { font-size: 19px; font-weight: 800; line-height: 1.55; margin: 2px 0 10px; color: #fff; }
 .brief .three { color: #cbd2de; font-size: 14px; }
@@ -111,10 +112,10 @@ svg.visual { display: block; width: 100%; height: 100%; font-family: var(--font)
 /* ---- ニュースカード ---- */
 .card { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 20px; background: var(--card); border: 1px solid var(--line); padding: 16px; margin-bottom: 14px; transition: box-shadow .2s, transform .2s; }
 .card:hover { box-shadow: 0 10px 28px -14px rgba(11, 23, 48, .35); transform: translateY(-1px); }
-.thumb { display: block; aspect-ratio: 16 / 9; overflow: hidden; align-self: start; }
+.thumb { display: block; overflow: hidden; align-self: start; min-width: 0; }
 .card-title { font-size: 18px; font-weight: 800; line-height: 1.5; margin: 6px 0 8px; }
 @media (max-width: 640px) {
-  .card { grid-template-columns: 1fr; gap: 12px; padding: 0 0 16px; }
+  .card { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 0 0 16px; }
   .card-body { padding: 0 16px; }
   .card-title { font-size: 17px; }
 }
@@ -129,7 +130,7 @@ svg.visual { display: block; width: 100%; height: 100%; font-family: var(--font)
 .byline { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--sub); padding-bottom: 18px; border-bottom: 1px solid var(--line); }
 .ai-badge { font-size: 11px; font-weight: 700; color: var(--navy); background: #eef1f6; padding: 2px 8px; border-radius: 3px; letter-spacing: .06em; }
 .hero { margin: 22px 0; }
-.hero > img, .hero > svg { aspect-ratio: 16 / 9; }
+.hero { overflow: hidden; }
 .hero figcaption { font-size: 11px; color: var(--sub); margin-top: 6px; }
 .three-box { border-left: 4px solid var(--gold-l); background: #faf7f0; padding: 16px 22px; }
 .three-label, .point-label { font-size: 12px; font-weight: 800; letter-spacing: .14em; color: var(--gold); margin-bottom: 6px; }
@@ -158,19 +159,19 @@ svg.visual { display: block; width: 100%; height: 100%; font-family: var(--font)
 .sh:hover { opacity: .85; }
 
 /* 前後の記事 */
-.prevnext { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 18px; }
+.prevnext { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; margin-top: 18px; }
 .prevnext a { background: var(--card); border: 1px solid var(--line); padding: 12px 16px; font-size: 14px; font-weight: 700; line-height: 1.5; }
 .prevnext a span { display: block; font-size: 11px; color: var(--gold); letter-spacing: .08em; margin-bottom: 2px; }
 .pn-next { text-align: right; }
 .prevnext a:hover { border-color: var(--navy); }
-@media (max-width: 640px) { .prevnext { grid-template-columns: 1fr; } .pn-next { text-align: left; } }
+@media (max-width: 640px) { .prevnext { grid-template-columns: minmax(0, 1fr); } .pn-next { text-align: left; } }
 
 /* 関連ニュース・まとめ一覧 */
 .related ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-@media (max-width: 640px) { .related ul { grid-template-columns: 1fr; } }
+@media (max-width: 640px) { .related ul { grid-template-columns: minmax(0, 1fr); } }
 .related li a { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 14px; background: var(--card); border: 1px solid var(--line); padding: 10px; height: 100%; }
 .related li a:hover .rel-text { color: var(--gold); }
-.rel-thumb { aspect-ratio: 16 / 9; overflow: hidden; display: block; }
+.rel-thumb { overflow: hidden; display: block; min-width: 0; }
 .rel-text { font-weight: 700; font-size: 14px; line-height: 1.55; display: flex; flex-direction: column; gap: 4px; }
 .rel-text time { font-weight: 500; font-size: 11px; color: var(--sub); }
 
