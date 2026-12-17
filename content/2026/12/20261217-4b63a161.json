@@ -1,0 +1,29 @@
+{
+  "id": "20261217-4b63a161",
+  "published": "2026-12-16T17:07+09:00",
+  "added": "2026-12-17T09:55+09:00",
+  "title": "Zcash、量子耐性強化へ向けてノードソフトを更新",
+  "summary": [
+    "Zcashの開発財団がZebraの新しいアップデートを公開した。",
+    "今週予定されている大型アップグレードに向けた重要なステップとなる。",
+    "将来の量子コンピュータ脅威を見据えた耐性強化を進めている。"
+  ],
+  "why": "将来の量子コンピュータ技術の進化に備えた暗号資産のセキュリティ対策は長期的に極めて重要です。",
+  "term": {
+    "word": "量子耐性",
+    "meaning": "将来登場する強力な量子コンピュータによる暗号解読を防ぐ性質のこと。"
+  },
+  "importance": 2,
+  "category": "tech",
+  "tags": [
+    "Zcash",
+    "セキュリティ",
+    "アップグレード"
+  ],
+  "source_name": "Cointelegraph",
+  "source_url": "https://cointelegraph.com/news/zcash-zebra-hurdle-quantum-resistant-upgrade?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+  "original_title": "Zcash updates Zebra, clears key hurdle for quantum-resistant payments",
+  "batch": "2026-12-17-am",
+  "coin": null,
+  "image": "2026/12/20261217-4b63a161.jpg"
+}

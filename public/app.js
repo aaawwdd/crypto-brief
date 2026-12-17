@@ -51,6 +51,22 @@
     });
   });
 
+  /* ---------- X 投稿準備ページ: 押した項目に「投稿済み」 ---------- */
+  var KEY = "cb-posted";
+  function loadDone() { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { return []; } }
+  function saveDone(list) { try { localStorage.setItem(KEY, JSON.stringify(list.slice(-300))); } catch (e) {} }
+  var done = loadDone();
+  document.querySelectorAll("[data-kit]").forEach(function (k) {
+    if (done.indexOf(k.dataset.kit) !== -1) k.classList.add("is-done");
+  });
+  document.querySelectorAll("[data-mark]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var id = b.dataset.mark, list = loadDone();
+      if (list.indexOf(id) === -1) { list.push(id); saveDone(list); }
+      var box = b.closest("[data-kit]"); if (box) box.classList.add("is-done");
+    });
+  });
+
   /* ---------- サイト内検索 ---------- */
   var input = document.getElementById("search-input");
   if (input) {

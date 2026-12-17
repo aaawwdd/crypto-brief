@@ -1,0 +1,29 @@
+{
+  "id": "20261217-2d7a149d",
+  "published": "2026-12-17T09:44+09:00",
+  "added": "2026-12-17T09:55+09:00",
+  "title": "SEC、一部のDeFi貸付活動で登録免除の方針を表明",
+  "summary": [
+    "SECのスタッフが特定の分散型貸付は登録不要と見解を示す。",
+    "対象となるのは数百のプロトコルと巨額のロック資産市場だ。",
+    "規制の明確化が進むことで業界の発展に期待がかかる。"
+  ],
+  "why": "米国の規制当局によるDeFiへのスタンス変化は今後の市場動向に大きな影響を与えます。",
+  "term": {
+    "word": "DeFi (分散型金融)",
+    "meaning": "仲介者を置かずにブロックチェーン上で金融取引を行う仕組みのこと。"
+  },
+  "importance": 3,
+  "category": "regulation",
+  "tags": [
+    "SEC",
+    "DeFi",
+    "規制"
+  ],
+  "source_name": "Cointelegraph",
+  "source_url": "https://cointelegraph.com/news/sec-staff-says-certain-defi-lending-activities-dont-require-registration?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+  "original_title": "SEC staff says certain DeFi lending activities don’t require registration",
+  "batch": "2026-12-17-am",
+  "coin": null,
+  "image": "2026/12/20261217-2d7a149d.jpg"
+}

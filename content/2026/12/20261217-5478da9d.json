@@ -1,0 +1,29 @@
+{
+  "id": "20261217-5478da9d",
+  "published": "2026-12-17T01:07+09:00",
+  "added": "2026-12-17T09:55+09:00",
+  "title": "Initiaで不正流出、2ヶ月足らずで相次ぐ被害",
+  "summary": [
+    "Initiaがセキュリティインシデントにより資金流出に見舞われた。",
+    "ここ2ヶ月足らずの間に合計3回の攻撃が確認されている。",
+    "相次ぐ脆弱性の発覚によりプラットフォームの安全性が問われている。"
+  ],
+  "why": "相次ぐプロトコルのハッキング被害は、DeFiセクター全体のセキュリティリスクを浮き彫りにします。",
+  "term": {
+    "word": "エクスプロイト",
+    "meaning": "システムの脆弱性を悪用したサイバー攻撃や不正なプログラムのこと。"
+  },
+  "importance": 2,
+  "category": "tech",
+  "tags": [
+    "ハッキング",
+    "セキュリティ",
+    "DeFi"
+  ],
+  "source_name": "The Block",
+  "source_url": "https://www.theblock.co/news/ecosystems/2026-12-16-initia-hit-with-3-5-million-exploit-third-attack-in-less-two-months-455821",
+  "original_title": "Initia hit with $3.5 million exploit in third attack in less than two months",
+  "batch": "2026-12-17-am",
+  "coin": null,
+  "image": "2026/12/20261217-5478da9d.jpg"
+}
