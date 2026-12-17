@@ -1,0 +1,53 @@
+{
+  "id": "2026-12-17-pm",
+  "date": "2026-12-17",
+  "slot": "pm",
+  "created": "2026-12-17T17:16+09:00",
+  "headline": "ソラナが耐量子暗号へ向けた技術的目標を表明",
+  "lines": [
+    "主要銘柄は全体的に小動きの展開が続く",
+    "ソラナ共同創設者が耐量子対応の計画に言及",
+    "将来のセキュリティ強化に向けた取り組みが進行"
+  ],
+  "article_ids": [
+    "20261217-a4f9e22b"
+  ],
+  "prices": [
+    {
+      "id": "bitcoin",
+      "symbol": "BTC",
+      "name": "ビットコイン",
+      "jpy": 7314347,
+      "change_24h": 1.69
+    },
+    {
+      "id": "ethereum",
+      "symbol": "ETH",
+      "name": "イーサリアム",
+      "jpy": 227844,
+      "change_24h": 1.35
+    },
+    {
+      "id": "ripple",
+      "symbol": "XRP",
+      "name": "エックスアールピー",
+      "jpy": 122.57,
+      "change_24h": 1.62
+    },
+    {
+      "id": "solana",
+      "symbol": "SOL",
+      "name": "ソラナ",
+      "jpy": 9107.79,
+      "change_24h": 0.92
+    },
+    {
+      "id": "dogecoin",
+      "symbol": "DOGE",
+      "name": "ドージコイン",
+      "jpy": 7.41,
+      "change_24h": 2.76
+    }
+  ],
+  "image": "2026/12/brief-2026-12-17-pm.jpg"
+}
