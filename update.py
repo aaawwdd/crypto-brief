@@ -24,7 +24,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from common import (BRIEFING_DIR, CONTENT_DIR, DATA_DIR, JST, load_articles,  # noqa: E402
                     load_config, now_jst, read_json, write_json)
 from headline import enforce_headline_rules  # noqa: E402
-from visuals import detect_coin  # noqa: E402
+from visuals import detect_coin, is_price_story  # noqa: E402
 import imagegen  # noqa: E402
 
 UA = "Mozilla/5.0 (compatible; crypto-brief-bot/1.0)"
@@ -181,26 +181,67 @@ def pick_new_items(cfg, seen):
 
 
 # ---------------------------------------------------------------- 価格
+def downsample(vals, n=42):
+    """7日分(約168点)を42点(4時間ごと)に間引く。"""
+    vals = [v for v in vals if isinstance(v, (int, float))]
+    if len(vals) <= n:
+        return [float(f"{v:.6g}") for v in vals]
+    step = (len(vals) - 1) / (n - 1)
+    return [float(f"{vals[round(i * step)]:.6g}") for i in range(n)]
+
+
 def fetch_prices(cfg):
     ids = ",".join(c["id"] for c in cfg["coins"])
-    url = ("https://api.coingecko.com/api/v3/simple/price"
-           f"?ids={ids}&vs_currencies=jpy&include_24hr_change=true")
     key = os.environ.get("COINGECKO_API_KEY")
-    if key:
-        url += f"&x_cg_demo_api_key={key}"
-    try:
-        raw = json.loads(http_get(url))
-    except (urllib.error.URLError, json.JSONDecodeError, TimeoutError, OSError) as e:
-        print(f"[warn] 価格を取得できませんでした: {e}")
-        return read_json(PRICES_PATH)
+    suffix = f"&x_cg_demo_api_key={key}" if key else ""
+    by_id = {}
+    try:   # 現在値・24h変動・7日間の推移(チャート用)をまとめて取得
+        rows = json.loads(http_get("https://api.coingecko.com/api/v3/coins/markets?vs_currency=jpy"
+                                   f"&ids={ids}&sparkline=true&price_change_percentage=24h{suffix}"))
+        for r in rows:
+            by_id[r["id"]] = {"jpy": r.get("current_price"), "change": r.get("price_change_percentage_24h"),
+                              "spark": downsample(((r.get("sparkline_in_7d") or {}).get("price")) or [])}
+    except (urllib.error.URLError, json.JSONDecodeError, TimeoutError, OSError, KeyError, TypeError) as e:
+        print(f"[warn] 価格(チャート用)を取得できませんでした: {e}")
+    if not by_id:  # 予備: 現在値だけ取る
+        try:
+            raw = json.loads(http_get("https://api.coingecko.com/api/v3/simple/price"
+                                      f"?ids={ids}&vs_currencies=jpy&include_24hr_change=true{suffix}"))
+            by_id = {k: {"jpy": v.get("jpy"), "change": v.get("jpy_24h_change"), "spark": []} for k, v in raw.items()}
+        except (urllib.error.URLError, json.JSONDecodeError, TimeoutError, OSError) as e:
+            print(f"[warn] 価格を取得できませんでした: {e}")
+            return read_json(PRICES_PATH)
     coins = []
     for c in cfg["coins"]:
-        d = raw.get(c["id"], {})
-        if "jpy" in d:
-            coins.append({**c, "jpy": d["jpy"], "change_24h": round(d.get("jpy_24h_change") or 0, 2)})
+        d = by_id.get(c["id"])
+        if d and d.get("jpy") is not None:
+            coins.append({**c, "jpy": d["jpy"], "change_24h": round(d.get("change") or 0, 2), "spark": d["spark"]})
     if not coins:
         return read_json(PRICES_PATH)
     return {"updated": now_jst().isoformat(timespec="minutes"), "coins": coins}
+
+
+# ---------------------------------------------------------------- 記事本文
+BROWSER_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+              "(KHTML, like Gecko) Chrome/131.0 Safari/537.36")
+
+
+def fetch_article_text(url, limit=4000):
+    """元記事の本文(段落)を読む。サイトには載せず、AIが正確に要約するための材料にだけ使う。"""
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": BROWSER_UA, "Accept-Language": "en,ja;q=0.8"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            raw = r.read(2_000_000)
+    except (urllib.error.URLError, TimeoutError, OSError, ValueError):
+        return ""
+    html_text = raw.decode("utf-8", "ignore")
+    html_text = re.sub(r"(?is)<(script|style|noscript|svg|nav|header|footer|aside|form)[^>]*>.*?</\1>", " ", html_text)
+    arts = re.findall(r"(?is)<article[^>]*>(.*?)</article>", html_text)
+    scope = max(arts, key=len) if arts else html_text
+    paras = [clean_text(p, 2000) for p in re.findall(r"(?is)<p[^>]*>(.*?)</p>", scope)]
+    paras = [p for p in paras if len(p) >= 40 and "cookie" not in p.lower()]
+    text = "\n".join(paras)[:limit]
+    return text if len(text) >= 300 else ""
 
 
 # ---------------------------------------------------------------- AI要約
@@ -239,6 +280,12 @@ PROMPT = """あなたは日本の暗号資産ニュースサイト「{site}」�
 - 元記事の文章をそのまま訳さず、自分の言葉でまとめる。元の情報にない数字や事実を足さない
 - "importance": 1〜3(3=市場全体や日本の規制に関わる大ニュース、1=小さな話題)
 
+# 詳しい要約のルール(とても重要)
+- "detail": その候補に「本文」がある場合だけ、本文の内容を使って3〜4段落・合計300〜500文字で詳しく要約する(段落ごとに1つの文字列)。本文が「(取得できず)」の候補は必ず [] にする
+- 本文にない数字・事実・人物の発言は絶対に書かない。長い引用はせず、自分の言葉で書く
+- "background": 背景と、日本の読者・投資家への影響を2〜3文(150文字以内)。一般的な知識で補ってよいが、不確かなことは書かない
+- "key_figure": 記事の核心を表す数字が本文か概要にはっきり書かれていれば {{"value": "96億", "unit": "ドル", "label": "2026年のハッキング被害額"}}(label は20文字以内)。なければ null。数字は元の情報どおりに書く
+
 # 画像の指示 "image_prompt"(英語)
 記事の内容を象徴する、報道写真風のシーンを英語で1文。
 - 実在の人物名・人物・顔は絶対に入れない(物・建物・風景・抽象で表現する)
@@ -249,7 +296,8 @@ PROMPT = """あなたは日本の暗号資産ニュースサイト「{site}」�
 {{
   "articles": [
     {{"index": 元の番号, "skip": false, "title": "興味を引く見出し", "plain_title": "事実だけの落ち着いた見出し(予備)",
-      "summary": ["1行目", "2行目", "3行目"], "why": "…", "term": null, "importance": 2,
+      "summary": ["1行目", "2行目", "3行目"], "detail": ["段落1", "段落2", "段落3"], "background": "…",
+      "key_figure": null, "why": "…", "term": null, "importance": 2,
       "category": {categories} のどれか1つ, "tags": ["最大3つ"], "image_prompt": "…"}}
   ],
   "briefing": {{"headline": "今回のまとめの見出し(30文字前後)", "lines": ["全体の流れを3行で", "", ""]}}
@@ -277,8 +325,10 @@ def summarize_with_gemini(cfg, items, prices):
     recent = "\n".join(f"- {a['original_title']}" for a in load_articles()[:40]) or "(なし)"
     def mark(it):
         return ("【日本】" if it.get("japan") else "") + ("【公的機関】" if it.get("official") else "")
-    news = "\n\n".join(f"[{n}] {mark(it)}{it['title']}\n出典: {it['source']}\n概要: {it['desc'] or '(なし)'}"
-                       for n, it in enumerate(items))
+    news = "\n\n".join(
+        f"[{n}] {mark(it)}{it['title']}\n出典: {it['source']}\n概要: {it['desc'] or '(なし)'}\n"
+        f"本文: {(it.get('body') or '(取得できず)')[:3000]}"
+        for n, it in enumerate(items))
     prompt = PROMPT.format(site=cfg["site_name"], prices=format_prices(prices), news=news, recent=recent,
                            limit=cfg["max_articles_per_run"], categories=list(cfg["categories"].keys()))
     primary = os.environ.get("GEMINI_MODEL") or cfg.get("gemini_model", "gemini-3.5-flash-lite")
@@ -350,6 +400,15 @@ def save_results(cfg, items, ai, prices):
         title = enforce_headline_rules(a.get("title", ""), a.get("plain_title") or it["title"], prices, cfg)
         coin = detect_coin(title, coins)
         term = a.get("term") if isinstance(a.get("term"), dict) and a["term"].get("word") else None
+        detail = []
+        if it.get("body"):   # 本文を読めた記事だけ「詳しく」を載せる(推測で書かせない)
+            detail = [p.strip() for p in a.get("detail") or [] if isinstance(p, str) and p.strip()][:5]
+        kf = a.get("key_figure")
+        if not (isinstance(kf, dict) and str(kf.get("value", "")).strip() and len(str(kf.get("value"))) <= 12):
+            kf = None
+        else:
+            kf = {"value": str(kf["value"]).strip(), "unit": str(kf.get("unit") or "").strip()[:6],
+                  "label": str(kf.get("label") or "").strip()[:30]}
         article = {
             "id": f"{now:%Y%m%d}-{hashlib.sha1(it['link'].encode()).hexdigest()[:8]}",
             "published": it["date"].isoformat(timespec="minutes"),
@@ -357,6 +416,9 @@ def save_results(cfg, items, ai, prices):
             "title": title,
             "summary": summary,
             "why": (a.get("why") or "").strip()[:90] or None,
+            "detail": detail,
+            "background": (a.get("background") or "").strip()[:200] or None,
+            "key_figure": kf,
             "term": term,
             "importance": to_importance(a.get("importance")),
             "category": a.get("category") if a.get("category") in cfg["categories"] else "market",
@@ -367,14 +429,17 @@ def save_results(cfg, items, ai, prices):
             "original_title": it["title"],
             "batch": batch_id,
             # 画像に載せる、記事作成時点のコインの実際の変動率
-            "coin": ({"symbol": coin["symbol"], "name": coin["name"], "change_24h": coin["change_24h"]}
-                     if coin else None),
+            "coin": ({"symbol": coin["symbol"], "name": coin["name"], "change_24h": coin["change_24h"],
+                      "jpy": coin.get("jpy"), "spark": coin.get("spark") or []} if coin else None),
             "image": None,
         }
-        article["image"] = imagegen.make_article_image(article, a.get("image_prompt"), cfg["site_name"])
+        if is_price_story(article):   # 価格のニュースは、実際の7日間チャートを画像にする
+            article["image"] = imagegen.make_chart_image(article, cfg["site_name"])
+        else:
+            article["image"] = imagegen.make_article_image(article, a.get("image_prompt"), cfg["site_name"])
         write_json(CONTENT_DIR / f"{now:%Y}" / f"{now:%m}" / f"{article['id']}.json", article)
         saved.append(article["id"])
-        print(f"  ✓ {title}{'  [画像あり]' if article['image'] else ''}")
+        print(f"  ✓ {title}{'  [画像あり]' if article['image'] else ''}{'  [詳しく]' if detail else ''}")
 
     b = ai.get("briefing") or {}
     if saved and b.get("headline"):
@@ -383,7 +448,7 @@ def save_results(cfg, items, ai, prices):
             "created": now.isoformat(timespec="minutes"),
             "headline": enforce_headline_rules(b["headline"], "今回のニュースまとめ", prices, cfg),
             "lines": [s for s in b.get("lines", []) if isinstance(s, str) and s.strip()][:3],
-            "article_ids": saved, "prices": coins,
+            "article_ids": saved, "prices": [{k: v for k, v in c.items() if k != "spark"} for c in coins],
         }
         brief["image"] = imagegen.make_briefing_image(brief, cfg["site_name"])
         write_json(BRIEFING_DIR / f"{batch_id}.json", brief)
@@ -415,6 +480,14 @@ def main():
         print("新しいニュースはありませんでした。")
         return 0
 
+    got = 0
+    for it in items:
+        if it.get("official"):
+            it["body"] = it.get("desc", "")
+        else:
+            it["body"] = fetch_article_text(it["link"])
+        got += bool(it["body"])
+    print(f"元記事の本文を読めた記事: {got}/{len(items)} 件")
     print(f"{len(items)} 件をAIで選別・要約中…")
     try:
         ai = summarize_with_gemini(cfg, items, prices)

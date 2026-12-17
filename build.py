@@ -14,7 +14,7 @@ from urllib.parse import quote
 sys.path.insert(0, os.path.dirname(__file__))
 from common import (ROOT, PUBLIC_DIR, STATIC_FILES, DATA_DIR, IMAGES_DIR, load_articles,  # noqa: E402
                     load_briefings, load_config, now_jst, read_json)
-from visuals import article_visual, briefing_visual, detect_coin  # noqa: E402
+from visuals import article_visual, briefing_visual, chart_svg, detect_coin, figure_thumb, has_chart, is_price_story, spark_thumb  # noqa: E402
 from guides import load_guides  # noqa: E402
 
 PER_PAGE = 20
@@ -161,14 +161,34 @@ def three(lines, cls="three"):
     return f'<ul class="{cls}">' + "".join(f"<li>{e(s)}</li>" for s in lines) + "</ul>"
 
 
+def thumb(a):
+    """一覧の小さな画像: 価格ニュースは実際のチャート、数字が核心なら数字、ほかは文字なしの画像。
+    どれも無ければ空(文字だけのカードにする)。"""
+    if is_price_story(a):
+        return spark_thumb(a["coin"])
+    if a.get("key_figure"):
+        return figure_thumb(a["key_figure"], a["category"])
+    t = image_src(a.get("thumb"))
+    if t:
+        return f'<img src="{e(t)}" alt="" width="240" height="240" loading="lazy" decoding="async">'
+    if has_chart(a):
+        return spark_thumb(a["coin"])
+    return ""
+
+
 def card(a):
-    return f"""<article class="card">
-  <a class="thumb" href="{article_url(a)}" tabindex="-1" aria-hidden="true">{media(a)}</a>
-  <div class="card-body">
+    t = thumb(a)
+    pic = f'<a class="thumb" href="{article_url(a)}" tabindex="-1" aria-hidden="true">{t}</a>' if t else ""
+    more = ' ・ <a class="has-detail" href="' + article_url(a) + '">詳しく読む →</a>' if a.get("detail") else ""
+    return f"""<article class="card{'' if t else ' no-thumb'}">
+  <div class="card-head">
     <div class="meta">{badge(a)}{chip(a['category'])}{time_tag(a['published'])}</div>
     <h3 class="card-title"><a href="{article_url(a)}">{e(a['title'])}</a></h3>
+  </div>
+  {pic}
+  <div class="card-body">
     {three(a['summary'])}
-    <div class="src">出典 {e(a['source_name'])}</div>
+    <div class="src">出典 {e(a['source_name'])}{more}</div>
   </div>
 </article>"""
 
@@ -184,7 +204,7 @@ def card_list(items):
 
 def lead_story(a):
     return f"""<article class="lead">
-  <a class="lead-visual" href="{article_url(a)}" tabindex="-1" aria-hidden="true">{media(a, eager=True)}</a>
+  <a class="lead-visual" href="{article_url(a)}" tabindex="-1" aria-hidden="true">{chart_svg(a["coin"]) if is_price_story(a) else media(a, eager=True)}</a>
   <div class="lead-body">
     <div class="kicker">TOP STORY</div>
     <div class="meta">{badge(a)}{chip(a['category'])}{time_tag(a['published'])}</div>
@@ -406,17 +426,35 @@ def build_list_pages(items, base, title, en, desc, ctx):
 
 def build_article(a, related, newer, older, ctx):
     tags = "".join(f'<span class="tag">#{e(t)}</span>' for t in a.get("tags", []))
-    rel = "".join(f'<li><a href="{article_url(r)}"><span class="rel-thumb">{media(r)}</span>'
+    rel = "".join(f'<li><a href="{article_url(r)}"{"" if thumb(r) else " class=\"no-thumb\""}><span class="rel-thumb">{thumb(r)}</span>'
                   f'<span class="rel-text">{e(r["title"])}<time>{fmt_time(r["published"])}</time></span></a></li>'
                   for r in related)
     src = image_src(a.get("image"))
-    caption = ""
-    if src:
-        caption = ("<figcaption>イメージ画像(AI生成)" +
-                   ("。数値は記事作成時点の24時間変動率です。" if (a.get("coin") or {}).get("change_24h") is not None else "") +
-                   "</figcaption>")
-    why = (f'<div class="point"><div class="point-label">なぜ重要?</div><p>{e(a["why"])}</p></div>'
-           if a.get("why") else "")
+    top_visual, sub_visual = "", ""
+    if is_price_story(a):
+        top_visual = ('<figure class="hero">' + chart_svg(a["coin"]) +
+                      "<figcaption>記事作成時点の実際の価格推移(円建て、価格データ: CoinGecko)</figcaption></figure>")
+    elif src:
+        sub_visual = (f'<figure class="hero hero-sub">{media(a)}'
+                      "<figcaption>イメージ画像(AI生成)</figcaption></figure>")
+    kf = a.get("key_figure")
+    mini_chart = ""
+    if has_chart(a) and not is_price_story(a):
+        mini_chart = (f'<figure class="side-chart">{chart_svg(a["coin"])}'
+                      f'<figcaption>参考: {e(a["coin"]["symbol"])}の7日間の価格推移(記事作成時点、CoinGecko)</figcaption></figure>')
+    figure = (f'<div class="kf"><div class="kf-label-top">数字で見る</div><div class="kf-num">{e(kf["value"])}'
+              f'<span>{e(kf.get("unit", ""))}</span></div><div class="kf-label">{e(kf.get("label", ""))}</div></div>'
+              if kf else "")
+    detail = ""
+    if a.get("detail"):
+        detail = ('<section class="detail"><h2>詳しく</h2>' +
+                  "".join(f"<p>{e(p)}</p>" for p in a["detail"]) + "</section>")
+    if a.get("background"):
+        why = f'<div class="point"><div class="point-label">背景・日本への影響</div><p>{e(a["background"])}</p></div>'
+    elif a.get("why"):
+        why = f'<div class="point"><div class="point-label">なぜ重要?</div><p>{e(a["why"])}</p></div>'
+    else:
+        why = ""
     term = (f'<div class="term"><span class="term-label">用語メモ</span><strong>{e(a["term"]["word"])}</strong>'
             f'<span>{e(a["term"].get("meaning", ""))}</span></div>' if a.get("term") else "")
     nav = ""
@@ -433,6 +471,8 @@ def build_article(a, related, newer, older, ctx):
         "publisher": {"@type": "Organization", "name": SITE, "logo": {"@type": "ImageObject", "url": f"{URL}/icon-512.png"}},
         "isBasedOn": a["source_url"],
     }
+    if a.get("detail"):
+        ld["articleBody"] = " ".join(a["detail"])
     if src:
         ld["image"] = [abs_url(src)]
     body = f"""<nav class="crumb"><a href="/">トップ</a><span>›</span><a href="/category/{e(a['category'])}/">{e(CATS.get(a['category'], ''))}</a></nav>
@@ -440,12 +480,12 @@ def build_article(a, related, newer, older, ctx):
   <div class="meta">{badge(a)}{chip(a['category'])}{time_tag(a['published'])}</div>
   <h1>{e(a['title'])}</h1>
   <div class="byline"><span>出典 {e(a['source_name'])}</span><span class="ai-badge">AI要約</span></div>
-  <figure class="hero">{media(a, eager=True)}{caption}</figure>
+  {top_visual}
   <div class="three-box">
     <div class="three-label">3行でわかる</div>
     {three(a['summary'])}
   </div>
-  {why}{term}
+  {figure}{detail}{why}{mini_chart}{sub_visual}{term}
   <a class="source-btn" href="{e(a['source_url'])}" target="_blank" rel="noopener nofollow">元記事を読む({e(a['source_name'])})<span>↗</span></a>
   <p class="orig">原題: {e(a['original_title'])}</p>
   <div class="tags">{tags}</div>

@@ -14,7 +14,6 @@ import base64
 import io
 import json
 import os
-import random
 import re
 import urllib.error
 import urllib.request
@@ -101,7 +100,7 @@ def _call_workers_ai(body):
 
 
 def generate_background(prompt):
-    body = {"prompt": prompt[:2000], "steps": 4, "seed": random.randint(1, 2**31 - 1)}
+    body = {"prompt": prompt[:2000], "steps": 4}   # このモデルは seed を受け付けない
     try:
         ctype, raw = _call_workers_ai(body)
     except RuntimeError as e:
@@ -248,10 +247,22 @@ def make_article_image(article, image_prompt, site_name):
     try:
         bg = generate_background(safe_prompt(image_prompt, article["category"]))
         data = compose(bg, article["category"], article.get("coin"), site_name)
-        return store(f"{article['id'][:4]}/{article['id'][4:6]}/{article['id']}.jpg", data)
+        base = f"{article['id'][:4]}/{article['id'][4:6]}/{article['id']}"
+        article["thumb"] = store(f"{base}-t.jpg", square_thumb(bg))   # 一覧用の小さな画像(文字なし)
+        return store(f"{base}.jpg", data)
     except (urllib.error.URLError, RuntimeError, KeyError, ValueError, OSError, TimeoutError) as e:
         print(f"[warn] 画像を作れませんでした({article['id']}): {e}")
         return None
+
+
+def square_thumb(bg, size=240):
+    """一覧に小さく出す用。文字を重ねない正方形(切れた文字が出ないように)。"""
+    w, h = bg.size
+    side = min(w, h)
+    img = bg.crop(((w - side) // 2, (h - side) // 2, (w - side) // 2 + side, (h - side) // 2 + side))
+    out = io.BytesIO()
+    img.resize((size, size), Image.LANCZOS).save(out, "JPEG", quality=80)
+    return out.getvalue()
 
 
 def make_briefing_image(b, site_name):
@@ -276,3 +287,63 @@ def prune_local_images(keep_days):
             p.unlink()
             n += 1
     return n
+
+
+# ---------------------------------------------------------------- 実データのチャート画像(SNS共有用)
+def fmt_jpy(v):
+    if v >= 1000:
+        return f"\u00a5{v:,.0f}"
+    if v >= 1:
+        return f"\u00a5{v:,.1f}"
+    return f"\u00a5{v:.4f}"
+
+
+def chart_image(coin, site_name):
+    """記事作成時点の、実際の7日間の価格チャート。文字は英数字だけ(どの環境でも表示できる)。"""
+    spark = coin.get("spark") or []
+    img = Image.new("RGB", (W, H), NAVY)
+    d = ImageDraw.Draw(img)
+    for y in range(H):
+        t = y / H
+        d.line([(0, y), (W, y)], fill=(int(11 + 9 * t), int(23 + 17 * t), int(48 + 26 * t)))
+    ch = coin.get("change_24h") or 0
+    col = UP if ch > 0 else DOWN if ch < 0 else FLAT
+    d.rectangle((56, 56, 112, 61), fill=GOLD)
+    d.text((56, 76), f"{coin['symbol']} / JPY  \u00b7  7 DAYS", font=font(30), fill=GOLD)
+    d.text((W - 56, 76), site_name.upper(), font=font(26, "ExtraBold"), fill=(255, 255, 255), anchor="ra")
+    price = coin.get("jpy") or (spark[-1] if spark else 0)
+    d.text((56, 130), fmt_jpy(price), font=font(76, "ExtraBold"), fill=(255, 255, 255))
+    sign = "+" if ch > 0 else "\u2212" if ch < 0 else "\u00b1"
+    d.text((56, 226), f"24H  {sign}{abs(ch):.2f}%", font=font(36, "ExtraBold"), fill=col)
+    if len(spark) >= 2:
+        x0, x1, y0, y1 = 56, W - 56, 300, H - 70
+        lo, hi = min(spark), max(spark)
+        rng = (hi - lo) or 1
+        pts = [(x0 + (x1 - x0) * i / (len(spark) - 1), y1 - (y1 - y0) * (v - lo) / rng) for i, v in enumerate(spark)]
+        trend = UP if spark[-1] >= spark[0] else DOWN
+        layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        ld = ImageDraw.Draw(layer)
+        ld.polygon(pts + [(x1, y1), (x0, y1)], fill=(*trend, 40))
+        img = Image.alpha_composite(img.convert("RGBA"), layer).convert("RGB")
+        d = ImageDraw.Draw(img)
+        for gy in (y0, (y0 + y1) / 2, y1):
+            d.line([(x0, gy), (x1, gy)], fill=(52, 64, 92), width=1)
+        d.line(pts, fill=trend, width=5, joint="curve")
+        d.ellipse((pts[-1][0] - 8, pts[-1][1] - 8, pts[-1][0] + 8, pts[-1][1] + 8), fill=trend)
+        d.text((x1, y0 - 34), "HIGH " + fmt_jpy(hi), font=font(22), fill=(170, 180, 198), anchor="ra")
+        d.text((x1, y1 + 14), "LOW " + fmt_jpy(lo), font=font(22), fill=(170, 180, 198), anchor="ra")
+        d.text((x0, y1 + 14), "7 DAYS AGO", font=font(22), fill=(148, 163, 184))
+    out = io.BytesIO()
+    img.save(out, "JPEG", quality=85, progressive=True)
+    return out.getvalue()
+
+
+def make_chart_image(article, site_name):
+    if not Image or not (article.get("coin") or {}).get("spark"):
+        return None
+    try:
+        return store(f"{article['id'][:4]}/{article['id'][4:6]}/{article['id']}.jpg",
+                     chart_image(article["coin"], site_name))
+    except OSError as e:
+        print(f"[warn] チャート画像を作れませんでした: {e}")
+        return None

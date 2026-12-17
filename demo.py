@@ -7,7 +7,7 @@ from datetime import timedelta
 import imagegen
 from common import BRIEFING_DIR, CONTENT_DIR, DATA_DIR, now_jst, write_json
 from headline import enforce_headline_rules
-from visuals import detect_coin
+from visuals import detect_coin, is_price_story
 
 PRICES = {"coins": [
     {"id": "bitcoin", "symbol": "BTC", "name": "ビットコイン", "jpy": 13_420_000, "change_24h": -6.4},
@@ -43,6 +43,30 @@ SAMPLES = [
      ["米金融大手が現物ビットコインETFの保有を増やしたことが開示書類で判明", "顧客向けの保有分が前期から倍増した例もある", "機関投資家の参入が続いていることを示す動き"],
      "大手金融機関の動きは、長期的な資金流入の目安として見られている", None),
 ]
+def _spark(base, drift, seed):
+    rnd = random.Random(seed)
+    v, out = base * (1 - drift), []
+    for i in range(42):
+        v *= 1 + drift / 42 + rnd.uniform(-0.012, 0.012)
+        out.append(round(v, 4))
+    return out
+
+
+for _i, _c in enumerate(PRICES["coins"]):
+    _c["spark"] = _spark(_c["jpy"], _c["change_24h"] / 100 * 1.5, _i)
+
+DETAIL = {
+    0: (["ビットコインは過去24時間で約6%下落し、円建てでは1,340万円台まで値を下げた。米国の長期金利が上昇したことで、リスク資産全体から資金が流出した。",
+         "オンチェーンデータでは、大口保有者による取引所への送金が週初から増えており、利益確定の売りが重なったとみられる。デリバティブ市場では買い持ちの強制決済も膨らんだ。",
+         "一方で、現物ETFへの資金流入は週全体ではプラスを保っており、長期の投資家は買い増しを続けている。市場参加者の間では、1,300万円付近が当面の下値の目安として意識されている。"],
+        "米国の金利動向は円建て価格にも直結する。日本の投資家にとっては為替(円安・円高)の影響も重なるため、値動きが大きくなりやすい局面だ。",
+        None),
+    5: (["国内の暗号資産交換業者各社は、金融庁の要請を受けて暗号資産の出庫(送金)ルールを強化する。初めて送金する宛先に対しては、一定の待機時間を設ける方向で調整している。",
+         "背景には、SNSで知り合った相手から投資を持ちかけられるロマンス詐欺や、投資詐欺の被害拡大がある。被害者が自ら送金してしまうケースが多く、送金前に考え直す時間を作る狙いがある。"],
+        "国内取引所の利用者は、急ぎの送金ができない場面が出てくる可能性がある。送金先は事前に登録しておくと安心だ。",
+        {"value": "24", "unit": "時間", "label": "初回送金先への待機時間(案)"}),
+    7: ([], "大手金融機関の参入は、長期的な資金流入の目安として注目されている。", {"value": "2倍", "unit": "", "label": "顧客向けETF保有額(前期比)"}),
+}
 PALETTES = [[(247, 147, 26), (120, 60, 10)], [(212, 175, 106), (60, 90, 160)], [(52, 211, 153), (20, 60, 90)],
             [(167, 139, 250), (40, 40, 110)], [(96, 165, 250), (30, 50, 100)], [(251, 113, 133), (90, 30, 60)]]
 
@@ -74,18 +98,25 @@ def make_demo(cfg):
         aid = f"{t:%Y%m%d}-{hashlib.sha1(link.encode()).hexdigest()[:8]}"
         title = enforce_headline_rules(title, title, PRICES, cfg)
         c = detect_coin(title, PRICES["coins"])
+        det, bg, kf = DETAIL.get(i % len(SAMPLES), ([], why, None))
         a = {
             "id": aid, "published": t.isoformat(timespec="minutes"), "added": t.isoformat(timespec="minutes"),
             "title": title, "summary": summary, "why": why, "term": term, "importance": imp,
+            "detail": det, "background": bg, "key_figure": kf,
             "category": cat, "tags": [cfg["categories"][cat]],
             "source_name": ["CoinDesk", "Cointelegraph", "Decrypt"][i % 3], "source_url": link,
             "original_title": "Sample English headline", "batch": bid,
-            "coin": {"symbol": c["symbol"], "name": c["name"], "change_24h": c["change_24h"]} if c else None,
+            "coin": {"symbol": c["symbol"], "name": c["name"], "change_24h": c["change_24h"],
+                     "jpy": c["jpy"], "spark": c["spark"]} if c else None,
             "image": None,
         }
-        if imagegen.Image and i < 12:   # 半分は画像あり、残りはSVG表示の確認用
-            jpg = imagegen.compose(fake_background(i), cat, a["coin"], cfg["site_name"])
+        if imagegen.Image and is_price_story(a):
+            a["image"] = imagegen.make_chart_image(a, cfg["site_name"])
+        elif imagegen.Image and i < 12:   # 半分は画像あり、残りはSVG表示の確認用
+            bg = fake_background(i)
+            jpg = imagegen.compose(bg, cat, a["coin"], cfg["site_name"])
             a["image"] = imagegen.store(f"{aid[:4]}/{aid[4:6]}/{aid}.jpg", jpg)
+            a["thumb"] = imagegen.store(f"{aid[:4]}/{aid[4:6]}/{aid}-t.jpg", imagegen.square_thumb(bg))
         write_json(CONTENT_DIR / f"{t:%Y}" / f"{t:%m}" / f"{aid}.json", a)
         batches.setdefault(bid, []).append(aid)
     for bid, ids in batches.items():
@@ -93,7 +124,7 @@ def make_demo(cfg):
              "headline": "ビットコイン急落、市場全体に売り広がる",
              "lines": ["ビットコインが6%超下げ、主要アルトも軒並み下落", "国内では税制改正の行方に関心が集まる",
                        "ETFや機関投資家の動きは引き続き前向き"],
-             "article_ids": ids, "prices": PRICES["coins"]}
+             "article_ids": ids, "prices": [{k: v for k, v in c.items() if k != "spark"} for c in PRICES["coins"]]}
         b["image"] = imagegen.make_briefing_image(b, cfg["site_name"])
         write_json(BRIEFING_DIR / f"{bid}.json", b)
     print(f"サンプル記事 {len(SAMPLES) * 3} 件を作成しました(デモ用)")

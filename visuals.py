@@ -114,3 +114,98 @@ def briefing_visual(b, site_name):
 <text x="1140" y="630" text-anchor="end" font-size="22" font-weight="700" letter-spacing="5" fill="#fff" fill-opacity=".45">{escape(site_name)}</text>
 {''.join(rows)}
 </svg>"""
+
+
+# ---------------------------------------------------------------- 実データの小さな図(サイト内用)
+PRICE_WORDS = re.compile(r"上昇|下落|急騰|急落|暴騰|暴落|横ばい|高値|安値|反発|反落|続伸|続落|値上がり|値下がり|万円|万ドル|ドル台|円台|相場")
+
+
+def has_chart(a):
+    return len((a.get("coin") or {}).get("spark") or []) >= 2
+
+
+def is_price_story(a):
+    """価格の動きそのものが主役のニュースか(チャートを主役にするか)。"""
+    return has_chart(a) and (a.get("category") == "market" or bool(PRICE_WORDS.search(a.get("title", ""))))
+def _fmt_jpy(v):
+    if v >= 1000:
+        return f"¥{v:,.0f}"
+    if v >= 1:
+        return f"¥{v:,.1f}"
+    return f"¥{v:.4f}"
+
+
+def _line_points(spark, x0, x1, y0, y1):
+    lo, hi = min(spark), max(spark)
+    rng = (hi - lo) or 1
+    return [(x0 + (x1 - x0) * i / (len(spark) - 1), y1 - (y1 - y0) * (v - lo) / rng) for i, v in enumerate(spark)]
+
+
+def _poly(pts):
+    return " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)
+
+
+def spark_thumb(coin):
+    """一覧用の小さな正方形: 銘柄・24h変動率・7日間の線。"""
+    spark = coin.get("spark") or []
+    ch = coin.get("change_24h") or 0
+    col = "#0f8a5f" if ch > 0 else "#c8363d" if ch < 0 else "#6b7280"
+    arrow = "▲" if ch > 0 else "▼" if ch < 0 else "―"
+    line = ""
+    if len(spark) >= 2:
+        trend = "#0f8a5f" if spark[-1] >= spark[0] else "#c8363d"
+        pts = _line_points(spark, 14, 186, 112, 176)
+        line = (f'<polygon points="{_poly(pts)} 186,186 14,186" fill="{trend}" fill-opacity=".10"/>'
+                f'<polyline points="{_poly(pts)}" fill="none" stroke="{trend}" stroke-width="4" stroke-linejoin="round"/>')
+    return f"""<svg class="thumb-svg" viewBox="0 0 200 200" role="img" aria-label="{escape(coin['symbol'])} 7日間の価格推移" xmlns="http://www.w3.org/2000/svg">
+<rect width="200" height="200" fill="#fff"/>
+<text x="14" y="40" font-size="26" font-weight="800" fill="#0b1730">{escape(coin['symbol'])}</text>
+<text x="14" y="62" font-size="15" fill="#6b7280">7日間</text>
+<text x="186" y="96" text-anchor="end" font-size="30" font-weight="800" fill="{col}">{arrow}{abs(ch):.1f}%</text>
+{line}
+</svg>"""
+
+
+def figure_thumb(kf, category):
+    """一覧用の小さな正方形: 記事の核心の数字。"""
+    _, _, accent = CAT_STYLE.get(category, CAT_STYLE["market"])
+    value, unit = escape(kf["value"]), escape(kf.get("unit", ""))
+    size = 54 if len(kf["value"]) <= 4 else 44 if len(kf["value"]) <= 6 else 34
+    return f"""<svg class="thumb-svg" viewBox="0 0 200 200" role="img" aria-label="{value}{unit}" xmlns="http://www.w3.org/2000/svg">
+<rect width="200" height="200" fill="#fff"/>
+<rect x="0" y="0" width="200" height="8" fill="{accent}"/>
+<text x="100" y="112" text-anchor="middle" font-size="{size}" font-weight="800" fill="#0b1730">{value}</text>
+<text x="100" y="150" text-anchor="middle" font-size="20" font-weight="700" fill="#6b7280">{unit}</text>
+</svg>"""
+
+
+def chart_svg(coin, when_label="記事作成時"):
+    """記事ページ・TOP STORY用: 記事作成時点の実際の7日間チャート。
+    文字はHTML、線だけSVG(横に伸び縮み)なので、スマホでも文字が小さくならない。"""
+    spark = coin.get("spark") or []
+    if len(spark) < 2:
+        return ""
+    ch = coin.get("change_24h") or 0
+    cls = "up" if ch > 0 else "down" if ch < 0 else "flat"
+    arrow = "▲" if ch > 0 else "▼" if ch < 0 else "―"
+    trend = "#0f8a5f" if spark[-1] >= spark[0] else "#c8363d"
+    pts = _line_points(spark, 0, 600, 6, 194)
+    price = coin.get("jpy") or spark[-1]
+    end_top = pts[-1][1] / 200 * 100
+    return f"""<div class="chart" role="img" aria-label="{escape(coin['symbol'])}の7日間の価格推移。現在{_fmt_jpy(price)}、24時間で{arrow}{abs(ch):.2f}%">
+  <div class="chart-head"><span class="chart-sym">{escape(coin['symbol'])} / 円 ・ 7日間</span>
+    <span class="chart-row"><b class="chart-price">{_fmt_jpy(price)}</b><span class="chart-ch {cls}">24h {arrow}{abs(ch):.2f}%</span></span></div>
+  <div class="chart-plot">
+    <svg viewBox="0 0 600 200" preserveAspectRatio="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <line x1="0" y1="6" x2="600" y2="6" stroke="#e6e1d6" vector-effect="non-scaling-stroke"/>
+      <line x1="0" y1="100" x2="600" y2="100" stroke="#eeeae1" vector-effect="non-scaling-stroke"/>
+      <line x1="0" y1="194" x2="600" y2="194" stroke="#e6e1d6" vector-effect="non-scaling-stroke"/>
+      <polygon points="{_poly(pts)} 600,200 0,200" fill="{trend}" fill-opacity=".08"/>
+      <polyline points="{_poly(pts)}" fill="none" stroke="{trend}" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+    </svg>
+    <span class="chart-dot" style="top:{end_top:.1f}%;background:{trend}"></span>
+    <span class="chart-hi">高値 {_fmt_jpy(max(spark))}</span>
+    <span class="chart-lo">安値 {_fmt_jpy(min(spark))}</span>
+  </div>
+  <div class="chart-foot"><span>7日前</span><span>{escape(when_label)}</span></div>
+</div>"""
