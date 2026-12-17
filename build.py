@@ -491,6 +491,89 @@ def build_search(articles, ctx):
     (PUBLIC_DIR / "search.json").write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 
+# ---------------------------------------------------------------- X 投稿準備ページ(運営者用)
+SHARE_PATH = "/" + (cfg.get("share_page") or "x-kit").strip("/") + "/"
+HASHTAGS = {
+    "bitcoin": "#ビットコイン #BTC", "altcoin": "#アルトコイン", "regulation": "#暗号資産 #税金",
+    "etf": "#ビットコインETF", "market": "#ビットコイン", "tech": "#イーサリアム #Web3", "japan": "#暗号資産",
+}
+
+
+def x_len(text):
+    """X の文字数の数え方: 日本語などは2、英数字は1、URLは23。"""
+    n = 0
+    for ch in text:
+        n += 1 if ord(ch) < 0x1100 else 2
+    return n
+
+
+def fit_post(head, bullets, tags, url, limit=280):
+    """見出しは必ず残し、要約の行を短くしたり減らしたりして X の上限(URL込み)に収める。"""
+    def compose(h, bl, t):
+        parts = [h] + ([""] + bl if bl else []) + (["", t] if t else [])
+        return "\n".join(parts)
+
+    budget = limit - 24            # URL(23) と改行(1)の分
+    bl = [f"・{b}" for b in bullets if b]
+    while bl and x_len(compose(head, bl, tags)) > budget:
+        last = bl[-1].rstrip("…")
+        if len(last) > 22:
+            bl[-1] = last[:-4].rstrip("、。 ") + "…"
+        else:
+            bl.pop()
+    if x_len(compose(head, bl, tags)) > budget:
+        tags = ""
+    while x_len(compose(head, bl, tags)) > budget and len(head) > 12:
+        head = head[:-3] + "…"
+    return compose(head, bl, tags) + "\n" + url
+
+
+def article_post(a):
+    head = ("【重要】" if a.get("importance") == 3 else "") + a["title"]
+    tags = ("#仮想通貨 " + HASHTAGS.get(a["category"], "")).strip()
+    return fit_post(head, a["summary"][:2], tags, f"{URL}{article_url(a)}")
+
+
+def briefing_post(b):
+    icon = {"am": "☀️", "noon": "🕛", "pm": "🌙"}.get(b["slot"], "")
+    return fit_post(f"{icon}{slot_label(b)}|{b['headline']}", b["lines"][:3], "#仮想通貨 #ビットコイン",
+                    f"{URL}{briefing_url(b)}")
+
+
+def share_item(kind, key, label, title, text):
+    intent = "https://x.com/intent/post?text=" + quote(text, safe="")
+    return f"""<div class="kit" data-kit="{e(key)}">
+  <div class="kit-head"><span class="kit-kind">{e(kind)}</span><span class="kit-done">✓ 投稿済み</span></div>
+  <div class="kit-title">{e(title)}</div>
+  <pre class="kit-text">{e(text)}</pre>
+  <div class="kit-actions">
+    <a class="sh sh-x" href="{e(intent)}" target="_blank" rel="noopener" data-mark="{e(key)}">Xに投稿</a>
+    <button class="sh sh-copy" type="button" data-copy="{e(text)}">文章をコピー</button>
+    <span class="kit-label">{e(label)}</span>
+  </div>
+</div>"""
+
+
+def build_share_kit(articles, briefings, ctx):
+    since = (now_jst() - timedelta(hours=26)).isoformat()
+    recent = [a for a in articles if a["added"] >= since]
+    recent.sort(key=lambda a: (a.get("importance", 1), a["added"]), reverse=True)
+    items = []
+    for b in briefings[:3]:
+        items.append(share_item("まとめ", f"b-{b['id']}", fmt_time(b["created"]), b["headline"], briefing_post(b)))
+    for a in recent[:12]:
+        kind = "重要ニュース" if a.get("importance") == 3 else "ニュース"
+        items.append(share_item(kind, f"a-{a['id']}", fmt_time(a["added"]), a["title"], article_post(a)))
+    body = f"""<div class='page-head'><span>X KIT</span><h1>X 投稿準備(運営者用)</h1></div>
+<div class="prose kit-guide">
+<p>「Xに投稿」を押すと、文章とリンクが入った状態でXの投稿画面が開きます。内容を確認して投稿してください。押した項目には「投稿済み」が付きます(このブラウザだけに記録)。</p>
+<p>おすすめ: まとめは毎回、ニュースは「重要」を中心に1日3〜5本。同じ時間に連続投稿せず、少し間をあけると読まれやすくなります。</p>
+</div>
+{''.join(items) or "<p class='empty'>直近24時間の記事はまだありません。</p>"}"""
+    write(SHARE_PATH, page("X 投稿準備", body, ctx, path=SHARE_PATH, noindex=True))
+
+
+
 def build_static_pages(ctx):
     about = f"""<div class='page-head'><span>ABOUT</span><h1>このサイトについて</h1></div>
 <div class="prose">
@@ -611,6 +694,7 @@ def main():
     build_briefings(briefings, by_id, ctx)
     build_market(articles, ctx)
     build_search(articles, ctx)
+    build_share_kit(articles, briefings, ctx)
     build_static_pages(ctx)
     build_feeds(articles, briefings)
 
