@@ -1,0 +1,53 @@
+{
+  "id": "2026-12-17-noon",
+  "date": "2026-12-17",
+  "slot": "noon",
+  "created": "2026-12-17T11:24+09:00",
+  "headline": "暗号資産市場は小動き、伝統金融との融合が進む",
+  "lines": [
+    "主要な暗号資産の価格は横ばい圏での推移が続いている",
+    "コインベースがBaseチェーンでETF連動トークンを拡大",
+    "ブロックチェーン技術と伝統的金融資産の統合が加速中"
+  ],
+  "article_ids": [
+    "20261217-65f355f1"
+  ],
+  "prices": [
+    {
+      "id": "bitcoin",
+      "symbol": "BTC",
+      "name": "ビットコイン",
+      "jpy": 7262996,
+      "change_24h": 0.58
+    },
+    {
+      "id": "ethereum",
+      "symbol": "ETH",
+      "name": "イーサリアム",
+      "jpy": 225267,
+      "change_24h": 0.36
+    },
+    {
+      "id": "ripple",
+      "symbol": "XRP",
+      "name": "エックスアールピー",
+      "jpy": 120.03,
+      "change_24h": 0.03
+    },
+    {
+      "id": "solana",
+      "symbol": "SOL",
+      "name": "ソラナ",
+      "jpy": 8946.87,
+      "change_24h": 0.22
+    },
+    {
+      "id": "dogecoin",
+      "symbol": "DOGE",
+      "name": "ドージコイン",
+      "jpy": 7.23,
+      "change_24h": 0.62
+    }
+  ],
+  "image": "2026/12/brief-2026-12-17-noon.jpg"
+}

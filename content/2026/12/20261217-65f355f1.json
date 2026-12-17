@@ -1,0 +1,29 @@
+{
+  "id": "20261217-65f355f1",
+  "published": "2026-12-16T23:58+09:00",
+  "added": "2026-12-17T11:24+09:00",
+  "title": "コインベース、BaseでETF連動トークン11種を追加",
+  "summary": [
+    "コインベースがBaseチェーンにETF連動トークンを11種追加した",
+    "ブラックロックのiSharesなど実際のETFに裏付けられている",
+    "トークン化株式の取引高は8月以降で110億ドルを突破した"
+  ],
+  "why": "米国の主要取引所による伝統金融資産のトークン化の拡大を示す動きであり、市場の流動性に影響を与えます。",
+  "term": {
+    "word": "トークン化株式",
+    "meaning": "実際の株式の価値や価格の動きをブロックチェーン上のデジタル資産として表現したもの。"
+  },
+  "importance": 2,
+  "category": "etf",
+  "tags": [
+    "Coinbase",
+    "Base",
+    "RWA"
+  ],
+  "source_name": "Bitcoin Magazine",
+  "source_url": "https://bitcoinmagazine.com/news/coinbase-launches-11-tokens-tracking",
+  "original_title": "Coinbase Launches 11 Tokens Tracking BlackRock’s IBIT and Other iShares ETFs on Base",
+  "batch": "2026-12-17-noon",
+  "coin": null,
+  "image": "2026/12/20261217-65f355f1.jpg"
+}
