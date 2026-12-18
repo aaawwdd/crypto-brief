@@ -1,0 +1,42 @@
+{
+  "id": "20261218-e4fd5b81",
+  "published": "2026-12-17T19:51+09:00",
+  "added": "2026-12-18T14:23+09:00",
+  "title": "EU、対ロシア制裁第22弾で暗号資産ネットワークを標的に",
+  "summary": [
+    "EUがロシアに対する第22弾の制裁パッケージを採択",
+    "暗号資産プラットフォームや決済ネットワークを標的化",
+    "キルギスの取引所など広範な管轄区域に規制を拡大"
+  ],
+  "why": "国際的な規制当局による暗号資産への取り締まり強化のトレンドを把握する上で極めて重要なニュースだから。",
+  "detail": [
+    "欧州連合はロシアによる制裁逃れを防ぐため、新たな制裁パッケージを採択し、暗号資産プラットフォームや国境を越えた決済ネットワークへの包囲網を狭めた。",
+    "今回の措置には、キルギスの仮想通貨プラットフォームに対する取引禁止などが含まれており、特定の外国管轄区域全体を対象とした規制の発動は初となる。",
+    "規制対象には、ロシアのクロスボーダー決済ネットワークに関連する事業者や、一部の海外取引所の関連法人が含まれており、当局による監視の目が一段と厳しくなっている。"
+  ],
+  "background": "暗号資産を通じた国際的な資金移動や制裁逃れに対する国際社会の警戒感は非常に高い。規制当局の動向はコンプライアンスや市場全体の信頼性に大きな影響を与える。",
+  "key_figure": {
+    "value": "第22弾",
+    "unit": "回",
+    "label": "採択された対ロシア制裁パッケージ"
+  },
+  "term": {
+    "word": "経済制裁",
+    "meaning": "特定の国や組織による国際法違反などに対し、貿易や金融取引を制限して経済的な圧力をかける政策のこと。"
+  },
+  "importance": 3,
+  "category": "regulation",
+  "tags": [
+    "規制",
+    "EU",
+    "コンプライアンス"
+  ],
+  "source_name": "Cointelegraph",
+  "official": false,
+  "source_url": "https://cointelegraph.com/news/eu-22-russia-sanctions-package-crypto-firms?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+  "original_title": "EU adopts 22nd Russia sanctions package targeting crypto firms",
+  "batch": "2026-12-18-noon",
+  "coin": null,
+  "image": "2026/12/20261218-e4fd5b81.jpg",
+  "thumb": "2026/12/20261218-e4fd5b81-t.jpg"
+}

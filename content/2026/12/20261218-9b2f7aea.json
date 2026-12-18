@@ -1,0 +1,42 @@
+{
+  "id": "20261218-9b2f7aea",
+  "published": "2026-12-17T21:30+09:00",
+  "added": "2026-12-18T14:23+09:00",
+  "title": "API侵害を防ぐ新ツール、5億ドル相当の不正出金を阻止",
+  "summary": [
+    "Fireblocks社の新システムが多額の不正出金を阻止",
+    "APIキーの不正取得を狙う攻撃が半数以上でAIを活用",
+    "インフラ層でのセキュリティ対策の重要性が高まる"
+  ],
+  "why": "インフラを狙うセキュリティ脅威の巧妙化と、それを防ぐ対策の実態を伝える重要なニュースだから。",
+  "detail": [
+    "暗号資産インフラを提供するFireblocks社は、同社のAPI異常検知システムが初期の運用期間中に多数のAPI侵害インシデントを検出し、多額の潜在的な被害を未然に防いだと発表した。",
+    "このシステムは、暗号資産の出金権限などを含む重要なソフトウェア資格情報の異常な動きを監視し、危険な場合に自動でアクセスを停止する仕組みとなっている。",
+    "同社によれば、調査したインシデントの半数以上で人工知能を活用した攻撃ツールが確認されており、開発環境やサーバーのセキュリティ確保が急務となっている。"
+  ],
+  "background": "中央集権・分散型を問わず、インフラの接続部分を狙った巧妙なハッキング手法が増加している。法人・個人ともにウォレットやAPIの管理体制強化が求められている。",
+  "key_figure": {
+    "value": "5億",
+    "unit": "ドル",
+    "label": "阻止された潜在的被害額"
+  },
+  "term": {
+    "word": "APIキー",
+    "meaning": "プログラムや外部サービスがシステムにアクセスし、自動で取引やデータ取得を行うためのデジタル証明書のこと。"
+  },
+  "importance": 2,
+  "category": "tech",
+  "tags": [
+    "セキュリティ",
+    "ハッキング",
+    "インフラ"
+  ],
+  "source_name": "Cointelegraph",
+  "official": false,
+  "source_url": "https://cointelegraph.com/news/fireblocks-api-system-prevented-500m-crypto-theft?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+  "original_title": "Fireblocks claims its security tool prevented $500M in potential crypto theft",
+  "batch": "2026-12-18-noon",
+  "coin": null,
+  "image": "2026/12/20261218-9b2f7aea.jpg",
+  "thumb": "2026/12/20261218-9b2f7aea-t.jpg"
+}
