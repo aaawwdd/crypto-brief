@@ -1,0 +1,42 @@
+{
+  "id": "20261218-946613af",
+  "published": "2026-12-18T07:02+09:00",
+  "added": "2026-12-18T10:29+09:00",
+  "title": "北朝鮮ハッカーグループの盗難被害が急増 AIブームが資金を吸収か",
+  "summary": [
+    "チェーンアンリシス社の報告で2026年の暗号資産盗難額が過去最高を記録",
+    "北朝鮮ハッカーによる被害が全体の大部分を占め、サイバー攻撃の手口が高度化",
+    "Bybit CEOはAI関連企業のIPOが今後の市場から資金を奪う可能性を指摘"
+  ],
+  "why": "ハッキングによる被害額が過去最高を更新し、セキュリティ対策の重要性と市場への影響が大きいため。",
+  "detail": [
+    "ブロックチェーン分析企業チェーンアンリシスの年次報告によると、2026年における暗号資産の盗難被害額が過去最高水準に達した。AI技術の進化と暗号資産サービスを狙ったハッキングの増加が背景にあり、被害総額の大部分は北朝鮮に関連するハッカーグループによるものとされている。",
+    "報告では、年間を通じて数百件に及ぶ攻撃が確認され、特に大規模なハッキング事件が全体の損失を大きく押し上げた。セキュリティ対策の強化が進む一方で、攻撃の手口もより巧妙になっており、業界全体でのインフラ見直しが急務となっている。",
+    "一方で、大手暗号資産取引所BybitのCEOは、中国のAI企業DeepSeekやOpenAIなどの新規株式公開（IPO）が今後半年間にわたって市場の流動性を吸収し、暗号資産市場への投資資金に影響を与える可能性があるとの見方を示している。"
+  ],
+  "background": "セキュリティ脅威の深刻化とマクロ経済的な資金移動のトレンドが重なり、暗号資産市場のボラティリティや投資家の心理に影響を与えている。",
+  "key_figure": {
+    "value": "80億",
+    "unit": "ドル",
+    "label": "北朝鮮ハッカーによる今年の推定盗難額"
+  },
+  "term": {
+    "word": "ブロックチェーン分析",
+    "meaning": "暗号資産の取引履歴を追跡し、不正な資金移動やマネーロンダリングを特定する技術。"
+  },
+  "importance": 3,
+  "category": "market",
+  "tags": [
+    "ハッキング",
+    "セキュリティ",
+    "北朝鮮"
+  ],
+  "source_name": "Cointelegraph",
+  "official": false,
+  "source_url": "https://cointelegraph.com/magazine/north-korean-hackers-record-8b-haul-ai-ipos-could-hit-crypto-hodlers-digest?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+  "original_title": "North Korean hackers’ record $8B haul, AI IPOs could hit crypto: Asia Express",
+  "batch": "2026-12-18-am",
+  "coin": null,
+  "image": "2026/12/20261218-946613af.jpg",
+  "thumb": "2026/12/20261218-946613af-t.jpg"
+}
