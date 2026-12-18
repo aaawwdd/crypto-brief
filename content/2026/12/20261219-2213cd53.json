@@ -1,0 +1,42 @@
+{
+  "id": "20261219-2213cd53",
+  "published": "2026-12-18T21:00+09:00",
+  "added": "2026-12-19T00:46+09:00",
+  "title": "Aave、ハッキング被害の穴埋めに5300万ドル拠出検討",
+  "summary": [
+    "DeFiプロトコルのAaveが、過去のハッキング被害の穴埋めに最大5300万ドルを拠出する。",
+    "12月の市場急落時に発生した清算手数料が、DAOの財務改善に寄与した。",
+    "今回の拠出でイーサリアム上の債務は解消されるが、Arbitrum上の債務は継続。"
+  ],
+  "why": "DeFiプロジェクトのハッキング対応と財務の健全性を理解する上で重要な事例であるため。",
+  "detail": [
+    "分散型金融（DeFi）のAaveは、今年4月に発生したKelpのハッキング被害による不良債権を解消するため、DAOの財務から最大5300万ドル（約3万9639ETH）を拠出することを検討している。これは被害を受けたユーザーの救済を目的とした業界の取り組み「DeFi United」に協力するものだ。",
+    "Aaveは12月の市場急落時、大量の清算処理が発生したことで記録的な収益を上げた。この清算手数料と、イーサリアム価格の変動を利用した財務運用により、DAOの資金繰りは改善しており、今回の拠出が可能となった。",
+    "今回の提案で解消されるのはイーサリアム上の債務のみで、Arbitrum上の約4000万ドル相当の債務は別途対応が必要となる。Arbitrum上の資金は既に法的措置により凍結・管理されており、裁判の終了を待って精算される見込みだ。"
+  ],
+  "background": "DeFiプロトコルはハッキング被害に対してDAO（自律分散型組織）の資金で補填することが多く、その財務健全性が信頼性に直結する。今回の対応は、市場の混乱を逆手に取って財務を立て直した珍しい事例である。",
+  "key_figure": {
+    "value": "5300",
+    "unit": "万ドル",
+    "label": "拠出予定の補填額"
+  },
+  "term": {
+    "word": "DAO",
+    "meaning": "特定の管理者がおらず、参加者が共同で運営する自律的な組織。"
+  },
+  "importance": 2,
+  "category": "market",
+  "tags": [
+    "DeFi",
+    "Aave",
+    "ハッキング"
+  ],
+  "source_name": "Cointelegraph",
+  "official": false,
+  "source_url": "https://cointelegraph.com/news/aave-weighs-treasury-contribution-clear-kelp-exploit-debt?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+  "original_title": "Aave weighs $53M treasury contribution to clear Kelp debt on Ethereum",
+  "batch": "2026-12-19-am",
+  "coin": null,
+  "image": "2026/12/20261219-2213cd53.jpg",
+  "thumb": "2026/12/20261219-2213cd53-t.jpg"
+}

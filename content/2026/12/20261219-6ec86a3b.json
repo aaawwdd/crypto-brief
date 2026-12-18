@@ -1,0 +1,38 @@
+{
+  "id": "20261219-6ec86a3b",
+  "published": "2026-12-18T23:35+09:00",
+  "added": "2026-12-19T00:46+09:00",
+  "title": "Bitget、ドバイで暗号資産取引ライセンスを取得",
+  "summary": [
+    "暗号資産取引所Bitgetが、ドバイの規制当局から取引ライセンスを取得した。",
+    "UAE居住者向けに現物取引や最大5倍の証拠金取引を提供予定。",
+    "Bybitやバイナンスに続き、ドバイでの規制準拠の動きが加速している。"
+  ],
+  "why": "主要な暗号資産取引所が規制の明確な地域へ進出する動向は、市場の信頼性向上を示すため。",
+  "detail": [
+    "暗号資産取引所のBitgetは、ドバイの仮想資産規制当局（VARA）から、現物取引および証拠金取引のサービスを提供するためのライセンスを取得した。これにより、同社はアラブ首長国連邦（UAE）での事業を本格的に拡大する。",
+    "運用承認が得られれば、対象となる居住者はUAEディルハムの入出金や、最大5倍のレバレッジをかけた暗号資産取引が可能となる。ただし、グローバル版で提供されている先物取引やコピートレードなどの一部商品は、ドバイ版では対象外となる見込みだ。",
+    "ドバイは暗号資産企業に対して積極的な規制整備を行っており、既にバイナンスやOKX、Bybitなどがライセンスを取得している。Bitgetも9月に暫定承認を得てから約3ヶ月で正式ライセンス取得に至った。"
+  ],
+  "background": "ドバイは世界的な暗号資産ハブを目指しており、規制当局VARAによるライセンス発行が相次いでいる。規制環境が整った地域での事業拡大は、取引所にとって信頼性獲得の重要なステップとなる。",
+  "key_figure": null,
+  "term": {
+    "word": "証拠金取引",
+    "meaning": "一定の担保金を預け、その何倍もの金額を取引できる仕組み。"
+  },
+  "importance": 1,
+  "category": "market",
+  "tags": [
+    "取引所",
+    "ドバイ",
+    "規制"
+  ],
+  "source_name": "Cointelegraph",
+  "official": false,
+  "source_url": "https://cointelegraph.com/news/bitget-receives-full-vasp-license-dubais-vara?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+  "original_title": "Bitget secures Dubai license for spot and margin crypto trading",
+  "batch": "2026-12-19-am",
+  "coin": null,
+  "image": "2026/12/20261219-6ec86a3b.jpg",
+  "thumb": "2026/12/20261219-6ec86a3b-t.jpg"
+}
