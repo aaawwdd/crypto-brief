@@ -1,0 +1,38 @@
+{
+  "id": "20261218-95b76434",
+  "published": "2026-12-17T18:56+09:00",
+  "added": "2026-12-18T14:31+09:00",
+  "title": "米Kraken親会社、香港株のトークン化を開始",
+  "summary": [
+    "取引所を運営するPaywardが株式のトークン化を拡大した。",
+    "香港の上場株式88銘柄を新たにブロックチェーン上で提供する。",
+    "次は韓国などアジア太平洋市場への展開を計画している。"
+  ],
+  "why": "現実の株式を暗号資産の技術で取引する動きがアジア市場で活発化しているから",
+  "detail": [],
+  "background": "現実資産をブロックチェーン上でデジタル化して取引する「RWA」の動きが加速している。アジア圏での規制対応やサービス展開は、日本の暗号資産市場や将来の法整備にも影響を与える可能性がある。",
+  "key_figure": {
+    "value": "88",
+    "unit": "銘柄",
+    "label": "トークン化された香港株の数"
+  },
+  "term": {
+    "word": "RWA",
+    "meaning": "不動産や債券、株式などの現実世界にある資産をブロックチェーン上のトークンに変換すること"
+  },
+  "importance": 2,
+  "category": "altcoin",
+  "tags": [
+    "Kraken",
+    "トークン化",
+    "香港"
+  ],
+  "source_name": "The Block",
+  "official": false,
+  "source_url": "https://www.theblock.co/news/web3/2026-12-17-kraken-payward-hong-kong-equities-xstocks-455896",
+  "original_title": "Kraken parent Payward tokenizes 88 Hong Kong-listed equities via xStocks, eyes South Korea next",
+  "batch": "2026-12-18-noon",
+  "coin": null,
+  "image": "2026/12/20261218-95b76434.jpg",
+  "thumb": "2026/12/20261218-95b76434-t.jpg"
+}
