@@ -92,4 +92,14 @@
       run(); input.addEventListener("input", function () { clearTimeout(input._t); input._t = setTimeout(run, 150); });
     });
   }
+  // 用語集のしぼり込み
+  document.querySelectorAll("[data-filter]").forEach(function (inp) {
+    var root = document.querySelector(inp.getAttribute("data-filter"));
+    if (!root) return;
+    inp.addEventListener("input", function () {
+      var q = inp.value.trim().toLowerCase();
+      root.querySelectorAll("li[data-k]").forEach(function (li) { li.hidden = !!q && li.getAttribute("data-k").indexOf(q) === -1; });
+      root.querySelectorAll(".gl-group").forEach(function (g) { g.hidden = !g.querySelector("li[data-k]:not([hidden])"); });
+    });
+  });
 })();

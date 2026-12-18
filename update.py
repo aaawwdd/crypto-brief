@@ -23,6 +23,7 @@ from email.utils import parsedate_to_datetime
 sys.path.insert(0, os.path.dirname(__file__))
 from common import (BRIEFING_DIR, CONTENT_DIR, DATA_DIR, JST, load_articles,  # noqa: E402
                     load_config, now_jst, read_json, write_json)
+import glossary  # noqa: E402
 from headline import check_against_price, enforce_headline_rules  # noqa: E402
 from visuals import detect_coin, is_price_story  # noqa: E402
 import imagegen  # noqa: E402
@@ -359,9 +360,6 @@ def format_prices(prices):
 
 
 def summarize_with_gemini(cfg, items, prices):
-    key = os.environ.get("GEMINI_API_KEY")
-    if not key:
-        raise AIError("GEMINI_API_KEY が設定されていません。README の手順を確認してください。")
     recent = "\n".join(f"- {a['original_title']}" for a in load_articles()[:40]) or "(なし)"
     def mark(it):
         return ("【日本】" if it.get("japan") else "") + ("【公的機関】" if it.get("official") else "")
@@ -371,10 +369,18 @@ def summarize_with_gemini(cfg, items, prices):
         for n, it in enumerate(items))
     prompt = PROMPT.format(site=cfg["site_name"], prices=format_prices(prices), news=news, recent=recent,
                            limit=cfg["max_articles_per_run"], categories=list(cfg["categories"].keys()))
+    return gemini_json(cfg, prompt)
+
+
+def gemini_json(cfg, prompt, waits=(0, 30, 90), temperature=0.6):
+    """Gemini に頼んで JSON を受け取る。混雑時は待ってやり直し、だめなら予備モデルで1回。"""
+    key = os.environ.get("GEMINI_API_KEY")
+    if not key:
+        raise AIError("GEMINI_API_KEY が設定されていません。README の手順を確認してください。")
     primary = os.environ.get("GEMINI_MODEL") or cfg.get("gemini_model", "gemini-3.5-flash-lite")
     backup = cfg.get("gemini_fallback_model", "gemini-3.1-flash-lite")
     payload = {"contents": [{"parts": [{"text": prompt}]}],
-               "generationConfig": {"responseMimeType": "application/json", "temperature": 0.6}}
+               "generationConfig": {"responseMimeType": "application/json", "temperature": temperature}}
 
     def call(model):
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
@@ -383,9 +389,9 @@ def summarize_with_gemini(cfg, items, prices):
 
     # 混雑(503)や一時的な制限(429)はよくあるので、待ってやり直す
     last = ""
-    for attempt, wait in enumerate([0, 30, 90], 1):
+    for attempt, wait in enumerate(waits, 1):
         if wait:
-            print(f"  {wait}秒待ってやり直します…({attempt}/3回目)")
+            print(f"  {wait}秒待ってやり直します…({attempt}/{len(waits)}回目)")
             time.sleep(wait)
         try:
             return call(primary)
@@ -517,12 +523,39 @@ def backfill_thumbs():
     return n
 
 
+def update_glossary(cfg):
+    """用語集を毎回少しずつ増やす(失敗してもニュース更新には影響させない)。"""
+    terms = glossary.load_glossary()
+    words = glossary.pending_words(terms, load_articles(), int(cfg.get("glossary_per_run", 8)))
+    if not words:
+        return
+    print(f"用語集を作成中: {'、'.join(words)}")
+    try:
+        result = gemini_json(cfg, glossary.PROMPT.format(site=cfg["site_name"], words="\n".join(f"- {w}" for w in words)),
+                             waits=(0, 20), temperature=0.3)
+    except AIError as e:
+        print(f"[info] 用語集は今回お休みします: {str(e)[:120]}")
+        return
+    n = glossary.save_terms(result, words, terms)
+    print(f"用語集: {n} 語を追加(合計 {len(terms) + n} 語)")
+
+
 def main():
     cfg = load_config()
     if "--demo" in sys.argv:
         from demo import make_demo
         make_demo(cfg)
         return 0
+    rc = run_news(cfg)
+    if rc == 0 and os.environ.get("GEMINI_API_KEY"):
+        try:
+            update_glossary(cfg)
+        except Exception as e:   # 用語集の不具合でニュース更新を止めない
+            print(f"[warn] 用語集の作成でエラー: {e}")
+    return rc
+
+
+def run_news(cfg):
 
     print("価格を取得中…")
     prices = fetch_prices(cfg)

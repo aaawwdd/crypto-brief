@@ -15,6 +15,7 @@ from urllib.parse import quote
 sys.path.insert(0, os.path.dirname(__file__))
 from common import (ROOT, PUBLIC_DIR, STATIC_FILES, DATA_DIR, IMAGES_DIR, load_articles,  # noqa: E402
                     load_briefings, load_config, now_jst, read_json)
+from glossary import group_of, load_glossary, norm  # noqa: E402
 from visuals import article_visual, briefing_visual, chart_svg, detect_coin, figure_thumb, has_chart, is_price_story, spark_thumb  # noqa: E402
 from guides import load_guides  # noqa: E402
 
@@ -269,6 +270,15 @@ def guide_box(ctx):
     return f'<div class="box guide-box"><h3>初心者ガイド</h3><ul class="sb-list">{items}</ul><a class="small-link" href="/guide/">ガイド一覧 →</a></div>'
 
 
+def glossary_box(ctx):
+    terms = sorted(ctx.get("glossary", []), key=lambda t: t.get("created", ""), reverse=True)[:8]
+    if not terms:
+        return ""
+    chips = "".join(f'<a href="/glossary/{e(t["slug"])}/">{e(t["word"])}</a>' for t in terms)
+    return (f'<div class="box gl-box"><h3>用語集</h3><div class="gl-chips">{chips}</div>'
+            f'<a class="small-link" href="/glossary/">用語集をすべて見る →</a></div>')
+
+
 def sidebar(ctx):
     cats = "".join(f'<li><a href="/category/{k}/">{e(v)}</a></li>' for k, v in CATS.items())
     arch = "".join(f'<li><a href="/archive/{m}/">{m[:4]}年{int(m[5:])}月</a></li>' for m in ctx["months"][:12])
@@ -281,6 +291,7 @@ def sidebar(ctx):
   {f'<div class="box"><h3>朝・昼・夜のまとめ</h3><ul class="sb-list">{briefs}</ul><a class="small-link" href="/briefing/">一覧へ →</a></div>' if briefs else ''}
   {ad_block()}
   {guide_box(ctx)}
+  {glossary_box(ctx)}
   <div class="box policy">
     <h3>編集方針</h3>
     <ul class="checks">
@@ -299,7 +310,7 @@ def page(title, body, ctx, *, desc=None, path="/", head_extra="", noindex=False,
     full_title = f"{title} | {SITE}" if title != SITE else f"{SITE}({SITE_JA})| {TAGLINE}"
     desc = desc or f"{SITE}({SITE_JA})は、海外・国内の暗号資産ニュースを3行で要約。{UPDATE_TIMES}"
     og_image = og_image or f"{URL}/og-default.jpg"
-    nav = ('<a href="/">トップ</a><a href="/market/">相場</a><a href="/guide/">ガイド</a>' +
+    nav = ('<a href="/">トップ</a><a href="/market/">相場</a><a href="/guide/">ガイド</a><a href="/glossary/">用語集</a>' +
            "".join(f'<a href="/category/{k}/">{e(v)}</a>' for k, v in CATS.items()) +
            '<a href="/briefing/">まとめ</a><a href="/search/">検索</a>')
     robots = ('<meta name="robots" content="noindex">' if noindex
@@ -363,6 +374,7 @@ def page(title, body, ctx, *, desc=None, path="/", head_extra="", noindex=False,
     <div class="foot-links">
       <a href="/about/">このサイトについて・運営者情報</a>
       <a href="/guide/">初心者ガイド</a>
+      <a href="/glossary/">暗号資産用語集</a>
       <a href="/contact/">お問い合わせ</a>
       <a href="/privacy/">プライバシーポリシー</a>
       <a href="/market/">暗号資産の価格一覧</a>
@@ -425,6 +437,58 @@ def build_list_pages(items, base, title, en, desc, ctx):
         write(path, page(t, body, ctx, desc=desc, path=path))
 
 
+_LINK_RE = re.compile(r"<a\b[^>]*>.*?</a>", re.S)
+
+
+def term_pairs(glossary):
+    """(本文に出てくる言葉, slug) 長い言葉から順に。"""
+    pairs = []
+    for t in glossary:
+        for w in [t["word"]] + list(t.get("aliases") or []):
+            if len(w) >= 2:
+                pairs.append((w, t["slug"]))
+    return sorted(pairs, key=lambda p: -len(p[0]))
+
+
+def _find_outside_links(h, word):
+    """リンクの外にある最初の出現位置。英字の言葉は単語の途中では一致させない。"""
+    pos = 0
+    for m in list(_LINK_RE.finditer(h)) + [None]:
+        end = m.start() if m else len(h)
+        seg = h[pos:end]
+        i = seg.find(word)
+        while i >= 0:
+            before = seg[i - 1] if i > 0 else " "
+            after = seg[i + len(word)] if i + len(word) < len(seg) else " "
+            if not (word[0].isascii() and before.isascii() and before.isalnum()) and \
+               not (word[-1].isascii() and after.isascii() and after.isalnum()):
+                return pos + i
+            i = seg.find(word, i + 1)
+        if m:
+            pos = m.end()
+    return -1
+
+
+def link_terms(paras, pairs, limit=3, skip=()):
+    """本文の中の用語を、最初の1回だけ用語集へリンクする(1記事に最大 limit 個)。"""
+    out = [e(p) for p in paras]
+    used, count = set(skip), 0
+    for w, slug in pairs:
+        if count >= limit:
+            break
+        if slug in used:
+            continue
+        ew = e(w)
+        for i, h in enumerate(out):
+            pos = _find_outside_links(h, ew)
+            if pos >= 0:
+                out[i] = h[:pos] + f'<a class="gl-link" href="/glossary/{slug}/">{ew}</a>' + h[pos + len(ew):]
+                used.add(slug)
+                count += 1
+                break
+    return out
+
+
 def build_article(a, related, newer, older, ctx):
     tags = "".join(f'<span class="tag">#{e(t)}</span>' for t in a.get("tags", []))
     rel = "".join(f'<li><a href="{article_url(r)}"{"" if thumb(r) else " class=\"no-thumb\""}><span class="rel-thumb">{thumb(r)}</span>'
@@ -448,16 +512,20 @@ def build_article(a, related, newer, older, ctx):
     figure = (f'<div class="kf"><div class="kf-label-top">数字で見る</div><div class="kf-num">{e(kf["value"])}'
               f'<span>{e(kf.get("unit", ""))}</span></div><div class="kf-label">{e(kf.get("label", ""))}</div></div>'
               if kf else "")
+    gl_by_word = ctx.get("gl_by_word", {})
+    term_slug = gl_by_word.get(norm((a.get("term") or {}).get("word", "")))
     detail = ""
     if a.get("detail"):
-        detail = ('<section class="detail"><h2>詳しく</h2>' +
-                  "".join(f"<p>{e(p)}</p>" for p in a["detail"]) + "</section>")
+        paras = link_terms(a["detail"], ctx.get("gl_pairs", []), skip={term_slug} if term_slug else ())
+        detail = '<section class="detail"><h2>詳しく</h2>' + "".join(f"<p>{p}</p>" for p in paras) + "</section>"
     why = (f'<div class="point"><div class="point-label">なぜ重要?</div><p>{e(a["why"])}</p></div>'
            if a.get("why") else "")
     bg = (f'<div class="point point-bg"><div class="point-label">背景・日本への影響</div><p>{e(a["background"])}</p></div>'
           if a.get("background") else "")
     term = (f'<div class="term"><span class="term-label">用語メモ</span><strong>{e(a["term"]["word"])}</strong>'
-            f'<span>{e(a["term"].get("meaning", ""))}</span></div>' if a.get("term") else "")
+            f'<span>{e(a["term"].get("meaning", ""))}'
+            + (f' <a class="term-more" href="/glossary/{term_slug}/">用語集で詳しく →</a>' if term_slug else "")
+            + '</span></div>' if a.get("term") else "")
     nav = ""
     if newer or older:
         nav = ('<nav class="prevnext">' +
@@ -698,6 +766,102 @@ def build_guides(guides, ctx):
                           desc="暗号資産の税金・ETF・取引所の選び方など、初心者が知っておきたい基本をわかりやすく解説。"))
 
 
+def term_mentions(t, articles, n=6):
+    words = [t["word"]] + list(t.get("aliases") or [])
+    hits = []
+    for a in articles:
+        text = " ".join([a["title"], " ".join(a.get("summary") or []), " ".join(a.get("detail") or []),
+                         (a.get("term") or {}).get("word", "")])
+        if any(w in text for w in words):
+            hits.append(a)
+            if len(hits) >= n:
+                break
+    return hits
+
+
+def build_glossary(terms, articles, ctx):
+    by_word = ctx.get("gl_by_word", {})
+    gl_url = f"{URL}/glossary/"
+    for t in terms:
+        path = f"/glossary/{t['slug']}/"
+        w = t["word"]
+        news = term_mentions(t, articles)
+        rel = []
+        for r in t.get("related") or []:
+            slug = by_word.get(norm(r))
+            if slug and slug != t["slug"] and slug not in [x[1] for x in rel]:
+                rel.append((r, slug))
+        sec = lambda h, body, cls="": (f'<section class="gl-sec {cls}"><h2>{h}</h2><p>{e(body)}</p></section>' if body else "")
+        news_html = ""
+        if news:
+            news_html = (f'<section class="gl-news"><h2>「{e(w)}」が出てくる最近のニュース</h2><ul>' +
+                         "".join(f'<li><a href="{article_url(a)}"><span>{fmt_time(a["published"])}</span>{e(a["title"])}</a></li>'
+                                 for a in news) + "</ul></section>")
+        rel_html = ""
+        if rel:
+            rel_html = ('<section class="gl-rel"><h2>関連する用語</h2><div class="gl-chips">' +
+                        "".join(f'<a href="/glossary/{s}/">{e(r)}</a>' for r, s in rel) + "</div></section>")
+        alias = f' ・ 別の言い方: {e("、".join(t["aliases"]))}' if t.get("aliases") else ""
+        ld = json.dumps([
+            {"@context": "https://schema.org", "@type": "DefinedTerm", "name": w, "description": f'{t["short"]} {t["meaning"]}',
+             "url": f"{URL}{path}", "inDefinedTermSet": {"@type": "DefinedTermSet", "name": f"{SITE} 暗号資産用語集", "url": gl_url}},
+            {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "トップ", "item": f"{URL}/"},
+                {"@type": "ListItem", "position": 2, "name": "用語集", "item": gl_url},
+                {"@type": "ListItem", "position": 3, "name": w, "item": f"{URL}{path}"}]},
+        ], ensure_ascii=False)
+        body = f"""<nav class="crumb"><a href="/">トップ</a><span>›</span><a href="/glossary/">用語集</a><span>›</span><span>{e(w)}</span></nav>
+<article class="post gl-term">
+  <div class="kicker gold">GLOSSARY</div>
+  <h1>{e(w)}とは?</h1>
+  <div class="gl-yomi">{('よみ: ' + e(t['yomi'])) if t.get('yomi') else ''}{alias}</div>
+  <div class="gl-short"><span>ひとことで言うと</span><p>{e(t['short'])}</p></div>
+  {sec(f"{e(w)}の意味", t['meaning'])}
+  {sec("仕組み・具体例", t.get('how'))}
+  {sec("注意点", t.get('caution'), "gl-caution")}
+  {sec("日本では", t.get('japan'))}
+  {news_html}
+  {rel_html}
+  {share_bar(f"{w}とは?", path)}
+  {ad_block()}
+  <p class="note">この用語解説はAIを使って作成した一般的な情報で、投資の助言ではありません。制度や数字は変わることがあるため、最新の情報は金融庁・国税庁などの公式発表をご確認ください。</p>
+</article>
+<p class="gl-back"><a href="/glossary/">← 用語集の一覧へ</a></p>"""
+        write(path, page(f"{w}とは?意味・仕組みをわかりやすく解説", body, ctx, path=path, og_type="article",
+                         desc=f'{w}とは、{t["short"]} {t["meaning"]}'[:120],
+                         head_extra=f'<script type="application/ld+json">{ld}</script>'))
+
+    # 一覧(50音順)
+    groups = {}
+    for t in terms:
+        groups.setdefault(group_of(t), []).append(t)
+    order = sorted(groups, key=lambda g: g[1])
+    jump = "".join(f'<a href="#g-{g[0]}">{g[0]}</a>' for g in order)
+    week_ago = (now_jst() - timedelta(days=7)).isoformat()
+    recent_slugs = []
+    for a in articles:
+        if a["added"] < week_ago:
+            break
+        s_ = by_word.get(norm((a.get("term") or {}).get("word", "")))
+        if s_ and s_ not in recent_slugs:
+            recent_slugs.append(s_)
+    by_slug = {t["slug"]: t for t in terms}
+    recent = "".join(f'<a href="/glossary/{s_}/">{e(by_slug[s_]["word"])}</a>' for s_ in recent_slugs[:12])
+    lists = "".join(
+        f'<section class="gl-group" id="g-{g[0]}"><h2>{g[0]}{"" if g[0] == "英数" else "行"}</h2><ul class="gl-list">' +
+        "".join(f'<li data-k="{e(" ".join([t["word"], t.get("yomi", ""), *t.get("aliases", [])]).lower())}">'
+                f'<a href="/glossary/{e(t["slug"])}/"><strong>{e(t["word"])}</strong><span>{e(t["short"])}</span></a></li>'
+                for t in groups[g]) + "</ul></section>" for g in order)
+    body = f"""<div class='page-head'><span>GLOSSARY</span><h1>暗号資産(仮想通貨)用語集</h1></div>
+<p class="guide-intro">ニュースに出てくる暗号資産の言葉を、初心者向けにやさしく解説します。ニュースに新しい言葉が出てくるたびに、少しずつ増えていきます。(現在 {len(terms)} 語)</p>
+<div class="gl-tools"><input type="search" placeholder="用語をしぼり込む(例: ステーキング)" aria-label="用語をしぼり込む" data-filter="#gl-all"></div>
+{f'<div class="box gl-recent"><h3>最近のニュースに出てきた用語</h3><div class="gl-chips">{recent}</div></div>' if recent else ''}
+{f'<nav class="gl-jump" aria-label="50音">{jump}</nav>' if jump else ''}
+<div id="gl-all">{lists or '<p class="empty">準備中です。毎日少しずつ増えていきます。</p>'}</div>"""
+    write("/glossary/", page("暗号資産(仮想通貨)用語集|初心者向けにわかりやすく解説", body, ctx, path="/glossary/",
+                             desc="ビットコイン、ステーキング、DeFiなど、暗号資産(仮想通貨)の用語を初心者向けにわかりやすく解説。ニュースに出てくる新しい言葉も毎日追加。"))
+
+
 def build_static_pages(ctx):
     about = f"""<div class='page-head'><span>ABOUT</span><h1>このサイトについて</h1></div>
 <div class="prose">
@@ -762,7 +926,7 @@ def build_static_pages(ctx):
     (PUBLIC_DIR / "404.html").write_text(page("ページが見つかりません", nf, ctx, noindex=True), encoding="utf-8")
 
 
-def build_feeds(articles, briefings):
+def build_feeds(articles, briefings, terms=()):
     def u(loc, lastmod=None):
         lm = f"<lastmod>{lastmod}</lastmod>" if lastmod else ""
         return f"<url><loc>{URL}{loc}</loc>{lm}</url>"
@@ -771,6 +935,7 @@ def build_feeds(articles, briefings):
     urls = [u("/", today), u("/market/", today), u("/briefing/", today), u("/about/"), u("/privacy/"),
             u("/contact/"), u("/guide/")]
     urls += [u(f"/guide/{g['slug']}/", g["updated"] or None) for g in load_guides(ROOT)]
+    urls += [u("/glossary/", today)] + [u(f"/glossary/{t['slug']}/", t.get("updated")) for t in terms]
     urls += [u(f"/category/{k}/", today) for k in CATS]
     urls += [u(article_url(a), a["added"]) for a in articles]
     urls += [u(briefing_url(b), b["created"]) for b in briefings]
@@ -819,7 +984,13 @@ def main():
     week_ago = (now_jst() - timedelta(days=7)).isoformat()
     important = [a for a in articles if a.get("importance") == 3 and a["added"] >= week_ago]
     guides = load_guides(ROOT)
-    ctx = {"prices": prices, "months": months, "briefings": briefings, "important": important, "guides": guides}
+    terms = load_glossary()
+    gl_by_word = {}
+    for t in terms:
+        for w in [t["word"]] + list(t.get("aliases") or []):
+            gl_by_word.setdefault(norm(w), t["slug"])
+    ctx = {"prices": prices, "months": months, "briefings": briefings, "important": important, "guides": guides,
+           "glossary": terms, "gl_by_word": gl_by_word, "gl_pairs": term_pairs(terms)}
 
     if PUBLIC_DIR.exists():
         shutil.rmtree(PUBLIC_DIR)
@@ -850,8 +1021,9 @@ def main():
     build_search(articles, ctx)
     build_share_kit(articles, briefings, ctx)
     build_guides(guides, ctx)
+    build_glossary(terms, articles, ctx)
     build_static_pages(ctx)
-    build_feeds(articles, briefings)
+    build_feeds(articles, briefings, terms)
 
     n = sum(1 for f in PUBLIC_DIR.rglob("*") if f.is_file())
     print(f"サイトを作成しました: 記事 {len(articles)} 件 / ファイル {n} 個")
