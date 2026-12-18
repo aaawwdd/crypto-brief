@@ -286,7 +286,8 @@ def chart_card(article, site_name):
     py = y + 18
     d.text((56, py), fmt_jpy(price), font=font(44, "ExtraBold"), fill=(255, 255, 255))
     pw = d.textlength(fmt_jpy(price), font=font(44, "ExtraBold"))
-    d.text((56 + pw + 22, py + 6), "24h " + _change_text(ch), font=jp_font(32, "Bold"), fill=col)
+    label = ("現在の24h " if article.get("price_note") else "24h ") + _change_text(ch)
+    d.text((56 + pw + 22, py + 6), label, font=jp_font(32, "Bold"), fill=col)
     if len(spark) >= 2:
         x0, x1, y0, y1 = 56, W - 56, py + 92, H - 64
         lo, hi = min(spark), max(spark)

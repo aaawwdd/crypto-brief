@@ -23,7 +23,7 @@ from email.utils import parsedate_to_datetime
 sys.path.insert(0, os.path.dirname(__file__))
 from common import (BRIEFING_DIR, CONTENT_DIR, DATA_DIR, JST, load_articles,  # noqa: E402
                     load_config, now_jst, read_json, write_json)
-from headline import enforce_headline_rules  # noqa: E402
+from headline import check_against_price, enforce_headline_rules  # noqa: E402
 from visuals import detect_coin, is_price_story  # noqa: E402
 import imagegen  # noqa: E402
 
@@ -305,6 +305,8 @@ PROMPT = """あなたは日本の暗号資産ニュースサイト「{site}」�
 値動きを表す言葉は、上の実際の変動率に合わせること。
 - 2%未満: 「横ばい」「小動き」 / 2〜5%: 「上昇」「下落」 / 5〜10%: 「急騰」「急落」 / 10%以上: 「暴騰」「暴落」
 価格に触れないニュースでは値動きの言葉を使わない。
+元記事の数字が「今の24時間」以外の動き(前日・一時的・1週間など)の時は、見出しに期間を必ず書く。
+  例:「ビットコイン、前日に8%反発」「イーサリアム、1週間で10%高」。今の変動と向きが逆なら、数字は見出しに入れない
 
 # 見出しのコツ
 - 30文字前後。数字・疑問形・【速報】などで興味を引く
@@ -436,6 +438,11 @@ def save_results(cfg, items, ai, prices):
         if len(summary) < 2:
             continue
         title = enforce_headline_rules(a.get("title", ""), a.get("plain_title") or it["title"], prices, cfg)
+        plain = enforce_headline_rules(a.get("plain_title", ""), "", prices, cfg) if a.get("plain_title") else ""
+        checked, price_note = check_against_price(title, plain, prices)
+        if checked != title or price_note:
+            print(f"  [見出しを確認] 今の価格と食い違うため{'差し替え' if checked != title else '注記を付加'}: {title} → {checked}")
+        title = checked
         coin = detect_coin(title, coins)
         term = a.get("term") if isinstance(a.get("term"), dict) and a["term"].get("word") else None
         detail = []
@@ -471,6 +478,8 @@ def save_results(cfg, items, ai, prices):
                       "jpy": coin.get("jpy"), "spark": coin.get("spark") or []} if coin else None),
             "image": None,
         }
+        if price_note:
+            article["price_note"] = True   # 見出しの値動きは元記事の時点のもの
         if is_price_story(article):   # 価格のニュースは、実際の7日間チャートを画像にする
             article["image"] = imagegen.make_chart_image(article, cfg["site_name"])
         else:

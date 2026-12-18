@@ -4,6 +4,7 @@ python build.py
 """
 import json
 import os
+import re
 import shutil
 import sys
 from datetime import datetime, timedelta
@@ -433,7 +434,9 @@ def build_article(a, related, newer, older, ctx):
     top_visual, sub_visual = "", ""
     if is_price_story(a):
         top_visual = ('<figure class="hero">' + chart_svg(a["coin"]) +
-                      "<figcaption>記事作成時点の実際の価格推移(円建て、価格データ: CoinGecko)</figcaption></figure>")
+                      "<figcaption>記事作成時点の実際の価格推移(円建て、価格データ: CoinGecko)" +
+                  ("。見出しの値動きは元記事の時点の情報です" if a.get("price_note") else "") +
+                  "</figcaption></figure>")
     elif src:
         sub_visual = (f'<figure class="hero hero-sub">{media(a)}'
                       "<figcaption>イメージ画像(AI生成)</figcaption></figure>")
@@ -555,10 +558,29 @@ def build_search(articles, ctx):
 
 # ---------------------------------------------------------------- X 投稿準備ページ(運営者用)
 SHARE_PATH = "/" + (cfg.get("share_page") or "x-kit").strip("/") + "/"
-HASHTAGS = {
-    "bitcoin": "#ビットコイン #BTC", "altcoin": "#アルトコイン", "regulation": "#暗号資産 #税金",
-    "etf": "#ビットコインETF", "market": "#ビットコイン", "tech": "#イーサリアム #Web3", "japan": "#暗号資産",
-}
+# タグは2つまで(多すぎるとXでスパム扱いされやすい)。毎回同じにならないよう、記事ごとに選ぶ
+CAT_TAG = {"bitcoin": "ビットコイン", "altcoin": "アルトコイン", "regulation": "暗号資産規制",
+           "etf": "ビットコインETF", "market": "ビットコイン", "tech": "Web3", "japan": "暗号資産"}
+# 広すぎて誰も検索しない言葉・サイトのカテゴリー名はタグにしない
+GENERIC_TAGS = {"仮想通貨", "暗号資産", "クリプト", "crypto", "ニュース", "日本", "米国", "価格", "株価",
+                "相場", "市況", "規制", "取引所", "セキュリティ"} | {re.sub(r"[^\w]", "", v) for v in CATS.values()}
+
+
+def topic_tag(a):
+    """記事に合った具体的なタグ1つ。AIが付けたタグ → カテゴリーの順で選ぶ。"""
+    for t in (a.get("tags") or []):
+        t = str(t).strip()
+        if re.fullmatch(r"\w{2,15}", t) and t not in GENERIC_TAGS and not t.isdigit():
+            return t                                  # 「S&P」のように記号入りはタグが途切れるので使わない
+    return CAT_TAG.get(a.get("category"), "ビットコイン")
+
+
+def post_tags(a):
+    """価格のニュースは $BTC(タップで価格が出る)+ #仮想通貨、ほかは #具体的なタグ + #仮想通貨。"""
+    coin = a.get("coin") or {}
+    if is_price_story(a) and coin.get("symbol"):
+        return f"${coin['symbol']} #仮想通貨"
+    return f"#{topic_tag(a)} #仮想通貨"
 
 
 def x_len(text):
@@ -592,13 +614,13 @@ def fit_post(head, bullets, tags, url, limit=280):
 
 def article_post(a):
     head = ("【重要】" if a.get("importance") == 3 else "") + a["title"]
-    tags = ("#仮想通貨 " + HASHTAGS.get(a["category"], "")).strip()
-    return fit_post(head, a["summary"][:2], tags, f"{URL}{article_url(a)}")
+    return fit_post(head, a["summary"][:2], post_tags(a), f"{URL}{article_url(a)}")
 
 
-def briefing_post(b):
+def briefing_post(b, lead=None):
     icon = {"am": "☀️", "noon": "🕛", "pm": "🌙"}.get(b["slot"], "")
-    return fit_post(f"{icon}{slot_label(b)}|{b['headline']}", b["lines"][:3], "#仮想通貨 #ビットコイン",
+    tags = f"#{topic_tag(lead)} #仮想通貨" if lead else "#ビットコイン #仮想通貨"
+    return fit_post(f"{icon}{slot_label(b)}|{b['headline']}", b["lines"][:3], tags,
                     f"{URL}{briefing_url(b)}")
 
 
@@ -621,8 +643,10 @@ def build_share_kit(articles, briefings, ctx):
     recent = [a for a in articles if a["added"] >= since]
     recent.sort(key=lambda a: (a.get("importance", 1), a["added"]), reverse=True)
     items = []
+    by_id = {a["id"]: a for a in articles}
     for b in briefings[:3]:
-        items.append(share_item("まとめ", f"b-{b['id']}", fmt_time(b["created"]), b["headline"], briefing_post(b)))
+        lead = next((by_id[i] for i in b.get("article_ids", []) if i in by_id), None)
+        items.append(share_item("まとめ", f"b-{b['id']}", fmt_time(b["created"]), b["headline"], briefing_post(b, lead)))
     for a in recent[:12]:
         kind = "重要ニュース" if a.get("importance") == 3 else "ニュース"
         items.append(share_item(kind, f"a-{a['id']}", fmt_time(a["added"]), a["title"], article_post(a)))
