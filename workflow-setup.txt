@@ -33,6 +33,10 @@ jobs:
       - name: 部品を準備
         run: pip install -r requirements.txt
 
+      - name: 日本語フォントを準備
+        continue-on-error: true   # 失敗しても英字だけの画像で続ける
+        run: sudo apt-get install -y -qq fonts-noto-cjk || (sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk)
+
       - name: ニュースを集めてAIで要約・画像作成
         id: update
         continue-on-error: true   # 失敗しても価格の更新とサイト作成は続ける

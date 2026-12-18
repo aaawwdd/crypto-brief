@@ -17,7 +17,7 @@ import os
 import re
 import urllib.error
 import urllib.request
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from common import FONTS_DIR, IMAGES_DIR, now_jst
 
@@ -72,6 +72,284 @@ def font(size, weight="Bold"):
         except OSError:
             continue
     return ImageFont.load_default(size=size)
+
+
+JP_FONT_PATHS = [
+    "/usr/share/fonts/opentype/noto/NotoSansCJK-{w}.ttc",      # GitHub Actions(fonts-noto-cjk)
+    "/usr/share/fonts/noto-cjk/NotoSansCJK-{w}.ttc",
+    "/usr/share/fonts/opentype/noto/NotoSansCJKjp-{w}.otf",
+]
+
+
+def jp_font(size, weight="Bold"):
+    """日本語フォント(無ければ None → 英字だけの旧デザインで作る)。"""
+    if not Image:
+        return None
+    for pat in JP_FONT_PATHS:
+        p = pat.format(w=weight)
+        if os.path.exists(p):
+            try:
+                return ImageFont.truetype(p, size, index=0)   # index 0 = 日本語(JP)
+            except OSError:
+                continue
+    return None
+
+
+NO_LINE_START = set("、。,.)」』】〕!?ー〜%・:")
+GOOD_BREAK_AFTER = set("、。・」』】)!?")
+
+
+def _kind(ch):
+    if ch in GOOD_BREAK_AFTER or ch.isspace():
+        return "punct"
+    o = ord(ch[0])
+    if 0x3040 <= o <= 0x309F:
+        return "hira"
+    if 0x30A0 <= o <= 0x30FF:
+        return "kata"
+    if 0x4E00 <= o <= 0x9FFF or ch == "々":
+        return "kanji"
+    return "latin"
+
+
+def _break_cost(prev, nxt):
+    """前後の文字の種類から「ここで改行して自然か」を点数にする(小さいほど自然)。"""
+    if nxt[0] in NO_LINE_START:
+        return 100
+    a, b = _kind(prev[-1]), _kind(nxt[0])
+    if a == "punct":
+        return 0
+    if a == "hira" and b != "hira":
+        return 1          # 「〜の|ビットコイン」「〜と|株式」助詞の後
+    if a != b and not (a == "kanji" and b == "hira"):
+        return 2          # 「ビットコイン|反発」文字の種類が変わる所
+    if a == "kanji" and b == "kanji":
+        return 6          # 熟語の途中かもしれない
+    if a == "kanji" and b == "hira":
+        return 8          # 「下|がる」送り仮名
+    return 9              # カタカナ語・ひらがなの途中
+
+
+def wrap_jp(draw, text, fnt, max_w, max_lines):
+    """日本語の見出しを、なるべく自然な所で折り返す。(行のリスト, 不自然さ) / 入らなければ None。"""
+    tokens = [t for t in re.findall(r"[A-Za-z0-9][A-Za-z0-9.,%$¥+\-'/]*|\s+|.", text.strip())]
+    n = len(tokens)
+
+    def line_w(a, b):
+        return draw.textlength("".join(tokens[a:b]).strip(), font=fnt)
+
+    frontier, done = {0: (0.0, [])}, None        # 行の始まり → (不自然さ, 改行位置)
+    for _ in range(max_lines):
+        nxt = {}
+        for start, (cost, cuts) in frontier.items():
+            for end in range(start + 1, n + 1):
+                w = line_w(start, end)
+                if w > max_w:
+                    break
+                c = cost
+                if end < n:
+                    c += _break_cost(tokens[end - 1], tokens[end].lstrip() or tokens[end])
+                    c += 2.5 * (1 - w / max_w)            # 行がスカスカなのは減点
+                    if end not in nxt or c < nxt[end][0]:
+                        nxt[end] = (c, cuts + [end])
+                else:
+                    if cuts and w < max_w * 0.3:
+                        c += 4                            # 最終行が1〜2文字だけ
+                    c += 1.5 * len(cuts)                  # 行数は少ないほど良い
+                    if done is None or c < done[0]:
+                        done = (c, cuts + [end])
+        frontier = nxt
+        if not frontier:
+            break
+    if done is None:
+        return None
+    cost, cuts = done
+    lines, a = [], 0
+    for b in cuts:
+        lines.append("".join(tokens[a:b]).strip())
+        a = b
+    return lines, cost
+
+
+def fit_headline(draw, text, max_w, max_lines, sizes=(66, 60, 54, 48), weight="Bold"):
+    """大きさと改行位置の組み合わせで、一番自然で大きいものを選ぶ。"""
+    best = None
+    for size in sizes:
+        f = jp_font(size, weight)
+        r = wrap_jp(draw, text, f, max_w, max_lines)
+        if r:
+            score = r[1] + (sizes[0] - size) * 0.25
+            if best is None or score < best[0]:
+                best = (score, f, r[0], size)
+    if best:
+        return best[1], best[2], best[3]
+    f = jp_font(sizes[-1], weight)                    # それでも長い時は末尾を「…」で切る
+    r = wrap_jp(draw, text, f, max_w, 99)
+    lines = (r[0] if r else [text])[:max_lines]
+    while draw.textlength(lines[-1] + "…", font=f) > max_w and len(lines[-1]) > 1:
+        lines[-1] = lines[-1][:-1]
+    lines[-1] += "…"
+    return f, lines, sizes[-1]
+
+
+def draw_lines(d, x, y, lines, fnt, size, fill=(255, 255, 255), lh=1.3):
+    for i, ln in enumerate(lines):
+        d.text((x, y + i * size * lh), ln, font=fnt, fill=fill)
+    return y + len(lines) * size * lh
+
+
+def chip(d, x, y, text, fnt, fg, bg=None, border=None):
+    """角丸のラベル。右端の x を返す。"""
+    w = d.textlength(text, font=fnt)
+    box = (x, y, x + w + 28, y + 44)
+    d.rounded_rectangle(box, radius=6, fill=bg, outline=border, width=2 if border else 0)
+    d.text((x + 14, y + 22), text, font=fnt, fill=fg, anchor="lm")
+    return box[2]
+
+
+def vgradient(img, start, end, top_alpha, bottom_alpha, color=NAVY):
+    """下に向かって濃くなる紺色の影(文字を読みやすくする)。"""
+    layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    ld = ImageDraw.Draw(layer)
+    for y in range(img.height):
+        t = 0 if y < start else 1 if y > end else (y - start) / max(1, end - start)
+        a = int(255 * (top_alpha + (bottom_alpha - top_alpha) * t))
+        ld.line([(0, y), (img.width, y)], fill=(*color, a))
+    return Image.alpha_composite(img.convert("RGBA"), layer)
+
+
+def navy_bg():
+    img = Image.new("RGB", (W, H), NAVY)
+    d = ImageDraw.Draw(img)
+    for y in range(H):
+        t = y / H
+        d.line([(0, y), (W, y)], fill=(int(11 + 9 * t), int(23 + 17 * t), int(48 + 26 * t)))
+    return img
+
+
+def _jpeg(img, q=85):
+    out = io.BytesIO()
+    img.convert("RGB").save(out, "JPEG", quality=q, progressive=True)
+    return out.getvalue()
+
+
+def _change_text(ch):
+    return ("▲" if ch > 0 else "▼" if ch < 0 else "±") + f"{abs(ch):.2f}%"
+
+
+CAT_JA = {"bitcoin": "ビットコイン", "altcoin": "アルトコイン", "regulation": "規制・税金",
+          "etf": "ETF・機関投資家", "market": "市況", "tech": "技術・Web3", "japan": "国内ニュース"}
+SLOT_JA = {"am": "朝のまとめ", "noon": "昼のまとめ", "pm": "夜のまとめ"}
+_BG_CACHE = {}   # 今回作った背景(まとめ画像に使い回す)
+
+
+# ---------------------------------------------------------------- X・SNS用の画像(日本語の見出し入り)
+def news_card(bg, article, site_name):
+    """AI背景 + 大きな日本語見出し。タイムラインで目に留まるように。"""
+    img = vgradient(fit_16x9(bg).convert("RGBA"), 150, H - 40, 0.30, 0.94)
+    d = ImageDraw.Draw(img)
+    x = 56
+    if article.get("importance", 1) >= 3:
+        x = chip(d, x, 48, "重要", jp_font(24, "Bold"), (255, 255, 255), bg=(200, 54, 61)) + 10
+    chip(d, x, 48, CAT_JA.get(article["category"], "ニュース"), jp_font(24, "Bold"), GOLD, border=GOLD)
+    f, lines, size = fit_headline(d, article["title"], W - 112, 2)
+    top = H - 112 - len(lines) * size * 1.3
+    draw_lines(d, 56, top, lines, f, size)
+    d.text((56, H - 64), site_name.upper(), font=font(26, "ExtraBold"), fill=(255, 255, 255))
+    sx = 56 + d.textlength(site_name.upper(), font=font(26, "ExtraBold")) + 18
+    d.text((sx, H - 60), "AI生成イメージ", font=jp_font(18, "Regular"), fill=(170, 180, 198))
+    coin = article.get("coin") or {}
+    if coin.get("change_24h") is not None:
+        ch = coin["change_24h"]
+        col = UP if ch > 0 else DOWN if ch < 0 else FLAT
+        t = _change_text(ch)
+        tw = d.textlength(t, font=jp_font(28, "Bold"))
+        d.text((W - 56, H - 66), t, font=jp_font(28, "Bold"), fill=col, anchor="ra")
+        d.text((W - 56 - tw - 12, H - 62), f"{coin['symbol']} 24h", font=font(22), fill=(170, 180, 198), anchor="ra")
+    return _jpeg(img, 82)
+
+
+def chart_card(article, site_name):
+    """価格ニュース: 大きな見出し + 実際の7日間チャート。"""
+    coin = article["coin"]
+    spark = coin.get("spark") or []
+    img = navy_bg()
+    d = ImageDraw.Draw(img)
+    x = chip(d, 56, 44, CAT_JA.get(article["category"], "市況"), jp_font(24, "Bold"), GOLD, border=GOLD) + 14
+    d.text((x, 66), f"{coin['symbol']} / 円 ・ 7日間", font=jp_font(24, "Regular"), fill=(170, 180, 198), anchor="lm")
+    d.text((W - 56, 66), site_name.upper(), font=font(24, "ExtraBold"), fill=(255, 255, 255), anchor="rm")
+    f, lines, size = fit_headline(d, article["title"], W - 112, 2, sizes=(62, 56, 50, 46))
+    y = draw_lines(d, 56, 112, lines, f, size)
+    ch = coin.get("change_24h") or 0
+    col = UP if ch > 0 else DOWN if ch < 0 else FLAT
+    price = coin.get("jpy") or (spark[-1] if spark else 0)
+    py = y + 18
+    d.text((56, py), fmt_jpy(price), font=font(44, "ExtraBold"), fill=(255, 255, 255))
+    pw = d.textlength(fmt_jpy(price), font=font(44, "ExtraBold"))
+    d.text((56 + pw + 22, py + 6), "24h " + _change_text(ch), font=jp_font(32, "Bold"), fill=col)
+    if len(spark) >= 2:
+        x0, x1, y0, y1 = 56, W - 56, py + 92, H - 64
+        lo, hi = min(spark), max(spark)
+        rng = (hi - lo) or 1
+        pts = [(x0 + (x1 - x0) * i / (len(spark) - 1), y1 - (y1 - y0) * (v - lo) / rng) for i, v in enumerate(spark)]
+        trend = UP if spark[-1] >= spark[0] else DOWN
+        layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        ImageDraw.Draw(layer).polygon(pts + [(x1, y1), (x0, y1)], fill=(*trend, 40))
+        img = Image.alpha_composite(img.convert("RGBA"), layer)
+        d = ImageDraw.Draw(img)
+        d.line([(x0, y1), (x1, y1)], fill=(52, 64, 92), width=1)
+        d.line(pts, fill=trend, width=5, joint="curve")
+        d.ellipse((pts[-1][0] - 8, pts[-1][1] - 8, pts[-1][0] + 8, pts[-1][1] + 8), fill=trend)
+        small = jp_font(20, "Regular")
+        d.text((56, H - 50), "7日前", font=small, fill=(148, 163, 184))
+        d.text((W - 56, H - 50), f"高値 {fmt_jpy(hi)} ・ 安値 {fmt_jpy(lo)}", font=small, fill=(148, 163, 184), anchor="ra")
+    return _jpeg(img, 85)
+
+
+def brief_card(b, site_name, bg=None):
+    """まとめ: 大きな見出し + 主要5銘柄の変動率。今回の記事のAI画像があれば右側に敷く。"""
+    img = navy_bg().convert("RGBA")
+    text_w = W - 112
+    if bg is not None:
+        photo = fit_16x9(bg).convert("RGBA")
+        mask = Image.new("L", (W, H), 0)
+        md = ImageDraw.Draw(mask)
+        for xx in range(W):   # 左は紺、右に向かって写真が見える
+            t = max(0.0, min(1.0, (xx - 380) / 520))
+            md.line([(xx, 0), (xx, H)], fill=int(150 * t))
+        img = Image.composite(photo, img, mask)
+        img = vgradient(img, H - 230, H - 120, 0.0, 0.55)
+        text_w = 760
+    d = ImageDraw.Draw(img)
+    d.rectangle((56, 48, 112, 53), fill=GOLD)
+    label = SLOT_JA.get(b.get("slot"), "まとめ")
+    d.text((56, 66), label, font=jp_font(30, "Bold"), fill=GOLD)
+    try:
+        dt = datetime.strptime(b["date"], "%Y-%m-%d")
+        date_ja = f"{dt.month}/{dt.day}({'月火水木金土日'[dt.weekday()]})"
+    except (KeyError, ValueError):
+        date_ja = b.get("date", "")
+    lw = d.textlength(label, font=jp_font(30, "Bold"))
+    d.text((56 + lw + 16, 70), date_ja, font=jp_font(26, "Regular"), fill=(203, 213, 225))
+    f, lines, size = fit_headline(d, b.get("headline", ""), text_w, 3, sizes=(64, 58, 52, 46))
+    block = len(lines) * size * 1.3
+    draw_lines(d, 56, max(128, 128 + (H - 200 - 128 - block) * 0.4), lines, f, size)   # 上下の真ん中より少し上
+    coins = (b.get("prices") or [])[:5]
+    if coins:
+        panel = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        ImageDraw.Draw(panel).rounded_rectangle((40, H - 170, W - 40, H - 78), radius=14, fill=(7, 16, 31, 215))
+        img = Image.alpha_composite(img, panel)
+        d = ImageDraw.Draw(img)
+        cw = (W - 80) / len(coins)
+        for i, c in enumerate(coins):
+            cx = 40 + cw * i + cw / 2
+            ch = c.get("change_24h") or 0
+            col = UP if ch > 0 else DOWN if ch < 0 else FLAT
+            d.text((cx, H - 146), c["symbol"], font=font(22, "Bold"), fill=(203, 213, 225), anchor="mt")
+            d.text((cx, H - 116), _change_text(ch), font=jp_font(30, "Bold"), fill=col, anchor="mt")
+    d.text((56, H - 50), "24時間の変動率(円建て)", font=jp_font(18, "Regular"), fill=(148, 163, 184))
+    d.text((W - 56, H - 54), site_name.upper(), font=font(24, "ExtraBold"), fill=(255, 255, 255), anchor="ra")
+    return _jpeg(img, 84)
 
 
 # ---------------------------------------------------------------- 1) AIで背景
@@ -246,7 +524,11 @@ def make_article_image(article, image_prompt, site_name):
         return None
     try:
         bg = generate_background(safe_prompt(image_prompt, article["category"]))
-        data = compose(bg, article["category"], article.get("coin"), site_name)
+        _BG_CACHE[article["id"]] = bg
+        if jp_font(20):
+            data = news_card(bg, article, site_name)
+        else:
+            data = compose(bg, article["category"], article.get("coin"), site_name)
         base = f"{article['id'][:4]}/{article['id'][4:6]}/{article['id']}"
         article["thumb"] = store(f"{base}-t.jpg", square_thumb(bg))   # 一覧用の小さな画像(文字なし)
         return store(f"{base}.jpg", data)
@@ -286,7 +568,12 @@ def make_briefing_image(b, site_name):
     if not Image:
         return None
     try:
-        return store(f"{b['date'][:4]}/{b['date'][5:7]}/brief-{b['id']}.jpg", briefing_image(b, site_name))
+        if jp_font(20) and b.get("headline"):
+            bg = next((_BG_CACHE[i] for i in b.get("article_ids", []) if i in _BG_CACHE), None)
+            data = brief_card(b, site_name, bg)
+        else:
+            data = briefing_image(b, site_name)
+        return store(f"{b['date'][:4]}/{b['date'][5:7]}/brief-{b['id']}.jpg", data)
     except OSError as e:
         print(f"[warn] まとめ画像を作れませんでした: {e}")
         return None
@@ -359,8 +646,8 @@ def make_chart_image(article, site_name):
     if not Image or not (article.get("coin") or {}).get("spark"):
         return None
     try:
-        return store(f"{article['id'][:4]}/{article['id'][4:6]}/{article['id']}.jpg",
-                     chart_image(article["coin"], site_name))
+        data = chart_card(article, site_name) if jp_font(20) else chart_image(article["coin"], site_name)
+        return store(f"{article['id'][:4]}/{article['id'][4:6]}/{article['id']}.jpg", data)
     except OSError as e:
         print(f"[warn] チャート画像を作れませんでした: {e}")
         return None
