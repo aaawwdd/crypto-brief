@@ -1,0 +1,861 @@
+"""
+content/ と data/ から、完成したサイトを public/ に作る。
+python build.py
+"""
+import json
+import os
+import re
+import shutil
+import sys
+from datetime import datetime, timedelta
+from html import escape
+from math import ceil
+from urllib.parse import quote
+
+sys.path.insert(0, os.path.dirname(__file__))
+from common import (ROOT, PUBLIC_DIR, STATIC_FILES, DATA_DIR, IMAGES_DIR, load_articles,  # noqa: E402
+                    load_briefings, load_config, now_jst, read_json)
+from visuals import article_visual, briefing_visual, chart_svg, detect_coin, figure_thumb, has_chart, is_price_story, spark_thumb  # noqa: E402
+from guides import load_guides  # noqa: E402
+
+PER_PAGE = 20
+cfg = load_config()
+SITE = cfg["site_name"]
+SITE_JA = cfg.get("site_name_ja", "")
+TAGLINE = cfg["site_tagline"]
+URL = cfg["site_url"].rstrip("/")
+CATS = cfg["categories"]
+UPDATE_TIMES = cfg.get("update_times", "")
+IMG_BASE = (cfg.get("image_base_url") or "").rstrip("/")
+X_ACCOUNT = (cfg.get("x_account") or "").lstrip("@")
+AD_FILE = ROOT / "ad.html"
+AD = AD_FILE.read_text(encoding="utf-8").strip() if AD_FILE.exists() else ""
+AD = "" if AD.startswith("<!--") and AD.endswith("-->") else AD
+WEEK = "月火水木金土日"
+
+
+def asset_ver(name):
+    """CSS/JSを変えたら、スマホに古いものが残らないよう URL に目印を付ける。"""
+    import hashlib
+    f = ROOT / name
+    return hashlib.md5(f.read_bytes()).hexdigest()[:8] if f.exists() else "0"
+
+
+CSS_V, JS_V = asset_ver("style.css"), asset_ver("app.js")
+SLOT_JA = {"am": "朝のまとめ", "noon": "昼のまとめ", "pm": "夜のまとめ"}
+
+
+# ---------------------------------------------------------------- 小道具
+def e(s):
+    return escape(str(s), quote=True)
+
+
+def dt(iso):
+    return datetime.fromisoformat(iso)
+
+
+def fmt_time(iso):
+    d = dt(iso)
+    return f"{d.month}/{d.day}({WEEK[d.weekday()]}) {d:%H:%M}"
+
+
+def fmt_date_long(d):
+    return f"{d.year}年{d.month}月{d.day}日({WEEK[d.weekday()]})"
+
+
+def fmt_price(v):
+    if v >= 1000:
+        return f"{v:,.0f}"
+    if v >= 1:
+        return f"{v:,.1f}"
+    return f"{v:.4f}"
+
+
+def time_tag(iso):
+    return f'<time datetime="{e(iso)}" data-rel>{fmt_time(iso)}</time>'
+
+
+def write(path, html):
+    out = PUBLIC_DIR / path.lstrip("/")
+    if out.suffix == "":
+        out = out / "index.html"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(html, encoding="utf-8")
+
+
+def article_url(a):
+    return f"/news/{a['id']}/"
+
+
+def briefing_url(b):
+    return f"/briefing/{b['id']}/"
+
+
+def slot_label(b):
+    return SLOT_JA.get(b["slot"], "まとめ")
+
+
+def change_span(ch, extra=""):
+    k = "up" if ch > 0 else "down" if ch < 0 else "flat"
+    arrow = "▲" if ch > 0 else "▼" if ch < 0 else "―"
+    return f'<span class="q-ch {k} {extra}">{arrow}{abs(ch):.2f}%</span>'
+
+
+def ad_block():
+    if not AD:
+        return ""
+    return f'<div class="ad"><span class="ad-label">スポンサーリンク</span>{AD}</div>'
+
+
+# ---------------------------------------------------------------- 画像
+def image_src(key):
+    """画像のURL。R2/独自ドメインを使う場合は image_base_url、それ以外は /img/。"""
+    if not key:
+        return None
+    if IMG_BASE:
+        return f"{IMG_BASE}/{key}"
+    return f"/img/{key}" if (IMAGES_DIR / key).exists() else None
+
+
+def abs_url(src):
+    return src if src.startswith("http") else f"{URL}{src}"
+
+
+def media(a, eager=False):
+    src = image_src(a.get("image"))
+    if not src:
+        return article_visual(a, SITE)
+    load = 'fetchpriority="high"' if eager else 'loading="lazy"'
+    return f'<img src="{e(src)}" alt="{e(a["title"])}" width="1200" height="675" {load} decoding="async">'
+
+
+# ---------------------------------------------------------------- 部品
+def ticker(prices):
+    if not prices or not prices.get("coins"):
+        return ""
+    items = "".join(
+        f'<a class="tk" href="/market/" data-coin="{e(c["id"])}"><b>{e(c["symbol"])}</b>'
+        f'<span class="tk-name">{e(c["name"])}</span>'
+        f'<span class="q-px">¥{fmt_price(c["jpy"])}</span>{change_span(c["change_24h"])}</a>'
+        for c in prices["coins"])
+    group = f'<div class="tk-group">{items * 2}</div>'
+    hidden = group.replace('class="tk-group"', 'class="tk-group" aria-hidden="true"').replace('<a class="tk"', '<a tabindex="-1" class="tk"')
+    return f"""<div class="ticker">
+  <div class="tk-label"><span class="pulse"></span>MARKETS</div>
+  <div class="tk-viewport"><div class="tk-track">{group}{hidden}</div></div>
+  <div class="tk-time q-time">{fmt_time(prices['updated'])} 時点・24h比</div>
+</div>"""
+
+
+def chip(cat):
+    return f'<a class="chip chip-{e(cat)}" href="/category/{e(cat)}/">{e(CATS.get(cat, cat))}</a>'
+
+
+def badge(a):
+    out = '<span class="hot">重要</span>' if a.get("importance") == 3 else ""
+    if a.get("official"):
+        out += '<span class="official">公式発表</span>'
+    return out
+
+
+def three(lines, cls="three"):
+    return f'<ul class="{cls}">' + "".join(f"<li>{e(s)}</li>" for s in lines) + "</ul>"
+
+
+def thumb(a):
+    """一覧の小さな画像: 価格ニュースは実際のチャート、数字が核心なら数字、ほかは文字なしの画像。
+    どれも無ければ空(文字だけのカードにする)。"""
+    if is_price_story(a):
+        return spark_thumb(a["coin"])
+    if a.get("key_figure"):
+        return figure_thumb(a["key_figure"], a["category"])
+    t = image_src(a.get("thumb"))
+    if t:
+        return f'<img src="{e(t)}" alt="" width="240" height="240" loading="lazy" decoding="async">'
+    if has_chart(a):
+        return spark_thumb(a["coin"])
+    return ""
+
+
+def card(a):
+    t = thumb(a)
+    pic = f'<a class="thumb" href="{article_url(a)}" tabindex="-1" aria-hidden="true">{t}</a>' if t else ""
+    more = ' ・ <a class="has-detail" href="' + article_url(a) + '">詳しく読む →</a>' if a.get("detail") else ""
+    return f"""<article class="card{'' if t else ' no-thumb'}">
+  <div class="card-head">
+    <div class="meta">{badge(a)}{chip(a['category'])}{time_tag(a['published'])}</div>
+    <h3 class="card-title"><a href="{article_url(a)}">{e(a['title'])}</a></h3>
+  </div>
+  {pic}
+  <div class="card-body">
+    {three(a['summary'])}
+    <div class="src">出典 {e(a['source_name'])}{more}</div>
+  </div>
+</article>"""
+
+
+def card_list(items):
+    out = []
+    for i, a in enumerate(items):
+        out.append(card(a))
+        if AD and i % 6 == 5:
+            out.append(ad_block())
+    return "\n".join(out)
+
+
+def lead_story(a):
+    return f"""<article class="lead">
+  <a class="lead-visual" href="{article_url(a)}" tabindex="-1" aria-hidden="true">{chart_svg(a["coin"]) if is_price_story(a) else media(a, eager=True)}</a>
+  <div class="lead-body">
+    <div class="kicker">TOP STORY</div>
+    <div class="meta">{badge(a)}{chip(a['category'])}{time_tag(a['published'])}</div>
+    <h2 class="lead-title"><a href="{article_url(a)}">{e(a['title'])}</a></h2>
+    {three(a['summary'])}
+    <div class="src">出典 {e(a['source_name'])}</div>
+  </div>
+</article>"""
+
+
+def briefing_card(b):
+    return f"""<section class="brief">
+  <a class="brief-visual" href="{briefing_url(b)}" tabindex="-1" aria-hidden="true">{briefing_visual(b, SITE)}</a>
+  <div class="brief-body">
+    <div class="kicker gold">{slot_label(b)}</div>
+    <h2 class="brief-title"><a href="{briefing_url(b)}">{e(b['headline'])}</a></h2>
+    {three(b['lines'])}
+    <a class="more" href="{briefing_url(b)}">まとめのニュース {len(b['article_ids'])}本を読む →</a>
+  </div>
+</section>"""
+
+
+def section_head(ja, en):
+    return f'<div class="section-head"><h2>{e(ja)}</h2><span>{e(en)}</span></div>'
+
+
+def share_bar(title, path):
+    url = f"{URL}{path}"
+    u, t = quote(url, safe=""), quote(f"{title} | {SITE}", safe="")
+    via = f"&via={X_ACCOUNT}" if X_ACCOUNT else ""
+    hatena = "https://b.hatena.ne.jp/entry/" + ("s/" + url[8:] if url.startswith("https://") else url[7:])
+    return f"""<div class="share">
+  <span class="share-label">シェア</span>
+  <a class="sh sh-x" href="https://twitter.com/intent/tweet?text={t}&url={u}{via}" target="_blank" rel="noopener">X</a>
+  <a class="sh sh-line" href="https://social-plugins.line.me/lineit/share?url={u}" target="_blank" rel="noopener">LINE</a>
+  <a class="sh sh-hb" href="{e(hatena)}" target="_blank" rel="noopener">はてブ</a>
+  <button class="sh sh-copy" type="button" data-copy="{e(url)}">リンクをコピー</button>
+</div>"""
+
+
+def pagination(base, page, total_pages):
+    if total_pages <= 1:
+        return ""
+
+    def link(p):
+        return base if p == 1 else f"{base}page/{p}/"
+
+    parts = []
+    if page > 1:
+        parts.append(f'<a href="{link(page - 1)}">← 新しい記事</a>')
+    parts.append(f"<span>{page} / {total_pages}</span>")
+    if page < total_pages:
+        parts.append(f'<a href="{link(page + 1)}">過去の記事 →</a>')
+    return f'<nav class="pager">{"".join(parts)}</nav>'
+
+
+def guide_box(ctx):
+    items = "".join(f'<li><a href="/guide/{e(g["slug"])}/">{e(g["title"])}</a></li>' for g in ctx.get("guides", [])[:6])
+    if not items:
+        return ""
+    return f'<div class="box guide-box"><h3>初心者ガイド</h3><ul class="sb-list">{items}</ul><a class="small-link" href="/guide/">ガイド一覧 →</a></div>'
+
+
+def sidebar(ctx):
+    cats = "".join(f'<li><a href="/category/{k}/">{e(v)}</a></li>' for k, v in CATS.items())
+    arch = "".join(f'<li><a href="/archive/{m}/">{m[:4]}年{int(m[5:])}月</a></li>' for m in ctx["months"][:12])
+    briefs = "".join(f'<li><a href="{briefing_url(b)}"><span class="sb-kicker">{slot_label(b)} {e(b["date"][5:].replace("-", "/"))}</span>'
+                     f'{e(b["headline"])}</a></li>' for b in ctx["briefings"][:5])
+    important = "".join(f'<li><a href="{article_url(a)}">{e(a["title"])}</a></li>' for a in ctx["important"][:5])
+    return f"""<aside class="side">
+  <form class="side-search" action="/search/" role="search"><input name="q" type="search" placeholder="ニュースを検索" aria-label="ニュースを検索"><button type="submit">検索</button></form>
+  {f'<div class="box"><h3>重要ニュース</h3><ul class="sb-list">{important}</ul></div>' if important else ''}
+  {f'<div class="box"><h3>朝・昼・夜のまとめ</h3><ul class="sb-list">{briefs}</ul><a class="small-link" href="/briefing/">一覧へ →</a></div>' if briefs else ''}
+  {ad_block()}
+  {guide_box(ctx)}
+  <div class="box policy">
+    <h3>編集方針</h3>
+    <ul class="checks">
+      <li>すべての記事に出典元を明記</li>
+      <li>「急落」「暴落」などの表現は実際の変動率で判定</li>
+      <li>特定銘柄の売買推奨はしません</li>
+    </ul>
+    <a class="small-link" href="/about/">詳しく見る →</a>
+  </div>
+  <div class="box"><h3>カテゴリー</h3><ul class="sb-cats">{cats}</ul></div>
+  <div class="box"><h3>アーカイブ</h3><ul class="sb-cats">{arch}</ul></div>
+</aside>"""
+
+
+def page(title, body, ctx, *, desc=None, path="/", head_extra="", noindex=False, og_image=None, og_type="website"):
+    full_title = f"{title} | {SITE}" if title != SITE else f"{SITE}({SITE_JA})| {TAGLINE}"
+    desc = desc or f"{SITE}({SITE_JA})は、海外・国内の暗号資産ニュースを3行で要約。{UPDATE_TIMES}"
+    og_image = og_image or f"{URL}/og-default.jpg"
+    nav = ('<a href="/">トップ</a><a href="/market/">相場</a><a href="/guide/">ガイド</a>' +
+           "".join(f'<a href="/category/{k}/">{e(v)}</a>' for k, v in CATS.items()) +
+           '<a href="/briefing/">まとめ</a><a href="/search/">検索</a>')
+    robots = ('<meta name="robots" content="noindex">' if noindex
+              else '<meta name="robots" content="max-image-preview:large">')
+    extra = ""
+    if cfg.get("google_site_verification"):
+        extra += f'<meta name="google-site-verification" content="{e(cfg["google_site_verification"])}">\n'
+    if X_ACCOUNT:
+        extra += f'<meta name="twitter:site" content="@{e(X_ACCOUNT)}">\n'
+    analytics = ""
+    if cfg.get("cf_web_analytics_token"):
+        analytics = ('<script defer src="https://static.cloudflareinsights.com/beacon.min.js" '
+                     f'data-cf-beacon=\'{{"token": "{e(cfg["cf_web_analytics_token"])}"}}\'></script>')
+    x_link = f'<a href="https://x.com/{e(X_ACCOUNT)}" target="_blank" rel="noopener">X(旧Twitter)でフォロー</a>' if X_ACCOUNT else ""
+    return f"""<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{e(full_title)}</title>
+<meta name="description" content="{e(desc)}">
+{robots}
+<link rel="canonical" href="{URL}{e(path)}">
+<meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(desc)}">
+<meta property="og:type" content="{og_type}">
+<meta property="og:site_name" content="{e(SITE)}">
+<meta property="og:url" content="{URL}{e(path)}">
+<meta property="og:image" content="{e(og_image)}">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+{extra}<meta name="theme-color" content="#0b1730">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="alternate" type="application/rss+xml" title="{e(SITE)}" href="/feed.xml">
+<link rel="stylesheet" href="/style.css?v={CSS_V}">
+<script src="/app.js?v={JS_V}" defer></script>
+{head_extra}
+</head>
+<body>
+<a class="skip" href="#main">本文へスキップ</a>
+<div class="utility"><div class="wrap"><span>{fmt_date_long(now_jst())}</span><span>{e(UPDATE_TIMES)}</span></div></div>
+<header class="masthead">
+  <div class="wrap brand-row">
+    <a class="brand" href="/" aria-label="{e(SITE)} トップへ">
+      <span class="brand-en">{e(SITE)}</span>
+      <span class="brand-ja">{e(SITE_JA)}<i></i>{e(TAGLINE)}</span>
+    </a>
+  </div>
+  <nav class="catnav" aria-label="カテゴリー"><div class="wrap">{nav}</div></nav>
+</header>
+{ticker(ctx['prices'])}
+<div class="wrap layout"><main id="main">{body}</main>{sidebar(ctx)}</div>
+<footer class="foot">
+  <div class="wrap foot-grid">
+    <div>
+      <div class="foot-brand">{e(SITE)}</div>
+      <p>{e(SITE_JA)} — {e(TAGLINE)}<br>{e(UPDATE_TIMES)}</p>
+    </div>
+    <div class="foot-links">
+      <a href="/about/">このサイトについて・運営者情報</a>
+      <a href="/guide/">初心者ガイド</a>
+      <a href="/contact/">お問い合わせ</a>
+      <a href="/privacy/">プライバシーポリシー</a>
+      <a href="/market/">暗号資産の価格一覧</a>
+      <a href="/briefing/">朝・昼・夜のまとめ</a>
+      <a href="/feed.xml">RSS</a>
+      {x_link}
+    </div>
+  </div>
+  <div class="wrap">
+    <p class="disclaimer">当サイトの記事は、海外・国内の報道をもとにAIで要約し、編集方針に沿って掲載しています。投資の勧誘や助言を目的としたものではありません。暗号資産は価格変動が大きく、元本を失う可能性があります。投資判断はご自身の責任で行ってください。正確な内容は各出典元の記事をご確認ください。記事画像はAIによるイメージです。価格データ: CoinGecko</p>
+    <p class="copy">© {now_jst().year} {e(SITE)}</p>
+  </div>
+</footer>
+{analytics}
+</body>
+</html>"""
+
+
+# ---------------------------------------------------------------- ページ群
+def pick_lead(articles):
+    """最新の更新回の中で、いちばん重要な記事をトップに。"""
+    if not articles:
+        return None
+    latest = [a for a in articles if a.get("batch") == articles[0].get("batch")] or articles[:1]
+    return max(latest, key=lambda a: (a.get("importance", 1), a["published"]))
+
+
+def build_home(articles, ctx):
+    lead = pick_lead(articles)
+    rest = [a for a in articles if a is not lead]
+    total = max(1, ceil(len(rest) / PER_PAGE))
+    for p in range(1, total + 1):
+        chunk = rest[(p - 1) * PER_PAGE: p * PER_PAGE]
+        if p == 1:
+            top = ""
+            if lead:
+                top = ('<section class="lead-grid">' + lead_story(lead) +
+                       (briefing_card(ctx["briefings"][0]) if ctx["briefings"] else "") + "</section>")
+            body = (f"<h1 class='sr-only'>{e(SITE)} - {e(TAGLINE)}</h1>" + top +
+                    section_head("新着ニュース", "LATEST") +
+                    (card_list(chunk) or "<p class='empty'>まだ記事がありません。最初の自動更新をお待ちください。</p>"))
+        else:
+            body = section_head(f"新着ニュース({p}ページ目)", "LATEST") + card_list(chunk)
+        body += pagination("/", p, total)
+        path = "/" if p == 1 else f"/page/{p}/"
+        og = image_src(lead.get("image")) if (p == 1 and lead) else None
+        write(path, page(SITE if p == 1 else f"新着ニュース({p}ページ目)", body, ctx, path=path,
+                         og_image=abs_url(og) if og else None))
+
+
+def build_list_pages(items, base, title, en, desc, ctx):
+    total = max(1, ceil(len(items) / PER_PAGE))
+    for p in range(1, total + 1):
+        chunk = items[(p - 1) * PER_PAGE: p * PER_PAGE]
+        body = (f"<div class='page-head'><span>{e(en)}</span><h1>{e(title)}</h1></div>" +
+                (card_list(chunk) or "<p class='empty'>まだ記事がありません。</p>") +
+                pagination(base, p, total))
+        path = base if p == 1 else f"{base}page/{p}/"
+        t = title if p == 1 else f"{title}({p}ページ目)"
+        write(path, page(t, body, ctx, desc=desc, path=path))
+
+
+def build_article(a, related, newer, older, ctx):
+    tags = "".join(f'<span class="tag">#{e(t)}</span>' for t in a.get("tags", []))
+    rel = "".join(f'<li><a href="{article_url(r)}"{"" if thumb(r) else " class=\"no-thumb\""}><span class="rel-thumb">{thumb(r)}</span>'
+                  f'<span class="rel-text">{e(r["title"])}<time>{fmt_time(r["published"])}</time></span></a></li>'
+                  for r in related)
+    src = image_src(a.get("image"))
+    top_visual, sub_visual = "", ""
+    if is_price_story(a):
+        top_visual = ('<figure class="hero">' + chart_svg(a["coin"]) +
+                      "<figcaption>記事作成時点の実際の価格推移(円建て、価格データ: CoinGecko)</figcaption></figure>")
+    elif src:
+        sub_visual = (f'<figure class="hero hero-sub">{media(a)}'
+                      "<figcaption>イメージ画像(AI生成)</figcaption></figure>")
+    kf = a.get("key_figure")
+    mini_chart = ""
+    if has_chart(a) and not is_price_story(a):
+        mini_chart = (f'<figure class="side-chart">{chart_svg(a["coin"])}'
+                      f'<figcaption>参考: {e(a["coin"]["symbol"])}の7日間の価格推移(記事作成時点、CoinGecko)</figcaption></figure>')
+    figure = (f'<div class="kf"><div class="kf-label-top">数字で見る</div><div class="kf-num">{e(kf["value"])}'
+              f'<span>{e(kf.get("unit", ""))}</span></div><div class="kf-label">{e(kf.get("label", ""))}</div></div>'
+              if kf else "")
+    detail = ""
+    if a.get("detail"):
+        detail = ('<section class="detail"><h2>詳しく</h2>' +
+                  "".join(f"<p>{e(p)}</p>" for p in a["detail"]) + "</section>")
+    why = (f'<div class="point"><div class="point-label">なぜ重要?</div><p>{e(a["why"])}</p></div>'
+           if a.get("why") else "")
+    bg = (f'<div class="point point-bg"><div class="point-label">背景・日本への影響</div><p>{e(a["background"])}</p></div>'
+          if a.get("background") else "")
+    term = (f'<div class="term"><span class="term-label">用語メモ</span><strong>{e(a["term"]["word"])}</strong>'
+            f'<span>{e(a["term"].get("meaning", ""))}</span></div>' if a.get("term") else "")
+    nav = ""
+    if newer or older:
+        nav = ('<nav class="prevnext">' +
+               (f'<a class="pn-prev" href="{article_url(older)}"><span>← 前の記事</span>{e(older["title"])}</a>' if older else "<span></span>") +
+               (f'<a class="pn-next" href="{article_url(newer)}"><span>次の記事 →</span>{e(newer["title"])}</a>' if newer else "<span></span>") +
+               "</nav>")
+    ld = {
+        "@context": "https://schema.org", "@type": "NewsArticle",
+        "headline": a["title"][:110], "datePublished": a["added"], "dateModified": a["added"],
+        "description": " ".join(a["summary"]), "mainEntityOfPage": f"{URL}{article_url(a)}",
+        "author": {"@type": "Organization", "name": SITE, "url": URL},
+        "publisher": {"@type": "Organization", "name": SITE, "logo": {"@type": "ImageObject", "url": f"{URL}/icon-512.png"}},
+        "isBasedOn": a["source_url"],
+    }
+    if a.get("detail"):
+        ld["articleBody"] = " ".join(a["detail"])
+    if src:
+        ld["image"] = [abs_url(src)]
+    body = f"""<nav class="crumb"><a href="/">トップ</a><span>›</span><a href="/category/{e(a['category'])}/">{e(CATS.get(a['category'], ''))}</a></nav>
+<article class="post">
+  <div class="meta">{badge(a)}{chip(a['category'])}{time_tag(a['published'])}</div>
+  <h1>{e(a['title'])}</h1>
+  <div class="byline"><span>出典 {e(a['source_name'])}</span><span class="ai-badge">AI要約</span></div>
+  {top_visual}
+  <div class="three-box">
+    <div class="three-label">3行でわかる</div>
+    {three(a['summary'])}
+  </div>
+  {why}{term}{figure}{detail}{bg}{mini_chart}{sub_visual}
+  <a class="source-btn" href="{e(a['source_url'])}" target="_blank" rel="noopener nofollow">元記事を読む({e(a['source_name'])})<span>↗</span></a>
+  <p class="orig">原題: {e(a['original_title'])}</p>
+  <div class="tags">{tags}</div>
+  {share_bar(a['title'], article_url(a))}
+  {ad_block()}
+  <p class="note">この記事は出典元の報道をもとにAIで要約したものです。投資判断の材料とする場合は、必ず元記事をご確認ください。</p>
+</article>
+{nav}
+<section class="related">{section_head("関連ニュース", "RELATED")}<ul>{rel or '<li class="empty">まだありません</li>'}</ul></section>"""
+    head = f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>'
+    write(article_url(a), page(a["title"], body, ctx, desc=" ".join(a["summary"])[:120], path=article_url(a),
+                               head_extra=head, og_image=abs_url(src) if src else None, og_type="article"))
+
+
+def build_briefings(briefings, by_id, ctx):
+    for b in briefings:
+        items = [by_id[i] for i in b["article_ids"] if i in by_id]
+        og = image_src(b.get("image"))
+        body = f"""<nav class="crumb"><a href="/">トップ</a><span>›</span><a href="/briefing/">まとめ</a></nav>
+<article class="post">
+  <div class="kicker gold">{slot_label(b)} · {e(b['date'])}</div>
+  <h1>{e(b['headline'])}</h1>
+  <figure class="hero">{briefing_visual(b, SITE)}<figcaption>{e(b['created'][11:16])}時点の各コインの24時間変動率(円建て)。価格データ: CoinGecko</figcaption></figure>
+  <div class="three-box"><div class="three-label">今回の流れ</div>{three(b['lines'])}</div>
+  {share_bar(b['headline'], briefing_url(b))}
+</article>
+{section_head("このまとめのニュース", "STORIES")}{card_list(items)}"""
+        write(briefing_url(b), page(f"{b['headline']}【{slot_label(b)}】", body, ctx,
+                                    desc=" ".join(b["lines"])[:120], path=briefing_url(b),
+                                    og_image=abs_url(og) if og else None))
+    rows = "".join(f'<li><a href="{briefing_url(b)}"><span class="rel-thumb">{briefing_visual(b, SITE)}</span>'
+                   f'<span class="rel-text"><span class="sb-kicker">{slot_label(b)} {e(b["date"])}</span>'
+                   f'{e(b["headline"])}</span></a></li>' for b in briefings[:90])
+    body = (f"<div class='page-head'><span>BRIEFINGS</span><h1>朝・昼・夜のまとめ</h1></div>"
+            f"<section class='related'><ul>{rows or '<li class=empty>まだありません</li>'}</ul></section>")
+    write("/briefing/", page("朝・昼・夜のまとめ一覧", body, ctx, path="/briefing/"))
+
+
+def build_market(articles, ctx):
+    prices = ctx["prices"]
+    rows = ""
+    if prices:
+        rows = "".join(
+            f'<tr data-coin="{e(c["id"])}"><th><b>{e(c["symbol"])}</b><span>{e(c["name"])}</span></th>'
+            f'<td class="q-px">¥{fmt_price(c["jpy"])}</td><td>{change_span(c["change_24h"])}</td></tr>'
+            for c in prices["coins"])
+    news = [a for a in articles if a["category"] in ("market", "bitcoin", "altcoin")][:10]
+    body = f"""<div class='page-head'><span>MARKETS</span><h1>暗号資産の価格一覧(円建て)</h1></div>
+<div class="market">
+  <table><thead><tr><th>銘柄</th><th>価格</th><th>24時間</th></tr></thead><tbody>{rows}</tbody></table>
+  <p class="market-note"><span class="q-time">{fmt_time(prices['updated']) + ' 時点・24h比' if prices else ''}</span> ページを開いている間、約2分ごとに自動更新します。価格データ: CoinGecko</p>
+</div>
+{section_head("相場のニュース", "MARKET NEWS")}{card_list(news)}"""
+    write("/market/", page("暗号資産の価格一覧(円建て)・今日の相場", body, ctx, path="/market/",
+                           desc="ビットコイン・イーサリアム・XRPなど主要な暗号資産の円建て価格と24時間の値動き、最新の相場ニュース。"))
+
+
+def build_search(articles, ctx):
+    body = """<div class='page-head'><span>SEARCH</span><h1>ニュースを検索</h1></div>
+<div class="search-box"><input id="search-input" type="search" placeholder="例: ETF 税金 ソラナ" aria-label="キーワード" autofocus></div>
+<p id="search-info" class="search-info">読み込み中…</p>
+<ul id="search-results" class="search-results"></ul>"""
+    write("/search/", page("ニュースを検索", body, ctx, path="/search/", noindex=True))
+    index = [{"u": article_url(a), "t": a["title"], "s": " ".join(a["summary"])[:140],
+              "c": CATS.get(a["category"], ""), "g": " ".join(a.get("tags", [])),
+              "d": fmt_time(a["published"])} for a in articles[:3000]]
+    (PUBLIC_DIR / "search.json").write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+
+# ---------------------------------------------------------------- X 投稿準備ページ(運営者用)
+SHARE_PATH = "/" + (cfg.get("share_page") or "x-kit").strip("/") + "/"
+# タグは2つまで(多すぎるとXでスパム扱いされやすい)。毎回同じにならないよう、記事ごとに選ぶ
+CAT_TAG = {"bitcoin": "ビットコイン", "altcoin": "アルトコイン", "regulation": "暗号資産規制",
+           "etf": "ビットコインETF", "market": "ビットコイン", "tech": "Web3", "japan": "暗号資産"}
+# 広すぎて誰も検索しない言葉・サイトのカテゴリー名はタグにしない
+GENERIC_TAGS = {"仮想通貨", "暗号資産", "クリプト", "crypto", "ニュース", "日本", "米国", "価格", "株価",
+                "相場", "市況", "規制", "取引所", "セキュリティ"} | {re.sub(r"[^\w]", "", v) for v in CATS.values()}
+
+
+def topic_tag(a):
+    """記事に合った具体的なタグ1つ。AIが付けたタグ → カテゴリーの順で選ぶ。"""
+    for t in (a.get("tags") or []):
+        t = str(t).strip()
+        if re.fullmatch(r"\w{2,15}", t) and t not in GENERIC_TAGS and not t.isdigit():
+            return t                                  # 「S&P」のように記号入りはタグが途切れるので使わない
+    return CAT_TAG.get(a.get("category"), "ビットコイン")
+
+
+def post_tags(a):
+    """価格のニュースは $BTC(タップで価格が出る)+ #仮想通貨、ほかは #具体的なタグ + #仮想通貨。"""
+    coin = a.get("coin") or {}
+    if is_price_story(a) and coin.get("symbol"):
+        return f"${coin['symbol']} #仮想通貨"
+    return f"#{topic_tag(a)} #仮想通貨"
+
+
+def x_len(text):
+    """X の文字数の数え方: 日本語などは2、英数字は1、URLは23。"""
+    n = 0
+    for ch in text:
+        n += 1 if ord(ch) < 0x1100 else 2
+    return n
+
+
+def fit_post(head, bullets, tags, url, limit=280):
+    """見出しは必ず残し、要約の行を短くしたり減らしたりして X の上限(URL込み)に収める。"""
+    def compose(h, bl, t):
+        parts = [h] + ([""] + bl if bl else []) + (["", t] if t else [])
+        return "\n".join(parts)
+
+    budget = limit - 24            # URL(23) と改行(1)の分
+    bl = [f"・{b}" for b in bullets if b]
+    while bl and x_len(compose(head, bl, tags)) > budget:
+        last = bl[-1].rstrip("…")
+        if len(last) > 22:
+            bl[-1] = last[:-4].rstrip("、。 ") + "…"
+        else:
+            bl.pop()
+    if x_len(compose(head, bl, tags)) > budget:
+        tags = ""
+    while x_len(compose(head, bl, tags)) > budget and len(head) > 12:
+        head = head[:-3] + "…"
+    return compose(head, bl, tags) + "\n" + url
+
+
+def article_post(a):
+    head = ("【重要】" if a.get("importance") == 3 else "") + a["title"]
+    return fit_post(head, a["summary"][:2], post_tags(a), f"{URL}{article_url(a)}")
+
+
+def briefing_post(b, lead=None):
+    icon = {"am": "☀️", "noon": "🕛", "pm": "🌙"}.get(b["slot"], "")
+    tags = f"#{topic_tag(lead)} #仮想通貨" if lead else "#ビットコイン #仮想通貨"
+    return fit_post(f"{icon}{slot_label(b)}|{b['headline']}", b["lines"][:3], tags,
+                    f"{URL}{briefing_url(b)}")
+
+
+def share_item(kind, key, label, title, text):
+    intent = "https://x.com/intent/post?text=" + quote(text, safe="")
+    return f"""<div class="kit" data-kit="{e(key)}">
+  <div class="kit-head"><span class="kit-kind">{e(kind)}</span><span class="kit-done">✓ 投稿済み</span></div>
+  <div class="kit-title">{e(title)}</div>
+  <pre class="kit-text">{e(text)}</pre>
+  <div class="kit-actions">
+    <a class="sh sh-x" href="{e(intent)}" target="_blank" rel="noopener" data-mark="{e(key)}">Xに投稿</a>
+    <button class="sh sh-copy" type="button" data-copy="{e(text)}">文章をコピー</button>
+    <span class="kit-label">{e(label)}</span>
+  </div>
+</div>"""
+
+
+def build_share_kit(articles, briefings, ctx):
+    since = (now_jst() - timedelta(hours=26)).isoformat()
+    recent = [a for a in articles if a["added"] >= since]
+    recent.sort(key=lambda a: (a.get("importance", 1), a["added"]), reverse=True)
+    items = []
+    by_id = {a["id"]: a for a in articles}
+    for b in briefings[:3]:
+        lead = next((by_id[i] for i in b.get("article_ids", []) if i in by_id), None)
+        items.append(share_item("まとめ", f"b-{b['id']}", fmt_time(b["created"]), b["headline"], briefing_post(b, lead)))
+    for a in recent[:12]:
+        kind = "重要ニュース" if a.get("importance") == 3 else "ニュース"
+        items.append(share_item(kind, f"a-{a['id']}", fmt_time(a["added"]), a["title"], article_post(a)))
+    body = f"""<div class='page-head'><span>X KIT</span><h1>X 投稿準備(運営者用)</h1></div>
+<div class="prose kit-guide">
+<p>「Xに投稿」を押すと、文章とリンクが入った状態でXの投稿画面が開きます。内容を確認して投稿してください。押した項目には「投稿済み」が付きます(このブラウザだけに記録)。</p>
+<p>おすすめ: まとめは毎回、ニュースは「重要」を中心に1日3〜5本。同じ時間に連続投稿せず、少し間をあけると読まれやすくなります。</p>
+</div>
+{''.join(items) or "<p class='empty'>直近24時間の記事はまだありません。</p>"}"""
+    write(SHARE_PATH, page("X 投稿準備", body, ctx, path=SHARE_PATH, noindex=True))
+
+
+
+def build_guides(guides, ctx):
+    for g in guides:
+        path = f"/guide/{g['slug']}/"
+        toc = ""
+        if len(g["toc"]) >= 3:
+            toc = ('<nav class="guide-toc"><div class="toc-label">目次</div><ol>' +
+                   "".join(f'<li><a href="#{hid}">{e(t)}</a></li>' for hid, t in g["toc"]) + "</ol></nav>")
+        others = "".join(f'<li><a href="/guide/{e(o["slug"])}/">{e(o["title"])}</a></li>' for o in guides if o is not g)
+        ld = json.dumps({
+            "@context": "https://schema.org", "@type": "Article", "headline": g["title"][:110],
+            "description": g["description"], "dateModified": g["updated"], "mainEntityOfPage": f"{URL}{path}",
+            "author": {"@type": "Organization", "name": SITE, "url": URL},
+            "publisher": {"@type": "Organization", "name": SITE},
+        }, ensure_ascii=False)
+        body = f"""<nav class="crumb"><a href="/">トップ</a><span>›</span><a href="/guide/">初心者ガイド</a></nav>
+<article class="post guide">
+  <div class="kicker gold">GUIDE</div>
+  <h1>{e(g['title'])}</h1>
+  <div class="byline"><span>最終更新 {e(g['updated_ja'])}</span><span>{e(SITE)} 編集部</span></div>
+  <p class="guide-lead">{e(g['description'])}</p>
+  {toc}
+  <div class="prose-body">{g['html']}</div>
+  {share_bar(g['title'], path)}
+  {ad_block()}
+  <p class="note">この記事は一般的な情報の提供を目的としたもので、投資・税務・法律に関する助言ではありません。制度は変更されることがあるため、最新の情報は金融庁・国税庁などの公式発表や専門家にご確認ください。</p>
+</article>
+{f'<section class="related">{section_head("ほかのガイド", "GUIDES")}<ul class="guide-others">{others}</ul></section>' if others else ''}"""
+        write(path, page(g["title"], body, ctx, desc=g["description"][:120], path=path, og_type="article",
+                         head_extra=f'<script type="application/ld+json">{ld}</script>'))
+    cards = "".join(f'<a class="guide-card" href="/guide/{e(g["slug"])}/"><strong>{e(g["title"])}</strong>'
+                    f'<span>{e(g["description"])}</span><em>最終更新 {e(g["updated_ja"])}</em></a>' for g in guides)
+    body = (f"<div class='page-head'><span>GUIDES</span><h1>初心者ガイド</h1></div>"
+            f"<p class='guide-intro'>暗号資産の税金や制度、取引所の選び方など、知っておきたい基本をまとめました。</p>"
+            f"<div class='guide-grid'>{cards or '<p class=empty>準備中です。</p>'}</div>")
+    write("/guide/", page("初心者ガイド", body, ctx, path="/guide/",
+                          desc="暗号資産の税金・ETF・取引所の選び方など、初心者が知っておきたい基本をわかりやすく解説。"))
+
+
+def build_static_pages(ctx):
+    about = f"""<div class='page-head'><span>ABOUT</span><h1>このサイトについて</h1></div>
+<div class="prose">
+<p>{e(SITE)}({e(SITE_JA)})は、忙しい人が通勤中の3分で暗号資産(仮想通貨)の動きをつかめるよう、海外・国内の主要ニュースを3行に要約して届けるニュースサイトです。{e(UPDATE_TIMES)}。</p>
+<h2>編集方針</h2>
+<ul>
+<li>海外の主要メディアの報道をもとに、AIを使って日本語で要約しています。</li>
+<li>宣伝記事・プレスリリース・「おすすめ銘柄」型の記事は掲載しません。</li>
+<li>すべての記事に出典元を明記し、元記事へのリンクを掲載しています。</li>
+<li>見出しで値動きを表す言葉は、実際の24時間変動率に基づいて使います(2〜5%:上昇・下落/5〜10%:急騰・急落/10%以上:暴騰・暴落)。</li>
+<li>特定の銘柄の売買を勧めることはしません。</li>
+<li>記事の画像はAIで生成したイメージです。実在の人物は描写しません。画像内の変動率は記事作成時点の実際の数値です。</li>
+</ul>
+<h2 id="operator">運営者情報</h2>
+<table class="info-table">
+<tr><th>サイト名</th><td>{e(SITE)}({e(SITE_JA)})</td></tr>
+<tr><th>運営</th><td>{e(SITE)} 編集部</td></tr>
+<tr><th>URL</th><td>{e(URL)}/</td></tr>
+<tr><th>お問い合わせ</th><td><a href="/contact/">お問い合わせページ</a></td></tr>
+</table>
+<h2>広告について</h2>
+<p>当サイトは広告およびアフィリエイトプログラムによる収益で運営しています。アフィリエイトリンクを含む記事には「PR」と表示します。</p>
+<h2>免責事項</h2>
+<p>当サイトの情報の正確性には注意を払っていますが、その内容を保証するものではありません。当サイトの情報を利用したことによる損害について、一切の責任を負いかねます。</p>
+</div>"""
+    privacy = f"""<div class='page-head'><span>PRIVACY</span><h1>プライバシーポリシー</h1></div>
+<div class="prose">
+<h2>広告の配信について</h2>
+<p>当サイトでは第三者配信の広告サービスを利用しています。広告配信事業者は、ユーザーの興味に応じた広告を表示するためにCookieを使用することがあります。Cookieはブラウザの設定で無効にできます。</p>
+<h2>アクセス解析について</h2>
+<p>当サイトでは、サービス向上のためアクセス解析ツール(Cloudflare Web Analytics など)を利用する場合があります。データは匿名で収集され、個人を特定するものではありません。</p>
+<h2>外部サービスについて</h2>
+<p>価格表示のため、閲覧時にCoinGeckoのAPIへ接続します。</p>
+<h2>著作権について</h2>
+<p>当サイトの要約記事は各出典元の報道を参考に独自に作成したものです。元記事の著作権は各出典元に帰属します。</p>
+<p>制定日: {now_jst():%Y年%m月%d日}</p>
+</div>"""
+    contact_url = (cfg.get("contact_url") or "").strip()
+    if contact_url:
+        how = (f'<p>下のボタンからお問い合わせフォームを開いてください。内容を確認のうえ、必要に応じてご返信します。</p>'
+               f'<p><a class="source-btn" href="{e(contact_url)}" target="_blank" rel="noopener">お問い合わせフォームを開く<span>↗</span></a></p>')
+    elif X_ACCOUNT:
+        how = (f'<p>現在、お問い合わせは X(旧Twitter)のダイレクトメッセージで受け付けています。</p>'
+               f'<p><a class="source-btn" href="https://x.com/{e(X_ACCOUNT)}" target="_blank" rel="noopener">@{e(X_ACCOUNT)} にメッセージを送る<span>↗</span></a></p>')
+    else:
+        how = '<p>お問い合わせフォームは現在準備中です。</p>'
+    contact = f"""<div class='page-head'><span>CONTACT</span><h1>お問い合わせ</h1></div>
+<div class="prose">
+<p>{e(SITE)} へのご意見・記事内容の誤りのご指摘・広告掲載などのご相談はこちらからお願いします。</p>
+{how}
+<h2>ご注意</h2>
+<ul>
+<li>個別の銘柄の売買や投資判断に関するご相談にはお答えできません。</li>
+<li>記事の誤りのご指摘には、該当ページのURLを添えていただけると助かります。</li>
+</ul>
+</div>"""
+    write("/contact/", page("お問い合わせ", contact, ctx, path="/contact/"))
+    write("/about/", page("このサイトについて・運営者情報", about, ctx, path="/about/"))
+    write("/privacy/", page("プライバシーポリシー", privacy, ctx, path="/privacy/"))
+    nf = ("<div class='page-head'><span>404</span><h1>ページが見つかりません</h1></div>"
+          "<p>お探しのページは移動または削除された可能性があります。</p><p><a href='/'>トップページへ戻る</a> ・ <a href='/search/'>ニュースを検索</a></p>")
+    (PUBLIC_DIR / "404.html").write_text(page("ページが見つかりません", nf, ctx, noindex=True), encoding="utf-8")
+
+
+def build_feeds(articles, briefings):
+    def u(loc, lastmod=None):
+        lm = f"<lastmod>{lastmod}</lastmod>" if lastmod else ""
+        return f"<url><loc>{URL}{loc}</loc>{lm}</url>"
+
+    today = now_jst().isoformat(timespec="minutes")
+    urls = [u("/", today), u("/market/", today), u("/briefing/", today), u("/about/"), u("/privacy/"),
+            u("/contact/"), u("/guide/")]
+    urls += [u(f"/guide/{g['slug']}/", g["updated"] or None) for g in load_guides(ROOT)]
+    urls += [u(f"/category/{k}/", today) for k in CATS]
+    urls += [u(article_url(a), a["added"]) for a in articles]
+    urls += [u(briefing_url(b), b["created"]) for b in briefings]
+    (PUBLIC_DIR / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+        + "".join(urls) + "</urlset>", encoding="utf-8")
+
+    # Googleニュース用(直近48時間)
+    cutoff = now_jst() - timedelta(hours=48)
+    news = "".join(
+        f"<url><loc>{URL}{article_url(a)}</loc><news:news><news:publication><news:name>{e(SITE)}</news:name>"
+        f"<news:language>ja</news:language></news:publication><news:publication_date>{a['added']}</news:publication_date>"
+        f"<news:title>{e(a['title'])}</news:title></news:news></url>"
+        for a in articles if dt(a["added"]) >= cutoff)
+    (PUBLIC_DIR / "sitemap-news.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+        'xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">' + news + "</urlset>", encoding="utf-8")
+    (PUBLIC_DIR / "robots.txt").write_text(
+        f"User-agent: *\nAllow: /\nDisallow: /search/\nSitemap: {URL}/sitemap.xml\nSitemap: {URL}/sitemap-news.xml\n",
+        encoding="utf-8")
+
+    items = []
+    for a in articles[:50]:
+        src = image_src(a.get("image"))
+        enc = f'<enclosure url="{e(abs_url(src))}" type="image/jpeg" length="0"/>' if src else ""
+        items.append(
+            f"<item><title>{e(a['title'])}</title><link>{URL}{article_url(a)}</link>"
+            f"<guid>{URL}{article_url(a)}</guid><pubDate>{dt(a['added']).strftime('%a, %d %b %Y %H:%M:%S %z')}</pubDate>"
+            f"<description>{e(' / '.join(a['summary']))}</description>{enc}</item>")
+    (PUBLIC_DIR / "feed.xml").write_text(
+        f'<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>{e(SITE)}</title>'
+        f"<link>{URL}/</link><description>{e(TAGLINE)}</description><language>ja</language>{''.join(items)}</channel></rss>",
+        encoding="utf-8")
+
+
+def main():
+    articles = load_articles()
+    briefings = load_briefings()
+    prices = read_json(DATA_DIR / "prices.json")
+    for a in articles:  # 古い形式の記事にも対応
+        if "coin" not in a:
+            c = detect_coin(a["title"], prices["coins"] if prices else [])
+            a["coin"] = {"symbol": c["symbol"], "name": c["name"], "change_24h": None} if c else None
+    by_id = {a["id"]: a for a in articles}
+    months = sorted({a["published"][:7] for a in articles}, reverse=True)
+    week_ago = (now_jst() - timedelta(days=7)).isoformat()
+    important = [a for a in articles if a.get("importance") == 3 and a["added"] >= week_ago]
+    guides = load_guides(ROOT)
+    ctx = {"prices": prices, "months": months, "briefings": briefings, "important": important, "guides": guides}
+
+    if PUBLIC_DIR.exists():
+        shutil.rmtree(PUBLIC_DIR)
+    PUBLIC_DIR.mkdir()
+    for name in STATIC_FILES:
+        if (ROOT / name).exists():
+            shutil.copy(ROOT / name, PUBLIC_DIR / name)
+        else:
+            print(f"[warn] {name} が見つかりません(アップロード漏れ?)")
+    if IMAGES_DIR.exists() and not IMG_BASE:
+        shutil.copytree(IMAGES_DIR, PUBLIC_DIR / "img", ignore=shutil.ignore_patterns(".gitkeep"))
+
+    build_home(articles, ctx)
+    for key, name in CATS.items():
+        build_list_pages([a for a in articles if a["category"] == key], f"/category/{key}/",
+                         name, "CATEGORY", f"{name}に関する最新の暗号資産ニュースを3行で要約。", ctx)
+    for m in months:
+        build_list_pages([a for a in articles if a["published"].startswith(m)], f"/archive/{m}/",
+                         f"{m[:4]}年{int(m[5:])}月のニュース", "ARCHIVE",
+                         f"{m[:4]}年{int(m[5:])}月の暗号資産ニュース一覧。", ctx)
+    for i, a in enumerate(articles):
+        related = [r for r in articles if r["category"] == a["category"] and r["id"] != a["id"]][:4]
+        newer = articles[i - 1] if i > 0 else None
+        older = articles[i + 1] if i + 1 < len(articles) else None
+        build_article(a, related, newer, older, ctx)
+    build_briefings(briefings, by_id, ctx)
+    build_market(articles, ctx)
+    build_search(articles, ctx)
+    build_share_kit(articles, briefings, ctx)
+    build_guides(guides, ctx)
+    build_static_pages(ctx)
+    build_feeds(articles, briefings)
+
+    n = sum(1 for f in PUBLIC_DIR.rglob("*") if f.is_file())
+    print(f"サイトを作成しました: 記事 {len(articles)} 件 / ファイル {n} 個")
+    if n > 18000:
+        print("[注意] ファイル数が Cloudflare Pages 無料枠の上限(20,000)に近づいています。README の「容量が増えたら」を参照。")
+
+
+if __name__ == "__main__":
+    main()
