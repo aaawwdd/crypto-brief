@@ -1,0 +1,38 @@
+{
+  "id": "20261219-1aa78b8e",
+  "published": "2026-12-19T06:31+09:00",
+  "added": "2026-12-19T10:20+09:00",
+  "title": "AIネットワーク「Bittensor」、量子耐性機能を導入",
+  "summary": [
+    "分散型AIネットワークのBittensorが署名を強化。",
+    "量子コンピュータによる脅威に備え、耐性を持つ規格を採用。",
+    "ユーザーはウォレットの移行なしでセキュリティ向上が可能。"
+  ],
+  "why": "量子コンピューティング技術の進化に伴うセキュリティリスクへの先行的な対策として重要。",
+  "detail": [
+    "分散型AIネットワークのBittensorは、ブロックチェーンの署名機能を量子コンピュータの脅威に耐えうる「ML-DSA」規格へとアップグレードしました。これにより、将来的な量子攻撃からネットワークを保護します。",
+    "今回の特徴は、ユーザーが保有するトークン（TAO）のウォレットを移行させる必要がない点です。バリデーター（承認者）の鍵を優先的に強化することで、ネットワーク全体のパフォーマンスを維持しつつセキュリティを向上させています。",
+    "また、緊急時に旧来の暗号署名を5分以内に無効化できる「キルスイッチ」機能も導入されました。業界全体で量子耐性への備えが加速しており、Baseやバイナンスも同様のロードマップを推進しています。"
+  ],
+  "background": "量子コンピュータが現在の暗号技術を解読する可能性が懸念されており、主要なブロックチェーンプロジェクトが相次いで耐性強化を進めています。",
+  "key_figure": null,
+  "term": {
+    "word": "量子耐性",
+    "meaning": "量子コンピュータによる高速な計算能力を用いても解読できない暗号技術のこと。"
+  },
+  "importance": 2,
+  "category": "tech",
+  "tags": [
+    "AI",
+    "セキュリティ",
+    "技術革新"
+  ],
+  "source_name": "Cointelegraph",
+  "official": false,
+  "source_url": "https://cointelegraph.com/news/bittensor-upgrades-to-quantum-resistant-signatures-with-emergency-kill-switch?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+  "original_title": "Bittensor upgrades to quantum-resistant signatures with emergency ‘kill switch’",
+  "batch": "2026-12-19-am",
+  "coin": null,
+  "image": "2026/12/20261219-1aa78b8e.jpg",
+  "thumb": "2026/12/20261219-1aa78b8e-t.jpg"
+}
