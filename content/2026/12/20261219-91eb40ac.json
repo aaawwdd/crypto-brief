@@ -1,0 +1,42 @@
+{
+  "id": "20261219-91eb40ac",
+  "published": "2026-12-18T20:03+09:00",
+  "added": "2026-12-19T23:58+09:00",
+  "title": "OKX、ヨーロッパでの取引量が急増 規制対応が牽引",
+  "summary": [
+    "暗号資産取引所OKXの欧州での取引量が前年同期比で大幅増",
+    "規制に準拠した先物商品「X-Perps」の導入が成長の主因",
+    "EUの金融規制に対応し、競合他社とともに欧州展開を加速"
+  ],
+  "why": "主要取引所の規制対応と欧州市場での需要拡大が明らかになり、業界の健全化が進むため。",
+  "detail": [
+    "暗号資産取引所のOKXは、欧州経済領域における取引量が前年同期比で22倍に急増したと発表した。この急成長の主因となったのは、同社が4月に導入した規制に準拠した先物契約「X-Perps」であるという。",
+    "同社は、EUの暗号資産市場規制（MiCA）およびMiFID IIの枠組みのもとで欧州での事業を拡大しており、無登録の海外取引所を利用していたトレーダーを取り込む狙いがある。CoinbaseやKrakenといった競合も同様に欧州での規制対応デリバティブを強化している。",
+    "また、欧州におけるユーロ建ての暗号資産取引のシェアも拡大傾向にあり、市場全体で規制に準拠したプラットフォームへの移行が進んでいることが示されている。"
+  ],
+  "background": "欧州連合（EU）がMiCAなどの厳格な暗号資産規制を施行したことを受け、大手取引所はライセンス取得と規制に準拠した商品の提供を急いでいます。欧州の投資家にとって信頼性の高い環境が整いつつあります。",
+  "key_figure": {
+    "value": "22",
+    "unit": "倍",
+    "label": "前年同期比の欧州取引量増加率"
+  },
+  "term": {
+    "word": "MiCA",
+    "meaning": "EU全体で暗号資産サービスプロバイダーを規制するために導入された統一的な法律のこと。"
+  },
+  "importance": 2,
+  "category": "market",
+  "tags": [
+    "OKX",
+    "デリバティブ",
+    "規制"
+  ],
+  "source_name": "Cointelegraph",
+  "official": false,
+  "source_url": "https://cointelegraph.com/news/perps-okx-22x-surge-europe-2026?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+  "original_title": "OKX credits regulated derivatives for its European volume surge",
+  "batch": "2026-12-19-pm",
+  "coin": null,
+  "image": "2026/12/20261219-91eb40ac.jpg",
+  "thumb": "2026/12/20261219-91eb40ac-t.jpg"
+}
