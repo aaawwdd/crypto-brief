@@ -1,0 +1,43 @@
+{
+  "id": "20261221-1db84aa4",
+  "published": "2026-12-20T20:53+09:00",
+  "added": "2026-12-21T00:14+09:00",
+  "title": "マイクロソフト、耐量子暗号への移行を2027年末に前倒し",
+  "summary": [
+    "マイクロソフトは耐量子暗号への移行計画を前倒しすると発表。",
+    "当初の2029年から2027年末へスケジュールを加速させる。",
+    "AIの進化に伴う将来的な暗号解読リスクへの警戒感が背景にある。"
+  ],
+  "why": "将来の量子コンピューターやAIによる暗号解読リスクに対処するため、テック大手のセキュリティ基準変更が急務となっているから。",
+  "detail": [
+    "マイクロソフトは、AIの急速な進化が現在の暗号技術に対する脅威になり得るという米国国家安全保障局（NSA）からの警告を受け、耐量子暗号への移行を急速に進める計画だ。",
+    "ロイターの報道によると、同社はハイブリッド暗号への移行時期を従来の2029年から2027年末へと前倒しするという。",
+    "ハイブリッド暗号は、現在の暗号化手法とポスト量子アルゴリズムを組み合わせたものであり、将来の量子コンピューターによる攻撃に耐えることを目的としている。",
+    "今月初め、NSAはAI企業の警告を受けて組織に対し量子耐性技術の早期採用を促しており、業界全体でセキュリティ対策のスピードアップが求められている。"
+  ],
+  "background": "量子コンピューターやAIの発展が既存の暗号技術の安全性を揺るがす懸念が高まっており、テック大手企業が将来の脅威に備えてセキュリティインフラの刷新を急ぐ動きが広がっている。",
+  "key_figure": {
+    "value": "2027",
+    "unit": "年末",
+    "label": "移行完了の目標時期"
+  },
+  "term": {
+    "word": "耐量子暗号",
+    "meaning": "強力な量子コンピューターでも解読が困難とされる次世代の暗号化技術のこと。"
+  },
+  "importance": 3,
+  "category": "tech",
+  "tags": [
+    "セキュリティ",
+    "AI",
+    "量子暗号"
+  ],
+  "source_name": "Cointelegraph",
+  "official": false,
+  "source_url": "https://cointelegraph.com/news/microsoft-speeds-up-post-quantum-encryption-overhaul-reuters?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+  "original_title": "Microsoft accelerates post-quantum encryption development: Reuters",
+  "batch": "2026-12-21-am",
+  "coin": null,
+  "image": "2026/12/20261221-1db84aa4.jpg",
+  "thumb": "2026/12/20261221-1db84aa4-t.jpg"
+}
