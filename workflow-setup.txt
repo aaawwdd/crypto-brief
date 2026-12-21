@@ -3,11 +3,12 @@ name: ニュース自動更新
 on:
   schedule:
     # 日本時間 7:15 / 12:15 / 18:15(GitHubは世界標準時なので9時間引いた時刻)
-    # ※GitHubの都合で数分〜数十分遅れることがあります
+    # ※GitHubの予約実行は混雑で数時間遅れることがあるため、Cloudflareのタイマーが
+    #   時間どおりに「Run workflow」を押す。こちらは予備(済んだ時間帯は自動で省略)
     - cron: "15 22 * * *"
     - cron: "15 3 * * *"
     - cron: "15 9 * * *"
-  workflow_dispatch:   # 「Run workflow」ボタンで手動実行もできる
+  workflow_dispatch:   # 「Run workflow」ボタン・Cloudflareのタイマーから実行
 
 permissions:
   contents: write
@@ -25,6 +26,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main   # 順番待ちの後でも、常に最新の状態から始める
 
       - uses: actions/setup-python@v5
         with:
