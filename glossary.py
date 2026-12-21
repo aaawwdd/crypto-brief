@@ -11,6 +11,12 @@ from common import DATA_DIR, now_jst, read_json, write_json
 
 GLOSSARY_DIR = DATA_DIR / "glossary"
 SKIP_PATH = DATA_DIR / "glossary_skip.json"
+REDIRECTS_PATH = DATA_DIR / "glossary_redirects.json"   # 統合して消した用語の古いURL → 新しいURL
+
+# 編集部による修正(AIの解説で誤解を招く所を直す)。slug: {項目: 正しい文}
+PATCHES = {
+    "spot-etf": {"short": "運用会社が実際の暗号資産を保有し、投資家は証券口座から株と同じように売買できる投資信託。"},
+}
 
 # 初心者がまず検索する基本用語(ニュースに出てこなくても順番に作る)
 SEED_TERMS = [
@@ -45,11 +51,11 @@ PROMPT = """あなたは日本の暗号資産(仮想通貨)メディア「{site}
 
 # 出力(JSONのみ)
 {{"terms": [
-  {{"word": "用語(表記をそろえる。例: ステーキング)", "skip": false,
+  {{"word": "用語(かっこ書きを付けない。例: ステーキング / DeFi)", "skip": false,
     "yomi": "ひらがなの読み(例: すてーきんぐ / DeFi → でぃーふぁい)",
     "slug": "英小文字とハイフンだけのURL用の名前(例: staking, layer-2)",
     "aliases": ["別の書き方があれば(例: ステーク)"],
-    "short": "ひとことで言うと(60文字以内の1文)",
+    "short": "ひとことで言うと(60文字以内の1文。誰が・何を、の主語をはっきり書く。「〜せずに」など読み違えやすい書き方をしない)",
     "meaning": "意味(2〜3文、150文字程度)",
     "how": "仕組み・具体例(2〜4文、250文字以内)",
     "caution": "注意点・リスク(1〜3文、150文字以内。特になければ空文字)",
@@ -62,9 +68,20 @@ _SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 
 
 def norm(word):
-    """表記ゆれをそろえて比べる(全角半角・大文字小文字・中黒・空白)。"""
+    """表記ゆれをそろえて比べる(全角半角・大文字小文字・中黒・空白・かっこ書き・長音)。
+    例: 「量子コンピューター」と「量子コンピュータ」、「ETF(上場投資信託)」と「ETF」は同じ言葉として扱う。"""
     w = unicodedata.normalize("NFKC", str(word or "")).lower()
-    return re.sub(r"[\s・･\-_()()「」]", "", w)
+    w = re.sub(r"\(.*?\)", "", w)
+    return re.sub(r"[\s・･\-_「」ー]", "", w)
+
+
+def split_paren(word):
+    """「ETF(上場投資信託)」→ ("ETF", "上場投資信託")。"""
+    w = unicodedata.normalize("NFKC", str(word or "")).strip()
+    m = re.match(r"^(.+?)\s*\((.+?)\)\s*$", w)
+    if not m:
+        return str(word or "").strip(), ""
+    return m.group(1).strip(), m.group(2).strip()
 
 
 def load_glossary():
@@ -131,7 +148,8 @@ def save_terms(result, asked, terms):
     saved = 0
     now = now_jst().isoformat(timespec="seconds")
     for t in (result or {}).get("terms", []):
-        word = _clip(t.get("word"), 25)
+        word, inner = split_paren(_clip(t.get("word"), 40))
+        word = _clip(word, 25)
         n = norm(word)
         if not word:
             continue
@@ -150,7 +168,8 @@ def save_terms(result, asked, terms):
         yomi = re.sub(r"[^ぁ-ゖー]", "", unicodedata.normalize("NFKC", str(t.get("yomi") or "")))
         entry = {
             "word": word, "slug": slug, "yomi": yomi[:40],
-            "aliases": [_clip(a, 25) for a in (t.get("aliases") or [])[:4] if a and norm(a) != n],
+            "aliases": [_clip(a, 25) for a in ([inner] if inner else []) + list(t.get("aliases") or [])[:4]
+                        if a and norm(a) != n],
             "short": _clip(t["short"], 70), "meaning": _clip(t["meaning"], 260),
             "how": _clip(t.get("how"), 330), "caution": _clip(t.get("caution"), 200),
             "japan": _clip(t.get("japan"), 200),
@@ -166,3 +185,114 @@ def save_terms(result, asked, terms):
     # 尋ねたのに答えが無かった言葉は、次回もう一度試す(記録しない)
     write_json(SKIP_PATH, sorted(set(skips))[-500:])
     return saved
+
+
+# ---------------------------------------------------------------- 整理(重複の統合・修正の反映)
+def maintain():
+    """重複した用語を1つにまとめ、かっこ書きの見出しを直し、編集部の修正を反映する。
+    消した用語の古いURLは、まとめ先へ転送するよう記録する。戻り値: 変更した数"""
+    terms = sorted(load_glossary(), key=lambda t: t.get("created", ""))
+    redirects = read_json(REDIRECTS_PATH, {}) or {}
+    kept, owner, changed = [], {}, 0
+    for t in terms:
+        base, inner = split_paren(t["word"])
+        if inner:                                    # 「ETF(上場投資信託)」→「ETF」+ 別の言い方
+            t["word"] = base
+            if norm(inner) != norm(base) and inner not in t.get("aliases", []):
+                t.setdefault("aliases", []).insert(0, inner)
+            t["_dirty"] = True
+        key = norm(t["word"])
+        if key in owner:                             # 先に作られた方へまとめる
+            main = owner[key]
+            for a in [t["word"]] + list(t.get("aliases") or []):
+                if a != main["word"] and a not in main.get("aliases", []):   # 表記違いも本文リンク用に残す
+                    main.setdefault("aliases", []).append(a)
+            for r in t.get("related") or []:
+                if r not in main.get("related", []):
+                    main.setdefault("related", []).append(r)
+            main["_dirty"] = True
+            redirects[t["slug"]] = main["slug"]
+            (GLOSSARY_DIR / f"{t['slug']}.json").unlink(missing_ok=True)
+            changed += 1
+            continue
+        kept.append(t)
+        owner[key] = t
+        for a in t.get("aliases") or []:
+            owner.setdefault(norm(a), t)
+    for t in kept:
+        for field, value in PATCHES.get(t["slug"], {}).items():
+            if t.get(field) != value:
+                t[field] = value
+                t["_dirty"] = True
+        if t.pop("_dirty", False):
+            t["aliases"] = t.get("aliases", [])[:6]
+            t["related"] = t.get("related", [])[:6]
+            t["updated"] = now_jst().isoformat(timespec="seconds")
+            write_json(GLOSSARY_DIR / f"{t['slug']}.json", t)
+            changed += 1
+    alive = {t["slug"] for t in kept}
+    for old in list(redirects):                      # 転送先がさらに統合されていても最終的な行き先へ
+        dest, hops = redirects[old], 0
+        while dest in redirects and hops < 10:
+            dest, hops = redirects[dest], hops + 1
+        if old in alive or dest not in alive:
+            redirects.pop(old)
+        else:
+            redirects[old] = dest
+    write_json(REDIRECTS_PATH, redirects)
+    return changed
+
+
+# ---------------------------------------------------------------- AIによる見直し
+REVIEW_PROMPT = """あなたは暗号資産メディアの校閲担当です。次の用語解説(JSON)を厳しくチェックしてください。
+
+# チェックすること
+- 事実の誤り(例: 現物ETFは実際の暗号資産を保有する。逆のことを書いていないか)
+- 主語があいまいで、読み違えやすい文
+- 確かでない数字・日付・制度の説明(日本の制度は特に慎重に。断定できないなら一般的な表現に直す)
+- 投資を勧める表現、将来の価格予想
+問題がなければ "ok": true。直す場合は "ok": false にして、直した後の文だけを "fix" に入れる(直さない項目は入れない)。
+
+# 用語解説
+{items}
+
+# 出力(JSONのみ)
+{{"reviews": [{{"slug": "…", "ok": true, "fix": {{}}, "note": "直した理由(短く)"}}]}}
+"""
+REVIEW_FIELDS = {"short": 70, "meaning": 260, "how": 330, "caution": 200, "japan": 200}
+
+
+def to_review(terms, n):
+    """まだ見直していない用語(古い順)。"""
+    return [t for t in sorted(terms, key=lambda t: t.get("created", "")) if not t.get("reviewed")][:n]
+
+
+def review_items_json(items):
+    import json
+    return json.dumps([{k: t.get(k, "") for k in ("slug", "word", *REVIEW_FIELDS)} for t in items],
+                      ensure_ascii=False, indent=1)
+
+
+def apply_reviews(result, items):
+    """見直しの結果を反映。戻り値: (見直した数, 直した数)"""
+    by_slug = {t["slug"]: t for t in items}
+    now = now_jst().isoformat(timespec="seconds")
+    done = fixed = 0
+    for r in (result or {}).get("reviews", []):
+        t = by_slug.get(str(r.get("slug", "")))
+        if not t:
+            continue
+        fix = r.get("fix") or {}
+        changes = {k: _clip(v, REVIEW_FIELDS[k]) for k, v in fix.items()
+                   if k in REVIEW_FIELDS and isinstance(v, str) and (v.strip() or k in ("caution", "japan"))
+                   and k not in PATCHES.get(t["slug"], {})}
+        changes = {k: v for k, v in changes.items() if v != t.get(k)}
+        if changes and not r.get("ok", False):
+            t.update(changes)
+            t["review_note"] = _clip(r.get("note"), 80)
+            t["updated"] = now
+            fixed += 1
+        t["reviewed"] = now
+        write_json(GLOSSARY_DIR / f"{t['slug']}.json", t)
+        done += 1
+    return done, fixed

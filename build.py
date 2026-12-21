@@ -15,7 +15,7 @@ from urllib.parse import quote
 sys.path.insert(0, os.path.dirname(__file__))
 from common import (ROOT, PUBLIC_DIR, STATIC_FILES, DATA_DIR, IMAGES_DIR, load_articles,  # noqa: E402
                     load_briefings, load_config, now_jst, read_json)
-from glossary import group_of, load_glossary, norm  # noqa: E402
+from glossary import REDIRECTS_PATH, group_of, load_glossary, norm  # noqa: E402
 from visuals import article_visual, briefing_visual, chart_svg, detect_coin, figure_thumb, has_chart, is_price_story, spark_thumb  # noqa: E402
 from guides import load_guides  # noqa: E402
 
@@ -631,7 +631,7 @@ CAT_TAG = {"bitcoin": "ビットコイン", "altcoin": "アルトコイン", "re
            "etf": "ビットコインETF", "market": "ビットコイン", "tech": "Web3", "japan": "暗号資産"}
 # 広すぎて誰も検索しない言葉・サイトのカテゴリー名はタグにしない
 GENERIC_TAGS = {"仮想通貨", "暗号資産", "クリプト", "crypto", "ニュース", "日本", "米国", "価格", "株価",
-                "相場", "市況", "規制", "取引所", "セキュリティ"} | {re.sub(r"[^\w]", "", v) for v in CATS.values()}
+                "相場", "市況", "規制", "取引所", "セキュリティ", "市場動向", "市場", "投資", "金融", "経済"} | {re.sub(r"[^\w]", "", v) for v in CATS.values()}
 
 
 def topic_tag(a):
@@ -830,6 +830,16 @@ def build_glossary(terms, articles, ctx):
         write(path, page(f"{w}とは?意味・仕組みをわかりやすく解説", body, ctx, path=path, og_type="article",
                          desc=f'{w}とは、{t["short"]} {t["meaning"]}'[:120],
                          head_extra=f'<script type="application/ld+json">{ld}</script>'))
+
+    # 統合して無くなった用語の古いURL → まとめ先へ転送
+    alive = {t["slug"] for t in terms}
+    for old, new in (read_json(REDIRECTS_PATH, {}) or {}).items():
+        if old not in alive and new in alive:
+            to = f"/glossary/{new}/"
+            write(f"/glossary/{old}/", f'<!doctype html><html lang="ja"><head><meta charset="utf-8">'
+                  f'<meta name="robots" content="noindex"><link rel="canonical" href="{URL}{to}">'
+                  f'<meta http-equiv="refresh" content="0; url={to}"><title>移動しました</title></head>'
+                  f'<body><p><a href="{to}">こちらへ移動しました</a></p></body></html>')
 
     # 一覧(50音順)
     groups = {}

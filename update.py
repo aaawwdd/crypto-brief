@@ -421,6 +421,30 @@ def slot_of(now):
     return "am" if now.hour < 11 else "noon" if now.hour < 16 else "pm"
 
 
+RUNLOG_PATH = DATA_DIR / "run_log.json"   # どの時間帯(朝・昼・夜)の更新を済ませたか
+
+
+def planned_slot(now):
+    """GitHubの予約実行は数時間遅れることがある。遅れても「本来の時間帯」で記録する。
+    戻り値: (本来の日時, 時間帯, 遅れた分数, 予約実行か)"""
+    cron = ""
+    if os.environ.get("GITHUB_EVENT_NAME") == "schedule" and os.environ.get("GITHUB_EVENT_PATH"):
+        try:
+            cron = (read_json(os.environ["GITHUB_EVENT_PATH"], {}) or {}).get("schedule", "")
+        except (OSError, ValueError):
+            cron = ""
+    m = re.match(r"\s*(\d+)\s+(\d+)\s", cron or "")
+    if not m:
+        return now, slot_of(now), 0, False
+    planned = now.replace(hour=(int(m.group(2)) + 9) % 24, minute=int(m.group(1)), second=0, microsecond=0)
+    if planned > now:
+        planned -= timedelta(days=1)
+    return planned, slot_of(planned), int((now - planned).total_seconds() // 60), True
+
+
+SLOT = None   # 今回の (本来の日時, 時間帯)
+
+
 def to_importance(v):
     try:
         return max(1, min(3, int(v)))
@@ -430,7 +454,8 @@ def to_importance(v):
 
 def save_results(cfg, items, ai, prices):
     now = now_jst()
-    batch_id = f"{now:%Y-%m-%d}-{slot_of(now)}"
+    day, slot = SLOT if SLOT else (now, slot_of(now))
+    batch_id = f"{day:%Y-%m-%d}-{slot}"
     coins = prices["coins"] if prices else []
     saved = []
     for a in ai.get("articles", []):
@@ -496,12 +521,15 @@ def save_results(cfg, items, ai, prices):
 
     b = ai.get("briefing") or {}
     if saved and b.get("headline"):
+        old = read_json(BRIEFING_DIR / f"{batch_id}.json") or {}
+        ids = saved + [i for i in old.get("article_ids", []) if i not in saved]   # 同じ時間帯の分はまとめる
         brief = {
-            "id": batch_id, "date": f"{now:%Y-%m-%d}", "slot": slot_of(now),
-            "created": now.isoformat(timespec="minutes"),
+            "id": batch_id, "date": f"{day:%Y-%m-%d}", "slot": slot,
+            "created": old.get("created") or now.isoformat(timespec="minutes"),
+            "updated": now.isoformat(timespec="minutes"),
             "headline": enforce_headline_rules(b["headline"], "今回のニュースまとめ", prices, cfg),
             "lines": [s for s in b.get("lines", []) if isinstance(s, str) and s.strip()][:3],
-            "article_ids": saved, "prices": [{k: v for k, v in c.items() if k != "spark"} for c in coins],
+            "article_ids": ids, "prices": [{k: v for k, v in c.items() if k != "spark"} for c in coins],
         }
         brief["image"] = imagegen.make_briefing_image(brief, cfg["site_name"])
         write_json(BRIEFING_DIR / f"{batch_id}.json", brief)
@@ -524,7 +552,11 @@ def backfill_thumbs():
 
 
 def update_glossary(cfg):
-    """用語集を毎回少しずつ増やす(失敗してもニュース更新には影響させない)。"""
+    """用語集を毎回少しずつ増やし、作った解説をAIで見直す(失敗してもニュース更新には影響させない)。"""
+    merged = glossary.maintain()
+    if merged:
+        print(f"用語集: 重複の統合・修正を {merged} 件反映しました")
+    review_glossary(cfg)
     terms = glossary.load_glossary()
     words = glossary.pending_words(terms, load_articles(), int(cfg.get("glossary_per_run", 8)))
     if not words:
@@ -540,13 +572,43 @@ def update_glossary(cfg):
     print(f"用語集: {n} 語を追加(合計 {len(terms) + n} 語)")
 
 
+def review_glossary(cfg):
+    """まだ見直していない用語解説を、校閲役のAIがチェックして直す。"""
+    items = glossary.to_review(glossary.load_glossary(), int(cfg.get("glossary_review_per_run", 10)))
+    if not items:
+        return
+    try:
+        result = gemini_json(cfg, glossary.REVIEW_PROMPT.format(items=glossary.review_items_json(items)),
+                             waits=(0, 20), temperature=0.1)
+    except AIError as e:
+        print(f"[info] 用語集の見直しは今回お休みします: {str(e)[:120]}")
+        return
+    done, fixed = glossary.apply_reviews(result, items)
+    print(f"用語集の見直し: {done} 語を確認し、{fixed} 語を修正")
+
+
 def main():
     cfg = load_config()
     if "--demo" in sys.argv:
         from demo import make_demo
         make_demo(cfg)
         return 0
+    global SLOT
+    now = now_jst()
+    planned, slot, late, scheduled = planned_slot(now)
+    key = f"{planned:%Y-%m-%d}-{slot}"
+    runlog = read_json(RUNLOG_PATH, {}) or {}
+    if scheduled and late >= 20:
+        print(f"[info] GitHubの予約実行が {late} 分遅れて始まりました(本来 {planned:%m/%d %H:%M})")
+        done_at = runlog.get(key)
+        if done_at and datetime.fromisoformat(done_at) >= planned - timedelta(minutes=10):
+            print(f"この時間帯({key})はすでに更新済みのため、ニュース取得は省略します")
+            return 0
+    SLOT = (planned, slot)
     rc = run_news(cfg)
+    if rc == 0:
+        runlog[key] = now.isoformat(timespec="minutes")
+        write_json(RUNLOG_PATH, dict(sorted(runlog.items())[-60:]))
     if rc == 0 and os.environ.get("GEMINI_API_KEY"):
         try:
             update_glossary(cfg)
