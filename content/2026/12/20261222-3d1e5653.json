@@ -1,0 +1,38 @@
+{
+  "id": "20261222-3d1e5653",
+  "published": "2026-12-22T01:30+09:00",
+  "added": "2026-12-22T03:54+09:00",
+  "title": "TON系チェーン「TAC」のブリッジで約500万ドルの不正流出が発生",
+  "summary": [
+    "TONエコシステムのアプリケーションチェーン「TAC」のブリッジ機能が不正アクセスを受け、資金が流出した。",
+    "流出額は約497万ドルに上り、被害を受けてネイティブトークンは急落した。",
+    "プロジェクト側は直ちにクロスチェーン機能を停止し、攻撃者に対して資金の返還を呼びかけている。"
+  ],
+  "why": "DeFi分野におけるセキュリティ上のリスクや脆弱性の問題を浮き彫りにするためです。",
+  "detail": [],
+  "background": "異なるブロックチェーンをつなぐブリッジ機能は構造上ハッカーの標的になりやすく、 DeFiエコシステム全体にとって大きな課題となっている。",
+  "key_figure": {
+    "value": "497",
+    "unit": "万ドル",
+    "label": "不正流出した資産の推定額"
+  },
+  "term": {
+    "word": "ブリッジ",
+    "meaning": "異なるブロックチェーンの間で暗号資産やデータを相互にやり取りするための仕組み。"
+  },
+  "importance": 2,
+  "category": "altcoin",
+  "tags": [
+    "ハッキング",
+    "DeFi",
+    "ブリッジ"
+  ],
+  "source_name": "The Block",
+  "official": false,
+  "source_url": "https://www.theblock.co/news/regulation/2026-12-21-hong-kong-crypto-brokers-tighten-security-halt-withdrawals-following-string-hacks-456325",
+  "original_title": "Hong Kong tells crypto brokers to tighten security or halt withdrawals following string of hacks",
+  "batch": "2026-12-21-pm",
+  "coin": null,
+  "image": "2026/12/20261222-3d1e5653.jpg",
+  "thumb": "2026/12/20261222-3d1e5653-t.jpg"
+}
