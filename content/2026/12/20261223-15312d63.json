@@ -1,0 +1,42 @@
+{
+  "id": "20261223-15312d63",
+  "published": "2026-12-22T23:04+09:00",
+  "added": "2026-12-23T01:42+09:00",
+  "title": "サークル、Variationalと提携 3億ドルを投資へ",
+  "summary": [
+    "USDC発行元のCircleがVariationalと提携を発表した。",
+    "シリーズBへの1億ドル出資など総額3億ドルを投じる計画。",
+    "Arcブロックチェーン上で機関投資家向け取引プラットフォームを開発する。"
+  ],
+  "why": "主要なステーブルコイン発行元による大規模なデリバティブ市場への参入であり、オンチェーン金融の発展に影響するため。",
+  "detail": [
+    "USDCの発行を手がけるCircleは、デリバティブプラットフォームのVariationalと戦略的パートナーシップを結び、総額3億ドルを投じると発表しました。この中には、VariationalのシリーズB資金調達ラウンドにおける1億ドルの出資が含まれています。",
+    "両社は共同で、機関投資家向けの新たな取引プラットフォームを開発する予定です。また、Variationalのリテール向けプラットフォーム「Omni」は、Circleが開発するレイヤー1ブロックチェーン「Arc」に2億ドル以上のUSDCの流動性をもたらすと期待されています。",
+    "Omniは2025年初頭のローンチ以来、14万を超えるアカウントで5,500億ドル以上の取引量を処理してきました。今後はArcブロックチェーン上での決済へと移行を進め、2027年には機関投資家向けプラットフォームの詳細を公開する方針です。"
+  ],
+  "background": "Circleは自社ブロックチェーン「Arc」のエコシステム拡大を進めており、主要なデリバティブプラットフォームとの提携を通じてUSDCの利用拡大と機関投資家の取り込みを図っています。",
+  "key_figure": {
+    "value": "3億",
+    "unit": "ドル",
+    "label": "Circleの提携・投資総額"
+  },
+  "term": {
+    "word": "USDC",
+    "meaning": "米ドルに価値が連動するように設計された、代表的なデジタル通貨（ステーブルコイン）の一つ。"
+  },
+  "importance": 2,
+  "category": "market",
+  "tags": [
+    "USDC",
+    "Circle",
+    "デリバティブ"
+  ],
+  "source_name": "Cointelegraph",
+  "official": false,
+  "source_url": "https://cointelegraph.com/news/circle-300-million-variational-arc-derivatives-deal?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+  "original_title": "USDC issuer Circle commits $300M to Arc derivatives deal with Variational",
+  "batch": "2026-12-22-pm",
+  "coin": null,
+  "image": "2026/12/20261223-15312d63.jpg",
+  "thumb": "2026/12/20261223-15312d63-t.jpg"
+}
