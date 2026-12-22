@@ -1,0 +1,42 @@
+{
+  "id": "20261222-2b58cbff",
+  "published": "2026-12-22T12:36+09:00",
+  "added": "2026-12-22T19:03+09:00",
+  "title": "ビットゴー、ギャラクシー・デジタルとの裁判で1億ドル勝訴",
+  "summary": [
+    "暗号資産カストディのビットゴーが裁判で勝訴",
+    "買収破談を巡りギャラクシー社に1億ドルの支払いを命令",
+    "数年間にわたる法廷闘争の末に下された司法判断"
+  ],
+  "why": "主要企業間の大規模な法的紛争に司法判断が下され、業界の契約に関する重要な前例となるからです。",
+  "detail": [
+    "暗号資産カストディ大手のビットゴーは、ギャラクシー・デジタル社との間で争われていた買収破談を巡る裁判において勝訴しました。デラウェア州の裁判所は、ギャラクシー社に対して1億ドルおよび利息の支払いを命じました。",
+    "この裁判は、2022年にギャラクシー社が買収合意を破棄したことが端緒となっています。当時、ギャラクシー側は、ビットゴーの財務諸表がSECの会計ガイダンスに準拠していないことを理由に挙げていましたが、裁判所はこの主張を退けました。",
+    "裁判長は、ビットゴーが提供した財務諸表が合意内容を満たしていたと判断し、ギャラクシーによる契約破棄は不当であったと結論づけました。これにより、長引いた法的トラブルに大きな区切りがつくことになります。"
+  ],
+  "background": "暗号資産企業間での大規模な買収計画の破談やそれに伴う法的紛争は、業界の健全性や契約の遵守に関する重要な前例となります。数年越しの裁判の結果は市場関係者の注目を集めました。",
+  "key_figure": {
+    "value": "1",
+    "unit": "億ドル",
+    "label": "命じられた賠償金"
+  },
+  "term": {
+    "word": "カストディ",
+    "meaning": "投資家に代わって暗号資産などの資産を安全に保管・管理する業務のこと。"
+  },
+  "importance": 2,
+  "category": "market",
+  "tags": [
+    "BitGo",
+    "Galaxy Digital",
+    "裁判"
+  ],
+  "source_name": "Cointelegraph",
+  "official": false,
+  "source_url": "https://cointelegraph.com/news/bitgo-wins-100m-ruling-against-galaxy-digital-over-failed-merger?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+  "original_title": "BitGo wins $100M ruling against Galaxy Digital over failed merger",
+  "batch": "2026-12-22-noon",
+  "coin": null,
+  "image": "2026/12/20261222-2b58cbff.jpg",
+  "thumb": "2026/12/20261222-2b58cbff-t.jpg"
+}

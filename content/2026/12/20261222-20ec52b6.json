@@ -1,0 +1,38 @@
+{
+  "id": "20261222-20ec52b6",
+  "published": "2026-12-21T21:48+09:00",
+  "added": "2026-12-22T19:03+09:00",
+  "title": "米議会、SECとCFTCの新委員を承認 規制の枠組み固まるか",
+  "summary": [
+    "米上院がSECとCFTCの新しい委員4人を承認",
+    "暗号資産や予測市場の規制方針策定に影響の見通し",
+    "大統領の解任権に関する議論などもあり動向に注目"
+  ],
+  "why": "今後の米国の暗号資産規制の方向性に大きな影響を与える人事だからです。",
+  "detail": [
+    "米上院は、証券取引委員会（SEC）と商品先物取引委員会（CFTC）の新しい委員として4人を承認しました。これにより、両機関の体制が強化され、暗号資産に関するルールの策定が進められることになります。",
+    "新たに承認されたのは、SECに加わるスティーブン・レヴィーン氏とクリスティン・ジョンソン氏、そしてCFTCに加わるネイサン・アノニック氏とマシュー・ローランド氏です。投票は50対47で行われました。",
+    "業界団体からは、透明性の高いルールベースのデジタル資産の取り扱いが進むことが期待されるとの声が上がっています。専門家は、実際の規制の方向性は委員の就任そのものよりも今後の具体的な規則投票によって決まると指摘しています。"
+  ],
+  "background": "米国の主要な金融規制当局の人事は、暗号資産市場の法整備やコンプライアンスの基準に直接影響を与えます。法案の成立が遅れる中、既存の権限を使った規制方針の策定が急務となっています。",
+  "key_figure": null,
+  "term": {
+    "word": "SEC",
+    "meaning": "米国の証券市場を監督し、投資家保護や公正な取引を維持する政府機関。"
+  },
+  "importance": 3,
+  "category": "regulation",
+  "tags": [
+    "SEC",
+    "CFTC",
+    "規制"
+  ],
+  "source_name": "Decrypt",
+  "official": false,
+  "source_url": "https://decrypt.co/385559/senate-confirms-bipartisan-sec-and-cftc-commissioners-in-overnight-vote",
+  "original_title": "Senate Confirms Bipartisan SEC and CFTC Commissioners in Overnight Vote",
+  "batch": "2026-12-22-noon",
+  "coin": null,
+  "image": "2026/12/20261222-20ec52b6.jpg",
+  "thumb": "2026/12/20261222-20ec52b6-t.jpg"
+}
