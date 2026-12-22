@@ -1,0 +1,43 @@
+{
+  "id": "20261222-9ed36aad",
+  "published": "2026-12-22T08:08+09:00",
+  "added": "2026-12-22T12:20+09:00",
+  "title": "欧州の銀行でサイバー事件が倍増、ECBがAIリスクを警告",
+  "summary": [
+    "欧州中央銀行への銀行からのサイバー報告件数が前年から倍増。",
+    "AIの進化に伴い、攻撃手法がより高度化していると当局が指摘。",
+    "盗まれた資金が暗号資産やミキシングサービスで隠蔽される懸念。"
+  ],
+  "why": "AIを活用した高度なサイバー攻撃や、暗号資産を利用したマネーロンダリングの手口が金融システム全体の深刻な脅威となっているため。",
+  "detail": [
+    "欧州中央銀行（ECB）の幹部は、2026年に欧州の銀行から報告されたサイバーセキュリティ関連のインシデント件数が前年から倍増したことを明らかにした。",
+    "AI技術の急速な進化がサイバー攻撃の高度化を後押ししており、犯罪者が銀行口座から不正に盗み出した資金を暗号資産に換えて追跡を逃れようとするケースが問題視されている。",
+    "フランスの銀行グループが被害を受けた最近の事例では、ブロックチェーン分析ツールにより不正資金の一部がイーサリアムやプライバシー重視の暗号資産に変換されたことが判明している。",
+    "ECB側は、金融インフラや民主主義社会を守るため、欧州全体で対応にあたる専門機関の創設など強固な防衛体制の必要性を強く訴えている。"
+  ],
+  "background": "AIの悪用によるサイバー攻撃の巧妙化と、不正資金洗浄における暗号資産の悪用手口の高度化が、世界の金融当局や規制当局にとって重大な共通課題となっている。",
+  "key_figure": {
+    "value": "90",
+    "unit": "件",
+    "label": "2026年の銀行からのサイバー報告件数"
+  },
+  "term": {
+    "word": "マネーロンダリング",
+    "meaning": "犯罪などで得た不法な資金を、複雑な取引や暗号資産への変換を通じて出所を分からなくする資金洗浄行為。"
+  },
+  "importance": 2,
+  "category": "regulation",
+  "tags": [
+    "ECB",
+    "セキュリティ",
+    "規制"
+  ],
+  "source_name": "Cointelegraph",
+  "official": false,
+  "source_url": "https://cointelegraph.com/news/bank-cyber-incidents-double-europe-ecb-flags-ai-crypto-risks?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+  "original_title": "Bank cyber incidents double in Europe as ECB flags AI, crypto risks",
+  "batch": "2026-12-22-am",
+  "coin": null,
+  "image": "2026/12/20261222-9ed36aad.jpg",
+  "thumb": "2026/12/20261222-9ed36aad-t.jpg"
+}
