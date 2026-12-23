@@ -343,6 +343,7 @@ def page(title, body, ctx, *, desc=None, path="/", head_extra="", noindex=False,
 <meta property="og:locale" content="ja_JP">
 <meta name="twitter:card" content="summary_large_image">
 {extra}<meta name="theme-color" content="#0b1730">
+<link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -421,8 +422,14 @@ def build_home(articles, ctx):
         body += pagination("/", p, total)
         path = "/" if p == 1 else f"/page/{p}/"
         og = image_src(lead.get("image")) if (p == 1 and lead) else None
+        site_ld = ""
+        if p == 1:   # Google検索に出るサイト名(ここが無いと workers.cloudflare.com などと表示される)
+            site_ld = ('<script type="application/ld+json">' + json.dumps({
+                "@context": "https://schema.org", "@type": "WebSite", "name": SITE,
+                "alternateName": [n for n in (SITE_JA, URL.split("//", 1)[-1].lower()) if n],
+                "url": f"{URL}/"}, ensure_ascii=False) + "</script>")
         write(path, page(SITE if p == 1 else f"新着ニュース({p}ページ目)", body, ctx, path=path,
-                         og_image=abs_url(og) if og else None))
+                         og_image=abs_url(og) if og else None, head_extra=site_ld))
 
 
 def build_list_pages(items, base, title, en, desc, ctx):
