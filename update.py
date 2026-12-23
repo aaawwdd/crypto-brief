@@ -24,6 +24,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from common import (BRIEFING_DIR, CONTENT_DIR, DATA_DIR, JST, load_articles,  # noqa: E402
                     load_config, now_jst, read_json, write_json)
 import glossary  # noqa: E402
+import weekly  # noqa: E402
 from headline import check_against_price, enforce_headline_rules  # noqa: E402
 from visuals import detect_coin, is_price_story  # noqa: E402
 import imagegen  # noqa: E402
@@ -572,6 +573,27 @@ def update_glossary(cfg):
     print(f"用語集: {n} 語を追加(合計 {len(terms) + n} 語)")
 
 
+def update_weekly(cfg):
+    """週間まとめを作る(日曜の夕方以降は今週分、作り忘れは次の更新で先週分)。"""
+    monday = weekly.target_monday(now_jst())
+    wid = weekly.week_id(monday)
+    if (weekly.WEEKLY_DIR / f"{wid}.json").exists():
+        return
+    cands = weekly.week_articles(load_articles(), monday)[:15]
+    if len(cands) < 3:
+        return
+    print(f"週間まとめを作成中: {wid}({len(cands)} 本の候補)")
+    prompt = weekly.PROMPT.format(site=cfg["site_name"], start=monday.isoformat(),
+                                  end=(monday + timedelta(days=6)).isoformat(), items=weekly.prompt_items(cands))
+    try:
+        result = gemini_json(cfg, prompt, waits=(0, 20), temperature=0.4)
+    except AIError as e:
+        print(f"[info] 週間まとめは次の更新で作ります: {str(e)[:120]}")
+        return
+    w = weekly.save_weekly(result, cands, monday, read_json(PRICES_PATH, {}))
+    print(f"週間まとめ: {'作成しました ' + w['title'] if w else 'AIの答えが不十分なため、次の更新でやり直します'}")
+
+
 def review_glossary(cfg):
     """まだ見直していない用語解説を、校閲役のAIがチェックして直す。"""
     items = glossary.to_review(glossary.load_glossary(), int(cfg.get("glossary_review_per_run", 10)))
@@ -614,6 +636,10 @@ def main():
             update_glossary(cfg)
         except Exception as e:   # 用語集の不具合でニュース更新を止めない
             print(f"[warn] 用語集の作成でエラー: {e}")
+        try:
+            update_weekly(cfg)
+        except Exception as e:   # 週間まとめの不具合でニュース更新を止めない
+            print(f"[warn] 週間まとめの作成でエラー: {e}")
     return rc
 
 

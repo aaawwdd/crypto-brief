@@ -16,6 +16,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from common import (ROOT, PUBLIC_DIR, STATIC_FILES, DATA_DIR, IMAGES_DIR, load_articles,  # noqa: E402
                     load_briefings, load_config, now_jst, read_json)
 from glossary import REDIRECTS_PATH, group_of, load_glossary, norm  # noqa: E402
+from weekly import load_weeklies, short_range  # noqa: E402
 from visuals import article_visual, briefing_visual, chart_svg, detect_coin, figure_thumb, has_chart, is_price_story, spark_thumb  # noqa: E402
 from guides import load_guides  # noqa: E402
 
@@ -288,7 +289,7 @@ def sidebar(ctx):
     return f"""<aside class="side">
   <form class="side-search" action="/search/" role="search"><input name="q" type="search" placeholder="ニュースを検索" aria-label="ニュースを検索"><button type="submit">検索</button></form>
   {f'<div class="box"><h3>重要ニュース</h3><ul class="sb-list">{important}</ul></div>' if important else ''}
-  {f'<div class="box"><h3>朝・昼・夜のまとめ</h3><ul class="sb-list">{briefs}</ul><a class="small-link" href="/briefing/">一覧へ →</a></div>' if briefs else ''}
+  {f'<div class="box"><h3>朝・昼・夜のまとめ</h3><ul class="sb-list">{briefs}</ul><a class="small-link" href="/briefing/">一覧へ →</a> <a class="small-link" href="/weekly/">週間まとめ →</a></div>' if briefs else ''}
   {ad_block()}
   {guide_box(ctx)}
   {glossary_box(ctx)}
@@ -310,7 +311,7 @@ def page(title, body, ctx, *, desc=None, path="/", head_extra="", noindex=False,
     full_title = f"{title} | {SITE}" if title != SITE else f"{SITE}({SITE_JA})| {TAGLINE}"
     desc = desc or f"{SITE}({SITE_JA})は、海外・国内の暗号資産ニュースを3行で要約。{UPDATE_TIMES}"
     og_image = og_image or f"{URL}/og-default.jpg"
-    nav = ('<a href="/">トップ</a><a href="/market/">相場</a><a href="/guide/">ガイド</a><a href="/glossary/">用語集</a>' +
+    nav = ('<a href="/">トップ</a><a href="/market/">相場</a><a href="/guide/">ガイド</a><a href="/glossary/">用語集</a><a href="/tools/crypto-tax/">税金計算</a>' +
            "".join(f'<a href="/category/{k}/">{e(v)}</a>' for k, v in CATS.items()) +
            '<a href="/briefing/">まとめ</a><a href="/search/">検索</a>')
     robots = ('<meta name="robots" content="noindex">' if noindex
@@ -376,6 +377,8 @@ def page(title, body, ctx, *, desc=None, path="/", head_extra="", noindex=False,
       <a href="/about/">このサイトについて・運営者情報</a>
       <a href="/guide/">初心者ガイド</a>
       <a href="/glossary/">暗号資産用語集</a>
+      <a href="/tools/crypto-tax/">仮想通貨の税金シミュレーター</a>
+      <a href="/weekly/">週間まとめ</a>
       <a href="/contact/">お問い合わせ</a>
       <a href="/privacy/">プライバシーポリシー</a>
       <a href="/market/">暗号資産の価格一覧</a>
@@ -595,7 +598,10 @@ def build_briefings(briefings, by_id, ctx):
     rows = "".join(f'<li><a href="{briefing_url(b)}"><span class="rel-thumb">{briefing_visual(b, SITE)}</span>'
                    f'<span class="rel-text"><span class="sb-kicker">{slot_label(b)} {e(b["date"])}</span>'
                    f'{e(b["headline"])}</span></a></li>' for b in briefings[:90])
-    body = (f"<div class='page-head'><span>BRIEFINGS</span><h1>朝・昼・夜のまとめ</h1></div>"
+    wk = load_weeklies()
+    wk_box = (f'<a class="wk-banner" href="/weekly/{wk[0]["id"]}/"><span>週間まとめ {e(short_range(wk[0]))}</span>'
+              f'<b>{e(wk[0]["title"])}</b></a>' if wk else "")
+    body = (f"<div class='page-head'><span>BRIEFINGS</span><h1>朝・昼・夜のまとめ</h1></div>{wk_box}"
             f"<section class='related'><ul>{rows or '<li class=empty>まだありません</li>'}</ul></section>")
     write("/briefing/", page("朝・昼・夜のまとめ一覧", body, ctx, path="/briefing/"))
 
@@ -713,7 +719,77 @@ def share_item(kind, key, label, title, text):
 </div>"""
 
 
-def build_share_kit(articles, briefings, ctx):
+def weekly_url(w):
+    return f"/weekly/{w['id']}/"
+
+
+def weekly_note_text(w, by_id):
+    """note に貼る原稿(サイトの週間まとめへの入口になる短い版)。"""
+    lines = [w["lead"], "", "■今週の注目ニュース"]
+    n = 0
+    for p in w["picks"]:
+        a = by_id.get(p["id"])
+        if not a:
+            continue
+        n += 1
+        lines += [f"{n}. {a['title']}", p["comment"], ""]
+    if w.get("next_week"):
+        lines += ["■来週の注目点", w["next_week"], ""]
+    lines += [f"それぞれのニュースの詳しい解説は、こちらにまとめています。",
+              f"{URL}{weekly_url(w)}", "",
+              f"{SITE}では、毎日7時・12時・18時に暗号資産ニュースを3行で届けています。",
+              "※この記事は情報提供を目的としたもので、投資の勧誘ではありません。"]
+    return "\n".join(lines)
+
+
+def weekly_post(w, by_id):
+    titles = [by_id[p["id"]]["title"] for p in w["picks"] if p["id"] in by_id][:3]
+    return fit_post(f"📅週間まとめ({short_range(w)})|{w['title']}", titles, "#仮想通貨 #暗号資産",
+                    f"{URL}{weekly_url(w)}")
+
+
+def build_weekly(weeklies, by_id, ctx):
+    for w in weeklies:
+        path = weekly_url(w)
+        rank = ""
+        for i, p in enumerate([p for p in w["picks"] if p["id"] in by_id], 1):
+            a = by_id[p["id"]]
+            rank += (f'<li class="wk-item"><span class="wk-no">{i}</span><div class="wk-body">'
+                     f'<div class="meta">{badge(a)}{chip(a["category"])}<span class="wk-date">{fmt_time(a["added"])}</span></div>'
+                     f'<h3><a href="{article_url(a)}">{e(a["title"])}</a></h3><p>{e(p["comment"])}</p></div></li>')
+        prices = ""
+        if w.get("prices"):
+            cells = "".join(
+                f'<li><span>{e(c["symbol"])}</span><b class="{"up" if c["change_7d"] > 0 else "down" if c["change_7d"] < 0 else ""}">'
+                f'{"+" if c["change_7d"] > 0 else ""}{c["change_7d"]:.1f}%</b></li>' for c in w["prices"])
+            prices = (f'<div class="wk-prices"><div class="three-label">価格の動き</div><ul>{cells}</ul>'
+                      f'<p class="tool-small">まとめ作成時点({e(w["created"][5:10].replace("-", "/"))})までの7日間の変動率(円建て)。価格データ: CoinGecko</p></div>')
+        nxt = (f'<div class="point"><div class="point-label">来週の注目点</div><p>{e(w["next_week"])}</p></div>'
+               if w.get("next_week") else "")
+        body = f"""<nav class="crumb"><a href="/">トップ</a><span>›</span><a href="/weekly/">週間まとめ</a></nav>
+<article class="post weekly">
+  <div class="kicker gold">WEEKLY · {e(short_range(w))}</div>
+  <h1>{e(w['title'])}</h1>
+  <div class="three-box"><div class="three-label">今週の流れ</div><p class="wk-lead">{e(w['lead'])}</p></div>
+  {prices}
+  <section class="wk-rank"><h2>今週の注目ニュース</h2><ol>{rank}</ol></section>
+  {nxt}
+  {share_bar(f"週間まとめ|{w['title']}", path)}
+  {ad_block()}
+  <p class="note">この週間まとめはAIを使って作成し、編集方針に沿って公開しています。投資の助言ではありません。</p>
+</article>"""
+        write(path, page(f"{w['title']}【週間まとめ {short_range(w)}】", body, ctx, path=path, og_type="article",
+                         desc=w["lead"][:120]))
+    rows = "".join(f'<li><a href="{weekly_url(w)}"><span class="rel-text"><span class="sb-kicker">{e(short_range(w))}</span>'
+                   f'{e(w["title"])}</span></a></li>' for w in weeklies)
+    body = (f"<div class='page-head'><span>WEEKLY</span><h1>週間まとめ</h1></div>"
+            f"<p class='guide-intro'>1週間の暗号資産ニュースから、重要なものを5〜7本選んでポイントをまとめています。毎週日曜の夕方に更新します。</p>"
+            f"<section class='related wk-list'><ul>{rows or '<li class=empty>まだありません</li>'}</ul></section>")
+    write("/weekly/", page("週間まとめ|1週間の暗号資産ニュースを3分で", body, ctx, path="/weekly/",
+                           desc="1週間の暗号資産(仮想通貨)ニュースから重要なものを選び、ポイントをやさしくまとめています。毎週更新。"))
+
+
+def build_share_kit(articles, briefings, ctx, weeklies=()):
     since = (now_jst() - timedelta(hours=26)).isoformat()
     recent = [a for a in articles if a["added"] >= since]
     recent.sort(key=lambda a: (a.get("importance", 1), a["added"]), reverse=True)
@@ -722,6 +798,19 @@ def build_share_kit(articles, briefings, ctx):
     for b in briefings[:3]:
         lead = next((by_id[i] for i in b.get("article_ids", []) if i in by_id), None)
         items.append(share_item("まとめ", f"b-{b['id']}", fmt_time(b["created"]), b["headline"], briefing_post(b, lead)))
+    note = ""
+    if weeklies:
+        w = weeklies[0]
+        items.insert(0, share_item("週間まとめ", f"w-{w['id']}", short_range(w), w["title"], weekly_post(w, by_id)))
+        ntext = weekly_note_text(w, by_id)
+        ntitle = f"{w['title']}|暗号資産 週間ニュース({short_range(w)})"
+        note = f"""<section class="kit note-kit"><div class="kit-head"><span class="kit-kind">note用の原稿</span></div>
+  <p class="tool-small">note の「投稿」→「テキスト」を開き、タイトルと本文をそれぞれ貼り付けてください。最後のリンクからサイトに来てもらう入口になります。週1回(日曜の夜〜月曜)の投稿がおすすめです。</p>
+  <div class="kit-title">タイトル</div><pre class="kit-text">{e(ntitle)}</pre>
+  <div class="kit-actions"><button class="sh sh-copy" type="button" data-copy="{e(ntitle)}">タイトルをコピー</button></div>
+  <div class="kit-title">本文</div><pre class="kit-text">{e(ntext)}</pre>
+  <div class="kit-actions"><button class="sh sh-copy" type="button" data-copy="{e(ntext)}">本文をコピー</button></div>
+</section>"""
     for a in recent[:12]:
         kind = "重要ニュース" if a.get("importance") == 3 else "ニュース"
         items.append(share_item(kind, f"a-{a['id']}", fmt_time(a["added"]), a["title"], article_post(a)))
@@ -730,7 +819,8 @@ def build_share_kit(articles, briefings, ctx):
 <p>「Xに投稿」を押すと、文章とリンクが入った状態でXの投稿画面が開きます。内容を確認して投稿してください。押した項目には「投稿済み」が付きます(このブラウザだけに記録)。</p>
 <p>おすすめ: まとめは毎回、ニュースは「重要」を中心に1日3〜5本。同じ時間に連続投稿せず、少し間をあけると読まれやすくなります。</p>
 </div>
-{''.join(items) or "<p class='empty'>直近24時間の記事はまだありません。</p>"}"""
+{''.join(items) or "<p class='empty'>直近24時間の記事はまだありません。</p>"}
+{note}"""
     write(SHARE_PATH, page("X 投稿準備", body, ctx, path=SHARE_PATH, noindex=True))
 
 
@@ -879,6 +969,147 @@ def build_glossary(terms, articles, ctx):
                              desc="ビットコイン、ステーキング、DeFiなど、暗号資産(仮想通貨)の用語を初心者向けにわかりやすく解説。ニュースに出てくる新しい言葉も毎日追加。"))
 
 
+TAX_PATH = "/tools/crypto-tax/"
+
+
+def build_tools(ctx):
+    """仮想通貨の税金シミュレーター(総合課税と、2028年からの見込みの分離課税20%を比べる)。"""
+    path = TAX_PATH
+    brackets = [("195万円未満", "5%", "0円"), ("195万円以上330万円未満", "10%", "9万7,500円"),
+                ("330万円以上695万円未満", "20%", "42万7,500円"), ("695万円以上900万円未満", "23%", "63万6,000円"),
+                ("900万円以上1,800万円未満", "33%", "153万6,000円"), ("1,800万円以上4,000万円未満", "40%", "279万6,000円"),
+                ("4,000万円以上", "45%", "479万6,000円")]
+    rows = "".join(f"<tr><td>{a}</td><td>{b}</td><td>{c}</td></tr>" for a, b, c in brackets)
+    ld = json.dumps([
+        {"@context": "https://schema.org", "@type": "WebPage", "name": "仮想通貨の税金シミュレーター",
+         "description": "暗号資産の利益にかかる税金を、今の総合課税と2028年からの見込みの分離課税20%で比較できる無料の計算ツール。",
+         "url": f"{URL}{path}", "inLanguage": "ja"},
+        {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "トップ", "item": f"{URL}/"},
+            {"@type": "ListItem", "position": 2, "name": "税金シミュレーター", "item": f"{URL}{path}"}]},
+    ], ensure_ascii=False)
+    body = f"""<nav class="crumb"><a href="/">トップ</a><span>›</span><span>税金シミュレーター</span></nav>
+<article class="post tool">
+  <div class="kicker gold">TOOL</div>
+  <h1>仮想通貨の税金シミュレーター</h1>
+  <p class="tool-lead">暗号資産(仮想通貨)の利益にかかる税金の目安を計算します。<strong>今のルール(総合課税)</strong>と、<strong>2028年から始まる見込みの分離課税(20%)</strong>を並べて比べられます。入力した数字はこの画面の中だけで計算され、どこにも送信されません。</p>
+
+  <div class="calc" id="calc">
+    <div class="calc-mode" role="group" aria-label="入力のしかた">
+      <button type="button" class="on" data-mode="income">年収から(目安)</button>
+      <button type="button" data-mode="taxable">課税所得から(正確)</button>
+    </div>
+    <label class="calc-f" data-for="income">給与の年収(額面)
+      <span class="unit-in"><input type="number" id="c-income" inputmode="decimal" min="0" step="10" value="500"><em>万円</em></span></label>
+    <label class="calc-f" data-for="taxable" hidden>課税される所得金額
+      <small>源泉徴収票の「給与所得控除後の金額」から「所得控除の額の合計額」を引いた金額</small>
+      <span class="unit-in"><input type="number" id="c-taxable" inputmode="decimal" min="0" step="10" value="300"><em>万円</em></span></label>
+    <label class="calc-f">暗号資産の1年間の利益
+      <small>売ったり、ほかの暗号資産と交換したりして確定した利益(手数料などを引いた後)</small>
+      <span class="unit-in"><input type="number" id="c-gain" inputmode="decimal" step="10" value="100"><em>万円</em></span></label>
+
+    <div class="calc-out" aria-live="polite">
+      <p class="calc-base">課税所得<span id="o-basis"></span>: <b id="o-taxable">-</b> ・ 所得税の税率 <b id="o-rate">-</b></p>
+      <div class="calc-cards">
+        <div class="calc-card now"><span>今のルール(総合課税)</span><b id="o-now">-</b><small id="o-now-d"></small></div>
+        <div class="calc-card future"><span>2028年〜の見込み(分離課税)</span><b id="o-sep">-</b><small>利益 × 20.315%</small></div>
+      </div>
+      <p class="calc-diff" id="o-diff"></p>
+      <ul class="calc-notes" id="o-notes"></ul>
+    </div>
+  </div>
+
+  <section class="gl-sec"><h2>計算のしくみ</h2>
+  <p><strong>今のルール(総合課税)</strong>では、暗号資産の利益は「雑所得」として給与などと合算され、所得が多いほど税率が上がります。所得税(5〜45%)に、所得税額の2.1%(復興特別所得税など)と、住民税10%が加わります。このツールでは、暗号資産の利益があることで増える税金だけを計算しています。</p>
+  <p><strong>分離課税</strong>では、ほかの所得と分けて一律20.315%(所得税15%・住民税5%と、所得税額の2.1%)になります。所得税率が5%や10%の方は、今のルールの方が税金が少なくなる場合があります。</p>
+  </section>
+
+  <section class="gl-sec"><h2>所得税の税率(速算表)</h2>
+  <div class="table-wrap"><table class="info-table"><thead><tr><th>課税される所得金額</th><th>税率</th><th>控除額</th></tr></thead><tbody>{rows}</tbody></table></div>
+  <p class="tool-small">所得税額 = 課税所得 × 税率 − 控除額。2027年からは復興特別所得税(1.1%)と防衛特別所得税(1%)の合計で、所得税額の2.1%という負担は変わりません。</p>
+  </section>
+
+  <section class="gl-sec"><h2>2028年からの分離課税のポイント</h2>
+  <ul class="tool-list">
+    <li>2026年3月に改正所得税法が成立。適用は、金融商品取引法の改正が施行された<strong>翌年の1月1日以後</strong>の売却からで、<strong>2028年1月からが有力</strong>です(まだ確定ではありません)。</li>
+    <li>対象は、国内の登録業者を通じて売った暗号資産です。海外の取引所やDEX(分散型取引所)での売却は、今と同じ総合課税のままです。</li>
+    <li>分離課税の分の損失は、3年間繰り越せるようになります。今のルールでは、損失を翌年に繰り越すことはできません。</li>
+    <li>2026年・2027年の取引には、今のルール(総合課税)が使われます。</li>
+  </ul>
+  <p class="tool-small">詳しくは <a href="/guide/crypto-tax/">暗号資産の税金ガイド</a>、言葉の意味は用語集の <a href="/glossary/">「分離課税」「総合課税」「雑所得」</a> もどうぞ。</p>
+  </section>
+
+  <section class="gl-sec gl-caution"><h2>計算の前提と注意</h2>
+  <ul class="tool-list">
+    <li>この計算は<strong>目安</strong>です。実際の税額は、ほかの所得、各種控除、住民税の計算方法の違いなどで変わります。正確な金額は税務署や税理士にご確認ください。</li>
+    <li>「年収から」の計算では、給与所得控除を法律の計算式で、社会保険料を年収の15%、基礎控除を62万円として課税所得を推定しています。所得が少ない方は基礎控除が上乗せされるため、実際の税金はこれより少なくなる場合があります。</li>
+    <li>会社員で、給与以外の所得が年20万円以下なら、所得税の確定申告は不要です。ただし住民税の申告は必要です。</li>
+  </ul>
+  <p class="tool-small">参考: <a href="https://www.nta.go.jp/publication/pamph/shotoku/kakuteishinkokukankei/kasoutuka/index.htm" rel="noopener" target="_blank">国税庁「暗号資産等に関する税務上の取扱い」</a> ・ <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1900.htm" rel="noopener" target="_blank">国税庁 No.1900</a> ・ <a href="https://www.fsa.go.jp/news/r7/sonota/20251226-2/01.pdf" rel="noopener" target="_blank">金融庁「令和8年度税制改正について」</a></p>
+  </section>
+  {share_bar("仮想通貨の税金シミュレーター", path)}
+  {ad_block()}
+</article>
+<script>
+(function () {{
+  var B = [[1950000, .05, 0], [3300000, .10, 97500], [6950000, .20, 427500], [9000000, .23, 636000],
+           [18000000, .33, 1536000], [40000000, .40, 2796000], [Infinity, .45, 4796000]];
+  function itax(x) {{ x = Math.max(0, Math.floor(x / 1000) * 1000);
+    for (var i = 0; i < B.length; i++) if (x < B[i][0]) return Math.max(0, x * B[i][1] - B[i][2]); }}
+  function rate(x) {{ for (var i = 0; i < B.length; i++) if (x < B[i][0]) return B[i][1]; }}
+  function kyuyoKojo(s) {{
+    var k = s <= 1800000 ? 0 : s <= 3600000 ? s * .3 + 80000 : s <= 6600000 ? s * .2 + 440000 :
+            s <= 8500000 ? s * .1 + 1100000 : 1950000;
+    return Math.min(s, Math.max(690000, k)); }}
+  function fromIncome(s) {{ return Math.max(0, s - kyuyoKojo(s) - s * .15 - 620000); }}
+  function yen(v) {{ return Math.round(v).toLocaleString("ja-JP") + "円"; }}
+  function man(v) {{ return (Math.round(v / 1000) / 10).toLocaleString("ja-JP") + "万円"; }}
+  var $ = function (id) {{ return document.getElementById(id); }}, mode = "income";
+  function num(id) {{ var v = parseFloat($(id).value); return isFinite(v) ? v * 10000 : 0; }}
+  function calc() {{
+    var T = mode === "income" ? fromIncome(num("c-income")) : Math.max(0, num("c-taxable"));
+    var C = num("c-gain"), notes = [];
+    $("o-basis").textContent = mode === "income" ? "の目安" : "";
+    $("o-taxable").textContent = man(T);
+    if (C <= 0) {{
+      $("o-rate").textContent = Math.round(rate(T) * 100) + "%";
+      $("o-now").textContent = "0円"; $("o-sep").textContent = "0円"; $("o-now-d").textContent = "";
+      $("o-diff").textContent = "利益がない(マイナス)場合、暗号資産の税金はかかりません。";
+      notes.push("今のルールでは、損失を給与などの所得と相殺したり、翌年に繰り越したりはできません。");
+    }} else {{
+      var inc = (itax(T + C) - itax(T)) * 1.021, res = C * .10, now = inc + res, sep = C * .20315;
+      $("o-rate").textContent = Math.round(rate(T) * 100) + "%" + (rate(T + C) > rate(T) ? "→" + Math.round(rate(T + C) * 100) + "%" : "");
+      $("o-now").textContent = yen(now);
+      $("o-now-d").textContent = "所得税など " + yen(inc) + " + 住民税 " + yen(res) + "(利益の" + (now / C * 100).toFixed(1) + "%)";
+      $("o-sep").textContent = yen(sep);
+      var d = now - sep;
+      $("o-diff").textContent = Math.abs(d) < 1 ? "どちらのルールでも、税金はほぼ同じです。" :
+        d > 0 ? "分離課税になると、約" + yen(d) + "少なくなる計算です。" :
+                "この所得なら、今のルールの方が約" + yen(-d) + "少ない計算です。";
+      if (C <= 200000 && mode === "income")
+        notes.push("会社員で給与以外の所得が年20万円以下なら、所得税の確定申告は不要です(住民税の申告は必要)。");
+      if (d < 0) notes.push("所得税率が低い方は、一律20.315%の分離課税の方が負担が大きくなることがあります。");
+    }}
+    if (mode === "income") notes.push("課税所得は年収からの推定です。源泉徴収票があれば「課税所得から」の方が正確です。");
+    $("o-notes").innerHTML = notes.map(function (n) {{ return "<li>" + n + "</li>"; }}).join("");
+  }}
+  document.querySelectorAll(".calc-mode button").forEach(function (b) {{
+    b.addEventListener("click", function () {{
+      mode = b.getAttribute("data-mode");
+      document.querySelectorAll(".calc-mode button").forEach(function (x) {{ x.classList.toggle("on", x === b); }});
+      document.querySelectorAll(".calc-f[data-for]").forEach(function (f) {{ f.hidden = f.getAttribute("data-for") !== mode; }});
+      calc();
+    }});
+  }});
+  ["c-income", "c-taxable", "c-gain"].forEach(function (id) {{ $(id).addEventListener("input", calc); }});
+  calc();
+}})();
+</script>"""
+    write(path, page("仮想通貨の税金シミュレーター|総合課税と2028年からの分離課税20%を比較", body, ctx, path=path,
+                     desc="暗号資産(仮想通貨)の利益にかかる税金を無料で計算。今の総合課税(最大55%)と、2028年から始まる見込みの分離課税20.315%を年収・利益から比較できます。",
+                     head_extra=f'<script type="application/ld+json">{ld}</script>'))
+
+
 def build_static_pages(ctx):
     about = f"""<div class='page-head'><span>ABOUT</span><h1>このサイトについて</h1></div>
 <div class="prose">
@@ -952,6 +1183,10 @@ def build_feeds(articles, briefings, terms=()):
     urls = [u("/", today), u("/market/", today), u("/briefing/", today), u("/about/"), u("/privacy/"),
             u("/contact/"), u("/guide/")]
     urls += [u(f"/guide/{g['slug']}/", g["updated"] or None) for g in load_guides(ROOT)]
+    urls += [u(TAX_PATH, "2026-12-23")]
+    weeklies = load_weeklies()
+    if weeklies:
+        urls += [u("/weekly/", weeklies[0]["created"])] + [u(weekly_url(w), w["created"]) for w in weeklies]
     urls += [u("/glossary/", today)] + [u(f"/glossary/{t['slug']}/", t.get("updated")) for t in terms]
     urls += [u(f"/category/{k}/", today) for k in CATS]
     urls += [u(article_url(a), a["added"]) for a in articles]
@@ -1039,9 +1274,12 @@ def main():
     build_briefings(briefings, by_id, ctx)
     build_market(articles, ctx)
     build_search(articles, ctx)
-    build_share_kit(articles, briefings, ctx)
+    weeklies = load_weeklies()
+    build_weekly(weeklies, by_id, ctx)
+    build_share_kit(articles, briefings, ctx, weeklies)
     build_guides(guides, ctx)
     build_glossary(terms, articles, ctx)
+    build_tools(ctx)
     build_static_pages(ctx)
     build_feeds(articles, briefings, terms)
 
