@@ -1,0 +1,42 @@
+{
+  "id": "20261223-d8696f33",
+  "published": "2026-12-23T05:24+09:00",
+  "added": "2026-12-23T18:15+09:00",
+  "title": "ストライプのBridge、連邦信託銀行としてステーブルコイン発行の最終承認を獲得",
+  "summary": [
+    "決済大手ストライプ傘下のBridgeが銀行免許を取得",
+    "米通貨監督庁（OCC）から連邦信託銀行として承認",
+    "連邦規制の下でステーブルコイン発行とカストディを提供へ"
+  ],
+  "why": "大手決済企業が連邦認可の銀行を通じてステーブルコイン事業を本格化させる大きなマイルストーンだから。",
+  "detail": [
+    "決済大手ストライプが買収したステーブルコインインフラ企業「Bridge」の関連銀行が、米通貨監督庁（OCC）から連邦信託銀行としての最終承認を獲得した。",
+    "これにより、同銀行は連邦政府の厳格な監督の下で、米ドルに連動するステーブルコインの発行や暗号資産のカストディ（保管）業務を行うことが可能になる。事業は今後数週間以内に新銀行へ移行される予定である。",
+    "承認には、多額の流動性資産の保持など厳格な財務条件が課されているほか、今後の連邦ステーブルコイン法案であるGENIUS法への適合が義務付けられており、健全な規制環境での展開が図られる。"
+  ],
+  "background": "ステーブルコインの商用利用が拡大する中、大手決済企業が連邦政府の銀行ライセンスを取得して法的な透明性を高める動きが加速しています。",
+  "key_figure": {
+    "value": "11",
+    "unit": "億ドル",
+    "label": "ストライプによるBridge買収額"
+  },
+  "term": {
+    "word": "カストディ",
+    "meaning": "投資家に代わって暗号資産などのデジタル資産を安全に保管・管理するサービスのこと。"
+  },
+  "importance": 3,
+  "category": "etf",
+  "tags": [
+    "ステーブルコイン",
+    "規制",
+    "決済"
+  ],
+  "source_name": "Bitcoin Magazine",
+  "official": false,
+  "source_url": "https://bitcoinmagazine.com/news/stripes-bridge-wins-final-occ-approval-for-national-trust-bank-to-issue-stablecoins",
+  "original_title": "Stripe’s Bridge Wins Final OCC Approval for National Trust Bank to Issue Stablecoins",
+  "batch": "2026-12-23-pm",
+  "coin": null,
+  "image": "2026/12/20261223-d8696f33.jpg",
+  "thumb": "2026/12/20261223-d8696f33-t.jpg"
+}

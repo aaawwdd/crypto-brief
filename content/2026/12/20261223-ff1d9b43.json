@@ -1,0 +1,38 @@
+{
+  "id": "20261223-ff1d9b43",
+  "published": "2026-12-23T13:07+09:00",
+  "added": "2026-12-23T18:15+09:00",
+  "title": "日本、年末年始のオンラインサービス停止へ AIハッカー対策",
+  "summary": [
+    "海外や日本でサイバー攻撃への懸念が高まる",
+    "医薬品医療機器総合機構が年末年始に停止へ",
+    "AIによるハッキングの脅威に対応するため"
+  ],
+  "why": "日本国内の公的機関がAIハッカー対策としてサービスを停止する重要な動きだから。",
+  "detail": [
+    "スイスやオーストラリア、日本などの公的機関が、年末年始の休暇中に人員が手薄になる隙を突いたサイバー攻撃への警戒から、オンラインサービスの停止を相次いで発表した。",
+    "日本の医薬品医療機器総合機構は、サイバー攻撃への対応能力が低下することを懸念し、12月28日から1月4日まで電子申請などのオンラインサービスを休止すると発表した。例年は受け付けていた期間中の電子書類の提出も、今回は完全にシステムを止める形となる。",
+    "背景には、AI（人工知能）を活用したハッカーが、人間の監視が手薄になる休日を狙って脆弱性を突いてくることへの強い警戒感がある。豪州やスイスの機関でも同様の理由でシステムを一時停止する動きが広がっている。"
+  ],
+  "background": "AI技術の進化に伴い、サイバー犯罪者が自動でシステムの弱点を突くリスクが急速に高まっています。年末年始という管理が手薄になりがちな時期を前に、各国の公機関や企業は安全確保を最優先する動きを強めています。",
+  "key_figure": null,
+  "term": {
+    "word": "脆弱性",
+    "meaning": "コンピュータのシステムやプログラムにおける、セキュリティ上の欠陥や弱点のこと。"
+  },
+  "importance": 3,
+  "category": "japan",
+  "tags": [
+    "セキュリティ",
+    "AI",
+    "日本"
+  ],
+  "source_name": "Cointelegraph",
+  "official": false,
+  "source_url": "https://cointelegraph.com/news/governments-take-services-offline-as-ai-hackers-threaten-christmas?utm_source=rss_feed&utm_medium=rss_tag_japan&utm_campaign=rss_partner_inbound",
+  "original_title": "Governments take services offline as AI hackers threaten Christmas",
+  "batch": "2026-12-23-pm",
+  "coin": null,
+  "image": "2026/12/20261223-ff1d9b43.jpg",
+  "thumb": "2026/12/20261223-ff1d9b43-t.jpg"
+}
