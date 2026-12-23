@@ -778,8 +778,9 @@ def build_weekly(weeklies, by_id, ctx):
   {ad_block()}
   <p class="note">この週間まとめはAIを使って作成し、編集方針に沿って公開しています。投資の助言ではありません。</p>
 </article>"""
+        og = image_src(w.get("image"))
         write(path, page(f"{w['title']}【週間まとめ {short_range(w)}】", body, ctx, path=path, og_type="article",
-                         desc=w["lead"][:120]))
+                         desc=w["lead"][:120], og_image=abs_url(og) if og else None))
     rows = "".join(f'<li><a href="{weekly_url(w)}"><span class="rel-text"><span class="sb-kicker">{e(short_range(w))}</span>'
                    f'{e(w["title"])}</span></a></li>' for w in weeklies)
     body = (f"<div class='page-head'><span>WEEKLY</span><h1>週間まとめ</h1></div>"
@@ -803,9 +804,15 @@ def build_share_kit(articles, briefings, ctx, weeklies=()):
         w = weeklies[0]
         items.insert(0, share_item("週間まとめ", f"w-{w['id']}", short_range(w), w["title"], weekly_post(w, by_id)))
         ntext = weekly_note_text(w, by_id)
+        wimg = image_src(w.get("image"))
+        note_img = (f'<div class="kit-title">見出し画像(note の推奨サイズ 1280×670)</div>'
+                    f'<img class="note-img" src="{e(wimg)}" alt="" width="1280" height="670" loading="lazy">'
+                    f'<div class="kit-actions"><a class="sh sh-copy" href="{e(wimg)}" download="note-{e(w["id"])}.jpg">画像をダウンロード</a></div>'
+                    if wimg else "")
         ntitle = f"{w['title']}|暗号資産 週間ニュース({short_range(w)})"
         note = f"""<section class="kit note-kit"><div class="kit-head"><span class="kit-kind">note用の原稿</span></div>
   <p class="tool-small">note の「投稿」→「テキスト」を開き、タイトルと本文をそれぞれ貼り付けてください。最後のリンクからサイトに来てもらう入口になります。週1回(日曜の夜〜月曜)の投稿がおすすめです。</p>
+  {note_img}
   <div class="kit-title">タイトル</div><pre class="kit-text">{e(ntitle)}</pre>
   <div class="kit-actions"><button class="sh sh-copy" type="button" data-copy="{e(ntitle)}">タイトルをコピー</button></div>
   <div class="kit-title">本文</div><pre class="kit-text">{e(ntext)}</pre>

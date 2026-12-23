@@ -422,3 +422,4 @@ main, .side, .lead, .brief, .card-body, .lead-body, .post { min-width: 0; }
 .wk-banner b { font-size: 17px; }
 .note-kit { margin-top: 28px; }
 @media (max-width: 640px) { .wk-prices ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.note-img { display: block; width: 100%; height: auto; aspect-ratio: 1280 / 670; border: 1px solid var(--line); margin: 6px 0 8px; }

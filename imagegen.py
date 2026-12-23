@@ -652,3 +652,56 @@ def make_chart_image(article, site_name):
     except OSError as e:
         print(f"[warn] チャート画像を作れませんでした: {e}")
         return None
+
+
+def weekly_card(w, site_name):
+    """note の見出し画像・週間まとめのSNS画像(1280x670、note の推奨サイズ)。"""
+    CW, CH = 1280, 670
+    img = Image.new("RGB", (CW, CH), NAVY)
+    d = ImageDraw.Draw(img)
+    for y in range(CH):                       # うっすら縦グラデーション
+        t = y / CH
+        d.line([(0, y), (CW, y)], fill=(int(11 + 10 * t), int(23 + 18 * t), int(48 + 28 * t)))
+    # 背景の飾り(右上の淡い折れ線)
+    pts = [(640 + i * 34, 200 - 60 * __import__("math").sin(i / 2.2) - i * 6) for i in range(20)]
+    d.line(pts, fill=(36, 56, 96), width=6, joint="curve")
+    try:
+        s, e = w["start"], w["end"]
+        span = f"{int(s[5:7])}/{int(s[8:10])}〜{int(e[5:7])}/{int(e[8:10])}"
+    except (KeyError, ValueError):
+        span = ""
+    d.rectangle((64, 96, 124, 102), fill=GOLD)
+    d.text((64, 116), "週間まとめ", font=jp_font(36, "Bold"), fill=GOLD)
+    lw = d.textlength("週間まとめ", font=jp_font(36, "Bold"))
+    d.text((64 + lw + 18, 122), span, font=jp_font(30, "Regular"), fill=(203, 213, 225))
+    f, lines, size = fit_headline(d, w.get("title", ""), CW - 128, 2, sizes=(76, 70, 64, 58, 52))
+    draw_lines(d, 64, 186, lines, f, size, lh=1.28)
+    coins = (w.get("prices") or [])[:5]
+    if coins:
+        top = 186 + 2 * 76 * 1.28 + 34
+        panel = Image.new("RGBA", (CW, CH), (0, 0, 0, 0))
+        ImageDraw.Draw(panel).rounded_rectangle((48, top, CW - 48, top + 104), radius=14, fill=(7, 16, 31, 220))
+        img = Image.alpha_composite(img.convert("RGBA"), panel)
+        d = ImageDraw.Draw(img)
+        cw = (CW - 96) / len(coins)
+        for i, c in enumerate(coins):
+            cx = 48 + cw * i + cw / 2
+            ch = c.get("change_7d") or 0
+            col = UP if ch > 0 else DOWN if ch < 0 else FLAT
+            d.text((cx, top + 18), c["symbol"], font=font(24, "Bold"), fill=(203, 213, 225), anchor="mt")
+            d.text((cx, top + 50), _change_text(ch), font=jp_font(34, "Bold"), fill=col, anchor="mt")
+        d.text((48, top + 116), "7日間の値動き(円建て)", font=jp_font(20, "Regular"), fill=(148, 163, 184))
+    d.text((CW - 64, CH - 70), site_name.upper(), font=font(30, "ExtraBold"), fill=(255, 255, 255), anchor="ra")
+    d.text((CW - 64, CH - 34), "3分でわかる、暗号資産ニュース", font=jp_font(20, "Regular"), fill=(148, 163, 184), anchor="ra")
+    return _jpeg(img, 88)
+
+
+def make_weekly_image(w, site_name):
+    """週間まとめの画像を作って保存する(日本語フォントが無い環境では作らない)。"""
+    if not Image or not jp_font(20):
+        return None
+    try:
+        return store(f"{w['start'][:4]}/{w['start'][5:7]}/weekly-{w['id']}.jpg", weekly_card(w, site_name))
+    except OSError as e:
+        print(f"[warn] 週間まとめの画像を作れませんでした: {e}")
+        return None

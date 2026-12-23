@@ -575,6 +575,11 @@ def update_glossary(cfg):
 
 def update_weekly(cfg):
     """週間まとめを作る(日曜の夕方以降は今週分、作り忘れは次の更新で先週分)。"""
+    latest = (weekly.load_weeklies() or [None])[0]
+    if latest and not latest.get("image"):          # 画像がまだ無い週間まとめに画像を付ける
+        latest["image"] = imagegen.make_weekly_image(latest, cfg["site_name"])
+        if latest["image"]:
+            write_json(weekly.WEEKLY_DIR / f"{latest['id']}.json", latest)
     monday = weekly.target_monday(now_jst())
     wid = weekly.week_id(monday)
     if (weekly.WEEKLY_DIR / f"{wid}.json").exists():
@@ -591,6 +596,9 @@ def update_weekly(cfg):
         print(f"[info] 週間まとめは次の更新で作ります: {str(e)[:120]}")
         return
     w = weekly.save_weekly(result, cands, monday, read_json(PRICES_PATH, {}))
+    if w:
+        w["image"] = imagegen.make_weekly_image(w, cfg["site_name"])
+        write_json(weekly.WEEKLY_DIR / f"{w['id']}.json", w)
     print(f"週間まとめ: {'作成しました ' + w['title'] if w else 'AIの答えが不十分なため、次の更新でやり直します'}")
 
 
