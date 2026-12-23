@@ -68,6 +68,17 @@ jobs:
             git push
           fi
 
+      - name: Bingなどに新しいページを知らせる(IndexNow)
+        continue-on-error: true   # 失敗してもサイトには影響しない
+        run: |
+          sleep 90   # Cloudflareでの公開が終わるのを待つ
+          python indexnow.py
+          if [ -n "$(git status --porcelain data/indexnow.json)" ]; then
+            git add data/indexnow.json
+            git commit -m "IndexNow 初回送信の記録"
+            git pull --rebase -q && git push
+          fi
+
       - name: ニュース取得に失敗していたら知らせる
         if: steps.update.outcome == 'failure'
         run: |

@@ -970,6 +970,9 @@ def build_feeds(articles, briefings, terms=()):
     (PUBLIC_DIR / "sitemap-news.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
         'xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">' + news + "</urlset>", encoding="utf-8")
+    key = (cfg.get("indexnow_key") or "").strip()
+    if re.fullmatch(r"[A-Za-z0-9-]{8,128}", key):   # IndexNow の確認用ファイル(このサイトの持ち主だと証明する)
+        (PUBLIC_DIR / f"{key}.txt").write_text(key, encoding="utf-8")
     (PUBLIC_DIR / "robots.txt").write_text(
         f"User-agent: *\nAllow: /\nDisallow: /search/\nSitemap: {URL}/sitemap.xml\nSitemap: {URL}/sitemap-news.xml\n",
         encoding="utf-8")
