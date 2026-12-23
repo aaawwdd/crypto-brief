@@ -654,7 +654,7 @@ def make_chart_image(article, site_name):
         return None
 
 
-def weekly_card(w, site_name):
+def weekly_card(w, site_name, site_url=""):
     """note の見出し画像・週間まとめのSNS画像(1280x670、note の推奨サイズ)。"""
     CW, CH = 1280, 670
     img = Image.new("RGB", (CW, CH), NAVY)
@@ -693,15 +693,17 @@ def weekly_card(w, site_name):
         d.text((48, top + 116), "7日間の値動き(円建て)", font=jp_font(20, "Regular"), fill=(148, 163, 184))
     d.text((CW - 64, CH - 70), site_name.upper(), font=font(30, "ExtraBold"), fill=(255, 255, 255), anchor="ra")
     d.text((CW - 64, CH - 34), "3分でわかる、暗号資産ニュース", font=jp_font(20, "Regular"), fill=(148, 163, 184), anchor="ra")
+    if site_url:
+        d.text((64, CH - 52), site_url, font=font(24, "Bold"), fill=GOLD)
     return _jpeg(img, 88)
 
 
-def make_weekly_image(w, site_name):
+def make_weekly_image(w, site_name, site_url=""):
     """週間まとめの画像を作って保存する(日本語フォントが無い環境では作らない)。"""
     if not Image or not jp_font(20):
         return None
     try:
-        return store(f"{w['start'][:4]}/{w['start'][5:7]}/weekly-{w['id']}.jpg", weekly_card(w, site_name))
+        return store(f"{w['start'][:4]}/{w['start'][5:7]}/weekly-{w['id']}.jpg", weekly_card(w, site_name, site_url))
     except OSError as e:
         print(f"[warn] 週間まとめの画像を作れませんでした: {e}")
         return None
