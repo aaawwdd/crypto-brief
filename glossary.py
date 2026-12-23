@@ -13,6 +13,12 @@ GLOSSARY_DIR = DATA_DIR / "glossary"
 SKIP_PATH = DATA_DIR / "glossary_skip.json"
 REDIRECTS_PATH = DATA_DIR / "glossary_redirects.json"   # 統合して消した用語の古いURL → 新しいURL
 
+# 表記は違うが同じ意味の言葉(左を右にまとめる)
+SYNONYMS = {
+    "耐量子性": "量子耐性", "耐量子暗号": "量子耐性暗号", "仮想通貨": "暗号資産",
+    "マネロン": "マネーロンダリング", "分散型取引所": "DEX", "分散型金融": "DeFi",
+}
+
 # 編集部による修正(AIの解説で誤解を招く所を直す)。slug: {項目: 正しい文}
 PATCHES = {
     "spot-etf": {"short": "運用会社が実際の暗号資産を保有し、投資家は証券口座から株と同じように売買できる投資信託。"},
@@ -201,7 +207,9 @@ def maintain():
             if norm(inner) != norm(base) and inner not in t.get("aliases", []):
                 t.setdefault("aliases", []).insert(0, inner)
             t["_dirty"] = True
-        key = norm(t["word"])
+        key = norm(SYNONYMS.get(t["word"], t["word"]))
+        if key not in owner and t["word"] in SYNONYMS:   # 同じ意味の言葉が別の表記で先にある時
+            key = next((k for k in owner if k == norm(SYNONYMS[t["word"]])), key)
         if key in owner:                             # 先に作られた方へまとめる
             main = owner[key]
             for a in [t["word"]] + list(t.get("aliases") or []):
@@ -217,6 +225,7 @@ def maintain():
             continue
         kept.append(t)
         owner[key] = t
+        owner.setdefault(norm(t["word"]), t)
         for a in t.get("aliases") or []:
             owner.setdefault(norm(a), t)
     for t in kept:
