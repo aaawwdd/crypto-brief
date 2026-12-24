@@ -120,6 +120,19 @@ def briefing_visual(b, site_name):
 PRICE_WORDS = re.compile(r"上昇|下落|急騰|急落|暴騰|暴落|横ばい|高値|安値|反発|反落|続伸|続落|値上がり|値下がり|万円|万ドル|ドル台|円台|相場")
 
 
+def spark_jpy(coin):
+    """7日間の推移を円建てにそろえる。CoinGecko の 7日推移はドル建てで返るので、
+    最後の点が現在の円価格になるよう換算する(すでに円なら何もしない)。"""
+    spark = [v for v in (coin or {}).get("spark") or [] if isinstance(v, (int, float))]
+    jpy = (coin or {}).get("jpy")
+    if len(spark) < 2 or not jpy or not spark[-1]:
+        return spark
+    ratio = jpy / spark[-1]
+    if ratio > 30:   # 円/ドルは100倍以上違うので、ドル建てのままならここに入る
+        return [v * ratio for v in spark]
+    return spark
+
+
 def has_chart(a):
     return len((a.get("coin") or {}).get("spark") or []) >= 2
 
@@ -147,7 +160,7 @@ def _poly(pts):
 
 def spark_thumb(coin):
     """一覧用の小さな正方形: 銘柄・24h変動率・7日間の線。"""
-    spark = coin.get("spark") or []
+    spark = spark_jpy(coin)
     ch = coin.get("change_24h") or 0
     col = "#0f8a5f" if ch > 0 else "#c8363d" if ch < 0 else "#6b7280"
     arrow = "▲" if ch > 0 else "▼" if ch < 0 else "―"
@@ -158,9 +171,9 @@ def spark_thumb(coin):
         line = (f'<polygon points="{_poly(pts)} 186,186 14,186" fill="{trend}" fill-opacity=".10"/>'
                 f'<polyline points="{_poly(pts)}" fill="none" stroke="{trend}" stroke-width="4" stroke-linejoin="round"/>')
     return f"""<svg class="thumb-svg" viewBox="0 0 200 200" role="img" aria-label="{escape(coin['symbol'])} 7日間の価格推移" xmlns="http://www.w3.org/2000/svg">
-<rect width="200" height="200" fill="#fff"/>
-<text x="14" y="40" font-size="26" font-weight="800" fill="#0b1730">{escape(coin['symbol'])}</text>
-<text x="14" y="62" font-size="15" fill="#6b7280">7日間</text>
+<rect class="sv-bg" width="200" height="200" fill="#fff"/>
+<text class="sv-ink" x="14" y="40" font-size="26" font-weight="800" fill="#0b1730">{escape(coin['symbol'])}</text>
+<text class="sv-sub" x="14" y="62" font-size="15" fill="#6b7280">7日間</text>
 <text x="186" y="96" text-anchor="end" font-size="30" font-weight="800" fill="{col}">{arrow}{abs(ch):.1f}%</text>
 {line}
 </svg>"""
@@ -172,17 +185,17 @@ def figure_thumb(kf, category):
     value, unit = escape(kf["value"]), escape(kf.get("unit", ""))
     size = 54 if len(kf["value"]) <= 4 else 44 if len(kf["value"]) <= 6 else 34
     return f"""<svg class="thumb-svg" viewBox="0 0 200 200" role="img" aria-label="{value}{unit}" xmlns="http://www.w3.org/2000/svg">
-<rect width="200" height="200" fill="#fff"/>
+<rect class="sv-bg" width="200" height="200" fill="#fff"/>
 <rect x="0" y="0" width="200" height="8" fill="{accent}"/>
-<text x="100" y="112" text-anchor="middle" font-size="{size}" font-weight="800" fill="#0b1730">{value}</text>
-<text x="100" y="150" text-anchor="middle" font-size="20" font-weight="700" fill="#6b7280">{unit}</text>
+<text class="sv-ink" x="100" y="112" text-anchor="middle" font-size="{size}" font-weight="800" fill="#0b1730">{value}</text>
+<text class="sv-sub" x="100" y="150" text-anchor="middle" font-size="20" font-weight="700" fill="#6b7280">{unit}</text>
 </svg>"""
 
 
 def chart_svg(coin, when_label="記事作成時"):
     """記事ページ・TOP STORY用: 記事作成時点の実際の7日間チャート。
     文字はHTML、線だけSVG(横に伸び縮み)なので、スマホでも文字が小さくならない。"""
-    spark = coin.get("spark") or []
+    spark = spark_jpy(coin)
     if len(spark) < 2:
         return ""
     ch = coin.get("change_24h") or 0
@@ -197,9 +210,9 @@ def chart_svg(coin, when_label="記事作成時"):
     <span class="chart-row"><b class="chart-price">{_fmt_jpy(price)}</b><span class="chart-ch {cls}">24h {arrow}{abs(ch):.2f}%</span></span></div>
   <div class="chart-plot">
     <svg viewBox="0 0 600 200" preserveAspectRatio="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-      <line x1="0" y1="6" x2="600" y2="6" stroke="#e6e1d6" vector-effect="non-scaling-stroke"/>
-      <line x1="0" y1="100" x2="600" y2="100" stroke="#eeeae1" vector-effect="non-scaling-stroke"/>
-      <line x1="0" y1="194" x2="600" y2="194" stroke="#e6e1d6" vector-effect="non-scaling-stroke"/>
+      <line class="sv-grid" x1="0" y1="6" x2="600" y2="6" stroke="#e6e1d6" vector-effect="non-scaling-stroke"/>
+      <line class="sv-grid" x1="0" y1="100" x2="600" y2="100" stroke="#eeeae1" vector-effect="non-scaling-stroke"/>
+      <line class="sv-grid" x1="0" y1="194" x2="600" y2="194" stroke="#e6e1d6" vector-effect="non-scaling-stroke"/>
       <polygon points="{_poly(pts)} 600,200 0,200" fill="{trend}" fill-opacity=".08"/>
       <polyline points="{_poly(pts)}" fill="none" stroke="{trend}" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
     </svg>
@@ -208,4 +221,49 @@ def chart_svg(coin, when_label="記事作成時"):
     <span class="chart-lo">安値 {_fmt_jpy(min(spark))}</span>
   </div>
   <div class="chart-foot"><span>7日前</span><span>{escape(when_label)}</span></div>
+  <div class="chart-src">円換算・価格データ: CoinGecko</div>
 </div>"""
+
+
+def mini_spark(coin, w=120, h=36):
+    """相場一覧の小さな7日間の線。"""
+    spark = spark_jpy(coin)
+    if len(spark) < 2:
+        return ""
+    trend = "#0f8a5f" if spark[-1] >= spark[0] else "#c8363d"
+    pts = _line_points(spark, 2, w - 2, 3, h - 3)
+    return (f'<svg class="mini-spark" viewBox="0 0 {w} {h}" width="{w}" height="{h}" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">'
+            f'<polyline points="{_poly(pts)}" fill="none" stroke="{trend}" stroke-width="2" stroke-linejoin="round"/></svg>')
+
+
+FNG_JA = {"extreme fear": "極度の恐怖", "fear": "恐怖", "neutral": "中立", "greed": "強欲", "extreme greed": "極度の強欲"}
+
+
+def fng_label(value):
+    v = int(value)
+    return ("極度の恐怖" if v <= 24 else "恐怖" if v <= 44 else "中立" if v <= 55 else "強欲" if v <= 75 else "極度の強欲")
+
+
+def fng_color(value):
+    v = int(value)
+    return "#d9434b" if v <= 24 else "#ee8a3a" if v <= 44 else "#9aa3b2" if v <= 55 else "#5cbf87" if v <= 75 else "#16a06a"
+
+
+def fng_gauge(value):
+    """恐怖・強欲指数の半円メーター(0=極度の恐怖、100=極度の強欲)。"""
+    import math
+    v = max(0, min(100, int(value)))
+    cx, cy, r = 100, 96, 78
+    segs = [(0, 25, "#d9434b"), (25, 45, "#ee8a3a"), (45, 55, "#9aa3b2"), (55, 75, "#5cbf87"), (75, 100, "#16a06a")]
+
+    def pt(p, rad):
+        a = math.pi * (1 - p / 100)
+        return cx + rad * math.cos(a), cy - rad * math.sin(a)
+    arcs = ""
+    for a0, a1, col in segs:
+        (x0, y0), (x1, y1) = pt(a0 + .8, r), pt(a1 - .8, r)
+        arcs += f'<path d="M{x0:.1f},{y0:.1f} A{r},{r} 0 0 1 {x1:.1f},{y1:.1f}" fill="none" stroke="{col}" stroke-width="14"/>'
+    nx, ny = pt(v, r - 22)
+    return (f'<svg class="fng-gauge" viewBox="0 0 200 108" role="img" aria-label="恐怖・強欲指数 {v}({fng_label(v)})" xmlns="http://www.w3.org/2000/svg">'
+            f'{arcs}<line class="sv-needle" x1="{cx}" y1="{cy}" x2="{nx:.1f}" y2="{ny:.1f}" stroke="#0b1730" stroke-width="4" stroke-linecap="round"/>'
+            f'<circle class="sv-needle-dot" cx="{cx}" cy="{cy}" r="7" fill="#0b1730"/></svg>')

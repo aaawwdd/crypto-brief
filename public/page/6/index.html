@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script>try{var t=localStorage.getItem("cb-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <title>新着ニュース(6ページ目) | CRYPTO BRIEF</title>
 <meta name="description" content="CRYPTO BRIEF(クリプトブリーフ)は、海外・国内の暗号資産ニュースを3行で要約。毎日 7:15 / 12:15 / 18:15 更新">
 <meta name="robots" content="max-image-preview:large">
@@ -23,13 +25,15 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="alternate" type="application/rss+xml" title="CRYPTO BRIEF" href="/feed.xml">
-<link rel="stylesheet" href="/style.css?v=dc9ce6af">
-<script src="/app.js?v=8aab1dae" defer></script>
+<link rel="stylesheet" href="/style.css?v=223f6125">
+<script src="/app.js?v=ec0413c9" defer></script>
 
 </head>
 <body>
 <a class="skip" href="#main">本文へスキップ</a>
-<div class="utility"><div class="wrap"><span>2026年12月24日(木)</span><span>毎日 7:15 / 12:15 / 18:15 更新</span></div></div>
+<div class="utility"><div class="wrap"><span>2026年12月24日(木)</span><span class="u-right"><span class="u-times">毎日 7:15 / 12:15 / 18:15 更新</span>
+<a class="u-btn" href="/search/" aria-label="ニュースを検索"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>検索</span></a>
+<button class="u-btn theme-btn" type="button" aria-label="ダークモードに切り替え"><svg class="ic-moon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="currentColor"/></svg><svg class="ic-sun" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2.5v2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" transform="rotate(0 12 12)"/><path d="M12 2.5v2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" transform="rotate(45 12 12)"/><path d="M12 2.5v2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" transform="rotate(90 12 12)"/><path d="M12 2.5v2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" transform="rotate(135 12 12)"/><path d="M12 2.5v2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" transform="rotate(180 12 12)"/><path d="M12 2.5v2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" transform="rotate(225 12 12)"/><path d="M12 2.5v2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" transform="rotate(270 12 12)"/><path d="M12 2.5v2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" transform="rotate(315 12 12)"/></svg><span class="tb-text">表示</span></button></span></div></div>
 <header class="masthead">
   <div class="wrap brand-row">
     <a class="brand" href="/" aria-label="CRYPTO BRIEF トップへ">
@@ -37,11 +41,20 @@
       <span class="brand-ja">クリプトブリーフ<i></i>3分でわかる、暗号資産ニュース</span>
     </a>
   </div>
-  <nav class="catnav" aria-label="カテゴリー"><div class="wrap"><a href="/">トップ</a><a href="/market/">相場</a><a href="/guide/">ガイド</a><a href="/glossary/">用語集</a><a href="/tools/crypto-tax/">税金計算</a><a href="/category/bitcoin/">ビットコイン</a><a href="/category/altcoin/">アルトコイン</a><a href="/category/regulation/">規制・税金</a><a href="/category/etf/">ETF・機関投資家</a><a href="/category/market/">市況</a><a href="/category/tech/">技術・Web3</a><a href="/category/japan/">国内ニュース</a><a href="/briefing/">まとめ</a><a href="/search/">検索</a></div></nav>
+  <nav class="catnav" aria-label="メニュー"><div class="wrap nav-row">
+  <details class="dd"><summary class="nav-i is-on">ニュース</summary>
+    <div class="dd-menu"><a class="dd-all" href="/">新着ニュース(すべて)</a><a href="/category/bitcoin/">ビットコイン</a><a href="/category/altcoin/">アルトコイン</a><a href="/category/regulation/">規制・税金</a><a href="/category/etf/">ETF・機関投資家</a><a href="/category/market/">市況</a><a href="/category/tech/">技術・Web3</a><a href="/category/japan/">国内ニュース</a></div></details>
+  <details class="dd"><summary class="nav-i">相場</summary>
+    <div class="dd-menu"><a class="dd-all" href="/market/">価格一覧・今日の市場</a><a href="/coin/bitcoin/">ビットコイン<small>BTC</small></a><a href="/coin/ethereum/">イーサリアム<small>ETH</small></a><a href="/coin/xrp/">エックスアールピー<small>XRP</small></a><a href="/coin/solana/">ソラナ<small>SOL</small></a><a href="/coin/dogecoin/">ドージコイン<small>DOGE</small></a></div></details>
+  <a class="nav-i" href="/briefing/">まとめ</a>
+  <a class="nav-i" href="/guide/">ガイド</a>
+  <a class="nav-i" href="/glossary/">用語集</a>
+  <a class="nav-i" href="/tools/crypto-tax/">税金計算</a>
+</div></nav>
 </header>
 <div class="ticker">
   <div class="tk-label"><span class="pulse"></span>MARKETS</div>
-  <div class="tk-viewport"><div class="tk-track"><div class="tk-group"><a class="tk" href="/market/" data-coin="bitcoin"><b>BTC</b><span class="tk-name">ビットコイン</span><span class="q-px">¥7,786,580</span><span class="q-ch up ">▲1.74%</span></a><a class="tk" href="/market/" data-coin="ethereum"><b>ETH</b><span class="tk-name">イーサリアム</span><span class="q-px">¥253,826</span><span class="q-ch up ">▲3.11%</span></a><a class="tk" href="/market/" data-coin="ripple"><b>XRP</b><span class="tk-name">エックスアールピー</span><span class="q-px">¥128.1</span><span class="q-ch up ">▲2.64%</span></a><a class="tk" href="/market/" data-coin="solana"><b>SOL</b><span class="tk-name">ソラナ</span><span class="q-px">¥9,771</span><span class="q-ch up ">▲2.29%</span></a><a class="tk" href="/market/" data-coin="dogecoin"><b>DOGE</b><span class="tk-name">ドージコイン</span><span class="q-px">¥8.2</span><span class="q-ch up ">▲1.47%</span></a><a class="tk" href="/market/" data-coin="bitcoin"><b>BTC</b><span class="tk-name">ビットコイン</span><span class="q-px">¥7,786,580</span><span class="q-ch up ">▲1.74%</span></a><a class="tk" href="/market/" data-coin="ethereum"><b>ETH</b><span class="tk-name">イーサリアム</span><span class="q-px">¥253,826</span><span class="q-ch up ">▲3.11%</span></a><a class="tk" href="/market/" data-coin="ripple"><b>XRP</b><span class="tk-name">エックスアールピー</span><span class="q-px">¥128.1</span><span class="q-ch up ">▲2.64%</span></a><a class="tk" href="/market/" data-coin="solana"><b>SOL</b><span class="tk-name">ソラナ</span><span class="q-px">¥9,771</span><span class="q-ch up ">▲2.29%</span></a><a class="tk" href="/market/" data-coin="dogecoin"><b>DOGE</b><span class="tk-name">ドージコイン</span><span class="q-px">¥8.2</span><span class="q-ch up ">▲1.47%</span></a></div><div class="tk-group" aria-hidden="true"><a tabindex="-1" class="tk" href="/market/" data-coin="bitcoin"><b>BTC</b><span class="tk-name">ビットコイン</span><span class="q-px">¥7,786,580</span><span class="q-ch up ">▲1.74%</span></a><a tabindex="-1" class="tk" href="/market/" data-coin="ethereum"><b>ETH</b><span class="tk-name">イーサリアム</span><span class="q-px">¥253,826</span><span class="q-ch up ">▲3.11%</span></a><a tabindex="-1" class="tk" href="/market/" data-coin="ripple"><b>XRP</b><span class="tk-name">エックスアールピー</span><span class="q-px">¥128.1</span><span class="q-ch up ">▲2.64%</span></a><a tabindex="-1" class="tk" href="/market/" data-coin="solana"><b>SOL</b><span class="tk-name">ソラナ</span><span class="q-px">¥9,771</span><span class="q-ch up ">▲2.29%</span></a><a tabindex="-1" class="tk" href="/market/" data-coin="dogecoin"><b>DOGE</b><span class="tk-name">ドージコイン</span><span class="q-px">¥8.2</span><span class="q-ch up ">▲1.47%</span></a><a tabindex="-1" class="tk" href="/market/" data-coin="bitcoin"><b>BTC</b><span class="tk-name">ビットコイン</span><span class="q-px">¥7,786,580</span><span class="q-ch up ">▲1.74%</span></a><a tabindex="-1" class="tk" href="/market/" data-coin="ethereum"><b>ETH</b><span class="tk-name">イーサリアム</span><span class="q-px">¥253,826</span><span class="q-ch up ">▲3.11%</span></a><a tabindex="-1" class="tk" href="/market/" data-coin="ripple"><b>XRP</b><span class="tk-name">エックスアールピー</span><span class="q-px">¥128.1</span><span class="q-ch up ">▲2.64%</span></a><a tabindex="-1" class="tk" href="/market/" data-coin="solana"><b>SOL</b><span class="tk-name">ソラナ</span><span class="q-px">¥9,771</span><span class="q-ch up ">▲2.29%</span></a><a tabindex="-1" class="tk" href="/market/" data-coin="dogecoin"><b>DOGE</b><span class="tk-name">ドージコイン</span><span class="q-px">¥8.2</span><span class="q-ch up ">▲1.47%</span></a></div></div></div>
+  <div class="tk-viewport"><div class="tk-track"><div class="tk-group"><a class="tk" href="/coin/bitcoin/" data-coin="bitcoin"><b>BTC</b><span class="tk-name">ビットコイン</span><span class="q-px">¥7,786,580</span><span class="q-ch up ">▲1.74%</span></a><a class="tk" href="/coin/ethereum/" data-coin="ethereum"><b>ETH</b><span class="tk-name">イーサリアム</span><span class="q-px">¥253,826</span><span class="q-ch up ">▲3.11%</span></a><a class="tk" href="/coin/xrp/" data-coin="ripple"><b>XRP</b><span class="tk-name">エックスアールピー</span><span class="q-px">¥128.1</span><span class="q-ch up ">▲2.64%</span></a><a class="tk" href="/coin/solana/" data-coin="solana"><b>SOL</b><span class="tk-name">ソラナ</span><span class="q-px">¥9,771</span><span class="q-ch up ">▲2.29%</span></a><a class="tk" href="/coin/dogecoin/" data-coin="dogecoin"><b>DOGE</b><span class="tk-name">ドージコイン</span><span class="q-px">¥8.2</span><span class="q-ch up ">▲1.47%</span></a><a class="tk" href="/coin/bitcoin/" data-coin="bitcoin"><b>BTC</b><span class="tk-name">ビットコイン</span><span class="q-px">¥7,786,580</span><span class="q-ch up ">▲1.74%</span></a><a class="tk" href="/coin/ethereum/" data-coin="ethereum"><b>ETH</b><span class="tk-name">イーサリアム</span><span class="q-px">¥253,826</span><span class="q-ch up ">▲3.11%</span></a><a class="tk" href="/coin/xrp/" data-coin="ripple"><b>XRP</b><span class="tk-name">エックスアールピー</span><span class="q-px">¥128.1</span><span class="q-ch up ">▲2.64%</span></a><a class="tk" href="/coin/solana/" data-coin="solana"><b>SOL</b><span class="tk-name">ソラナ</span><span class="q-px">¥9,771</span><span class="q-ch up ">▲2.29%</span></a><a class="tk" href="/coin/dogecoin/" data-coin="dogecoin"><b>DOGE</b><span class="tk-name">ドージコイン</span><span class="q-px">¥8.2</span><span class="q-ch up ">▲1.47%</span></a></div><div class="tk-group" aria-hidden="true"><a tabindex="-1" class="tk" href="/coin/bitcoin/" data-coin="bitcoin"><b>BTC</b><span class="tk-name">ビットコイン</span><span class="q-px">¥7,786,580</span><span class="q-ch up ">▲1.74%</span></a><a tabindex="-1" class="tk" href="/coin/ethereum/" data-coin="ethereum"><b>ETH</b><span class="tk-name">イーサリアム</span><span class="q-px">¥253,826</span><span class="q-ch up ">▲3.11%</span></a><a tabindex="-1" class="tk" href="/coin/xrp/" data-coin="ripple"><b>XRP</b><span class="tk-name">エックスアールピー</span><span class="q-px">¥128.1</span><span class="q-ch up ">▲2.64%</span></a><a tabindex="-1" class="tk" href="/coin/solana/" data-coin="solana"><b>SOL</b><span class="tk-name">ソラナ</span><span class="q-px">¥9,771</span><span class="q-ch up ">▲2.29%</span></a><a tabindex="-1" class="tk" href="/coin/dogecoin/" data-coin="dogecoin"><b>DOGE</b><span class="tk-name">ドージコイン</span><span class="q-px">¥8.2</span><span class="q-ch up ">▲1.47%</span></a><a tabindex="-1" class="tk" href="/coin/bitcoin/" data-coin="bitcoin"><b>BTC</b><span class="tk-name">ビットコイン</span><span class="q-px">¥7,786,580</span><span class="q-ch up ">▲1.74%</span></a><a tabindex="-1" class="tk" href="/coin/ethereum/" data-coin="ethereum"><b>ETH</b><span class="tk-name">イーサリアム</span><span class="q-px">¥253,826</span><span class="q-ch up ">▲3.11%</span></a><a tabindex="-1" class="tk" href="/coin/xrp/" data-coin="ripple"><b>XRP</b><span class="tk-name">エックスアールピー</span><span class="q-px">¥128.1</span><span class="q-ch up ">▲2.64%</span></a><a tabindex="-1" class="tk" href="/coin/solana/" data-coin="solana"><b>SOL</b><span class="tk-name">ソラナ</span><span class="q-px">¥9,771</span><span class="q-ch up ">▲2.29%</span></a><a tabindex="-1" class="tk" href="/coin/dogecoin/" data-coin="dogecoin"><b>DOGE</b><span class="tk-name">ドージコイン</span><span class="q-px">¥8.2</span><span class="q-ch up ">▲1.47%</span></a></div></div></div>
   <div class="tk-time q-time">12/24(木) 18:16 時点・24h比</div>
 </div>
 <div class="wrap layout"><main id="main"><div class="section-head"><h2>新着ニュース(6ページ目)</h2><span>LATEST</span></div><article class="card">
@@ -57,29 +70,13 @@
 </article>
 <article class="card">
   <div class="card-head">
-    <div class="meta"><span class="hot">重要</span><a class="chip chip-market" href="/category/market/">市況</a><time datetime="2026-12-17T23:00+09:00" data-rel>12/17(木) 23:00</time></div>
-    <h3 class="card-title"><a href="/news/20261218-e51ebe69/">暗号資産のハッキング被害、2026年は過去最高の100億ドルへ</a></h3>
-  </div>
-  <a class="thumb" href="/news/20261218-e51ebe69/" tabindex="-1" aria-hidden="true"><svg class="thumb-svg" viewBox="0 0 200 200" role="img" aria-label="100億ドル" xmlns="http://www.w3.org/2000/svg">
-<rect width="200" height="200" fill="#fff"/>
-<rect x="0" y="0" width="200" height="8" fill="#d4af6a"/>
-<text x="100" y="112" text-anchor="middle" font-size="54" font-weight="800" fill="#0b1730">100</text>
-<text x="100" y="150" text-anchor="middle" font-size="20" font-weight="700" fill="#6b7280">億ドル</text>
-</svg></a>
-  <div class="card-body">
-    <ul class="three"><li>2026年の暗号資産ハッキング被害が、過去最高の100億ドルに達した。</li><li>北朝鮮関連の攻撃者が被害の大部分を占め、AIの悪用も懸念されている。</li><li>攻撃手法の高度化により、セキュリティ対策の重要性が高まっている。</li></ul>
-    <div class="src">出典 Cointelegraph ・ <a class="has-detail" href="/news/20261218-e51ebe69/">詳しく読む →</a></div>
-  </div>
-</article>
-<article class="card">
-  <div class="card-head">
     <div class="meta"><a class="chip chip-bitcoin" href="/category/bitcoin/">ビットコイン</a><time datetime="2026-12-17T23:00+09:00" data-rel>12/17(木) 23:00</time></div>
     <h3 class="card-title"><a href="/news/20261218-09d3e451/">ビットコイン、前日安値から7.9%反発 4万5800ドル台へ</a></h3>
   </div>
   <a class="thumb" href="/news/20261218-09d3e451/" tabindex="-1" aria-hidden="true"><svg class="thumb-svg" viewBox="0 0 200 200" role="img" aria-label="BTC 7日間の価格推移" xmlns="http://www.w3.org/2000/svg">
-<rect width="200" height="200" fill="#fff"/>
-<text x="14" y="40" font-size="26" font-weight="800" fill="#0b1730">BTC</text>
-<text x="14" y="62" font-size="15" fill="#6b7280">7日間</text>
+<rect class="sv-bg" width="200" height="200" fill="#fff"/>
+<text class="sv-ink" x="14" y="40" font-size="26" font-weight="800" fill="#0b1730">BTC</text>
+<text class="sv-sub" x="14" y="62" font-size="15" fill="#6b7280">7日間</text>
 <text x="186" y="96" text-anchor="end" font-size="30" font-weight="800" fill="#c8363d">▼1.8%</text>
 <polygon points="14.0,134.1 18.2,136.5 22.4,133.5 26.6,133.6 30.8,136.7 35.0,128.0 39.2,122.9 43.4,122.1 47.6,119.8 51.8,118.8 56.0,117.4 60.1,119.0 64.3,112.0 68.5,114.9 72.7,119.2 76.9,117.9 81.1,118.9 85.3,127.7 89.5,124.6 93.7,132.3 97.9,131.8 102.1,133.7 106.3,152.0 110.5,152.4 114.7,171.8 118.9,151.5 123.1,155.1 127.3,151.5 131.5,154.9 135.7,157.8 139.9,163.5 144.0,172.0 148.2,175.4 152.4,176.0 156.6,169.5 160.8,154.5 165.0,153.1 169.2,146.2 173.4,148.9 177.6,144.6 181.8,158.1 186.0,159.3 186,186 14,186" fill="#c8363d" fill-opacity=".10"/><polyline points="14.0,134.1 18.2,136.5 22.4,133.5 26.6,133.6 30.8,136.7 35.0,128.0 39.2,122.9 43.4,122.1 47.6,119.8 51.8,118.8 56.0,117.4 60.1,119.0 64.3,112.0 68.5,114.9 72.7,119.2 76.9,117.9 81.1,118.9 85.3,127.7 89.5,124.6 93.7,132.3 97.9,131.8 102.1,133.7 106.3,152.0 110.5,152.4 114.7,171.8 118.9,151.5 123.1,155.1 127.3,151.5 131.5,154.9 135.7,157.8 139.9,163.5 144.0,172.0 148.2,175.4 152.4,176.0 156.6,169.5 160.8,154.5 165.0,153.1 169.2,146.2 173.4,148.9 177.6,144.6 181.8,158.1 186.0,159.3" fill="none" stroke="#c8363d" stroke-width="4" stroke-linejoin="round"/>
 </svg></a>
@@ -90,14 +87,30 @@
 </article>
 <article class="card">
   <div class="card-head">
+    <div class="meta"><span class="hot">重要</span><a class="chip chip-market" href="/category/market/">市況</a><time datetime="2026-12-17T23:00+09:00" data-rel>12/17(木) 23:00</time></div>
+    <h3 class="card-title"><a href="/news/20261218-e51ebe69/">暗号資産のハッキング被害、2026年は過去最高の100億ドルへ</a></h3>
+  </div>
+  <a class="thumb" href="/news/20261218-e51ebe69/" tabindex="-1" aria-hidden="true"><svg class="thumb-svg" viewBox="0 0 200 200" role="img" aria-label="100億ドル" xmlns="http://www.w3.org/2000/svg">
+<rect class="sv-bg" width="200" height="200" fill="#fff"/>
+<rect x="0" y="0" width="200" height="8" fill="#d4af6a"/>
+<text class="sv-ink" x="100" y="112" text-anchor="middle" font-size="54" font-weight="800" fill="#0b1730">100</text>
+<text class="sv-sub" x="100" y="150" text-anchor="middle" font-size="20" font-weight="700" fill="#6b7280">億ドル</text>
+</svg></a>
+  <div class="card-body">
+    <ul class="three"><li>2026年の暗号資産ハッキング被害が、過去最高の100億ドルに達した。</li><li>北朝鮮関連の攻撃者が被害の大部分を占め、AIの悪用も懸念されている。</li><li>攻撃手法の高度化により、セキュリティ対策の重要性が高まっている。</li></ul>
+    <div class="src">出典 Cointelegraph ・ <a class="has-detail" href="/news/20261218-e51ebe69/">詳しく読む →</a></div>
+  </div>
+</article>
+<article class="card">
+  <div class="card-head">
     <div class="meta"><a class="chip chip-tech" href="/category/tech/">技術・Web3</a><time datetime="2026-12-17T21:30+09:00" data-rel>12/17(木) 21:30</time></div>
     <h3 class="card-title"><a href="/news/20261218-9b2f7aea/">API侵害を防ぐ新ツール、5億ドル相当の不正出金を阻止</a></h3>
   </div>
   <a class="thumb" href="/news/20261218-9b2f7aea/" tabindex="-1" aria-hidden="true"><svg class="thumb-svg" viewBox="0 0 200 200" role="img" aria-label="5億ドル" xmlns="http://www.w3.org/2000/svg">
-<rect width="200" height="200" fill="#fff"/>
+<rect class="sv-bg" width="200" height="200" fill="#fff"/>
 <rect x="0" y="0" width="200" height="8" fill="#22d3ee"/>
-<text x="100" y="112" text-anchor="middle" font-size="54" font-weight="800" fill="#0b1730">5億</text>
-<text x="100" y="150" text-anchor="middle" font-size="20" font-weight="700" fill="#6b7280">ドル</text>
+<text class="sv-ink" x="100" y="112" text-anchor="middle" font-size="54" font-weight="800" fill="#0b1730">5億</text>
+<text class="sv-sub" x="100" y="150" text-anchor="middle" font-size="20" font-weight="700" fill="#6b7280">ドル</text>
 </svg></a>
   <div class="card-body">
     <ul class="three"><li>Fireblocks社の新システムが多額の不正出金を阻止</li><li>APIキーの不正取得を狙う攻撃が半数以上でAIを活用</li><li>インフラ層でのセキュリティ対策の重要性が高まる</li></ul>
@@ -110,10 +123,10 @@
     <h3 class="card-title"><a href="/news/20261218-51283ddd/">ソラナ、2027年第1四半期にも量子耐性の導入を視野</a></h3>
   </div>
   <a class="thumb" href="/news/20261218-51283ddd/" tabindex="-1" aria-hidden="true"><svg class="thumb-svg" viewBox="0 0 200 200" role="img" aria-label="2027年Q1時期" xmlns="http://www.w3.org/2000/svg">
-<rect width="200" height="200" fill="#fff"/>
+<rect class="sv-bg" width="200" height="200" fill="#fff"/>
 <rect x="0" y="0" width="200" height="8" fill="#a78bfa"/>
-<text x="100" y="112" text-anchor="middle" font-size="34" font-weight="800" fill="#0b1730">2027年Q1</text>
-<text x="100" y="150" text-anchor="middle" font-size="20" font-weight="700" fill="#6b7280">時期</text>
+<text class="sv-ink" x="100" y="112" text-anchor="middle" font-size="34" font-weight="800" fill="#0b1730">2027年Q1</text>
+<text class="sv-sub" x="100" y="150" text-anchor="middle" font-size="20" font-weight="700" fill="#6b7280">時期</text>
 </svg></a>
   <div class="card-body">
     <ul class="three"><li>ソラナは合意形成のセキュリティ強化を計画している</li><li>2027年第1四半期の実装を目指す提案が提出された</li><li>バリデーターの追加署名により安全性を高める狙い</li></ul>
@@ -137,10 +150,10 @@
     <h3 class="card-title"><a href="/news/20261218-e4fd5b81/">EU、対ロシア制裁第22弾で暗号資産ネットワークを標的に</a></h3>
   </div>
   <a class="thumb" href="/news/20261218-e4fd5b81/" tabindex="-1" aria-hidden="true"><svg class="thumb-svg" viewBox="0 0 200 200" role="img" aria-label="第22弾回" xmlns="http://www.w3.org/2000/svg">
-<rect width="200" height="200" fill="#fff"/>
+<rect class="sv-bg" width="200" height="200" fill="#fff"/>
 <rect x="0" y="0" width="200" height="8" fill="#60a5fa"/>
-<text x="100" y="112" text-anchor="middle" font-size="54" font-weight="800" fill="#0b1730">第22弾</text>
-<text x="100" y="150" text-anchor="middle" font-size="20" font-weight="700" fill="#6b7280">回</text>
+<text class="sv-ink" x="100" y="112" text-anchor="middle" font-size="54" font-weight="800" fill="#0b1730">第22弾</text>
+<text class="sv-sub" x="100" y="150" text-anchor="middle" font-size="20" font-weight="700" fill="#6b7280">回</text>
 </svg></a>
   <div class="card-body">
     <ul class="three"><li>EUがロシアに対する第22弾の制裁パッケージを採択</li><li>暗号資産プラットフォームや決済ネットワークを標的化</li><li>キルギスの取引所など広範な管轄区域に規制を拡大</li></ul>
@@ -153,10 +166,10 @@
     <h3 class="card-title"><a href="/news/20261218-95b76434/">米Kraken親会社、香港株のトークン化を開始</a></h3>
   </div>
   <a class="thumb" href="/news/20261218-95b76434/" tabindex="-1" aria-hidden="true"><svg class="thumb-svg" viewBox="0 0 200 200" role="img" aria-label="88銘柄" xmlns="http://www.w3.org/2000/svg">
-<rect width="200" height="200" fill="#fff"/>
+<rect class="sv-bg" width="200" height="200" fill="#fff"/>
 <rect x="0" y="0" width="200" height="8" fill="#a78bfa"/>
-<text x="100" y="112" text-anchor="middle" font-size="54" font-weight="800" fill="#0b1730">88</text>
-<text x="100" y="150" text-anchor="middle" font-size="20" font-weight="700" fill="#6b7280">銘柄</text>
+<text class="sv-ink" x="100" y="112" text-anchor="middle" font-size="54" font-weight="800" fill="#0b1730">88</text>
+<text class="sv-sub" x="100" y="150" text-anchor="middle" font-size="20" font-weight="700" fill="#6b7280">銘柄</text>
 </svg></a>
   <div class="card-body">
     <ul class="three"><li>取引所を運営するPaywardが株式のトークン化を拡大した。</li><li>香港の上場株式88銘柄を新たにブロックチェーン上で提供する。</li><li>次は韓国などアジア太平洋市場への展開を計画している。</li></ul>
@@ -169,10 +182,10 @@
     <h3 class="card-title"><a href="/news/20261217-4573b340/">Zcash、量子耐性を強化するネットワーク更新を実施</a></h3>
   </div>
   <a class="thumb" href="/news/20261217-4573b340/" tabindex="-1" aria-hidden="true"><svg class="thumb-svg" viewBox="0 0 200 200" role="img" aria-label="166.9百万ドル" xmlns="http://www.w3.org/2000/svg">
-<rect width="200" height="200" fill="#fff"/>
+<rect class="sv-bg" width="200" height="200" fill="#fff"/>
 <rect x="0" y="0" width="200" height="8" fill="#22d3ee"/>
-<text x="100" y="112" text-anchor="middle" font-size="44" font-weight="800" fill="#0b1730">166.9</text>
-<text x="100" y="150" text-anchor="middle" font-size="20" font-weight="700" fill="#6b7280">百万ドル</text>
+<text class="sv-ink" x="100" y="112" text-anchor="middle" font-size="44" font-weight="800" fill="#0b1730">166.9</text>
+<text class="sv-sub" x="100" y="150" text-anchor="middle" font-size="20" font-weight="700" fill="#6b7280">百万ドル</text>
 </svg></a>
   <div class="card-body">
     <ul class="three"><li>Zcashがネットワークアップグレードを実施した。</li><li>新しい透明アドレスで量子コンピュータ攻撃対策に対応する。</li><li>旧プールからの資金移行や報酬配分の変更も行われた。</li></ul>
@@ -185,9 +198,9 @@
     <h3 class="card-title"><a href="/news/20261217-b7d96543/">ビットコイン上昇、米中半導体協議の好感でテク株と連動</a></h3>
   </div>
   <a class="thumb" href="/news/20261217-b7d96543/" tabindex="-1" aria-hidden="true"><svg class="thumb-svg" viewBox="0 0 200 200" role="img" aria-label="BTC 7日間の価格推移" xmlns="http://www.w3.org/2000/svg">
-<rect width="200" height="200" fill="#fff"/>
-<text x="14" y="40" font-size="26" font-weight="800" fill="#0b1730">BTC</text>
-<text x="14" y="62" font-size="15" fill="#6b7280">7日間</text>
+<rect class="sv-bg" width="200" height="200" fill="#fff"/>
+<text class="sv-ink" x="14" y="40" font-size="26" font-weight="800" fill="#0b1730">BTC</text>
+<text class="sv-sub" x="14" y="62" font-size="15" fill="#6b7280">7日間</text>
 <text x="186" y="96" text-anchor="end" font-size="30" font-weight="800" fill="#0f8a5f">▲2.5%</text>
 <polygon points="14.0,121.3 18.2,114.4 22.4,121.8 26.6,124.8 30.8,124.5 35.0,132.0 39.2,134.1 43.4,133.3 47.6,128.9 51.8,131.6 56.0,123.1 60.1,123.1 64.3,121.1 68.5,119.1 72.7,118.2 76.9,116.9 81.1,118.3 85.3,112.0 89.5,114.6 93.7,118.5 97.9,117.3 102.1,119.1 106.3,120.8 110.5,123.2 114.7,129.8 118.9,132.3 123.1,131.6 127.3,148.1 131.5,148.5 135.7,166.0 139.9,147.7 144.0,150.8 148.2,147.6 152.4,150.7 156.6,153.3 160.8,156.5 165.0,163.2 169.2,176.0 173.4,165.2 177.6,162.4 181.8,150.3 186.0,149.1 186,186 14,186" fill="#c8363d" fill-opacity=".10"/><polyline points="14.0,121.3 18.2,114.4 22.4,121.8 26.6,124.8 30.8,124.5 35.0,132.0 39.2,134.1 43.4,133.3 47.6,128.9 51.8,131.6 56.0,123.1 60.1,123.1 64.3,121.1 68.5,119.1 72.7,118.2 76.9,116.9 81.1,118.3 85.3,112.0 89.5,114.6 93.7,118.5 97.9,117.3 102.1,119.1 106.3,120.8 110.5,123.2 114.7,129.8 118.9,132.3 123.1,131.6 127.3,148.1 131.5,148.5 135.7,166.0 139.9,147.7 144.0,150.8 148.2,147.6 152.4,150.7 156.6,153.3 160.8,156.5 165.0,163.2 169.2,176.0 173.4,165.2 177.6,162.4 181.8,150.3 186.0,149.1" fill="none" stroke="#c8363d" stroke-width="4" stroke-linejoin="round"/>
 </svg></a>
@@ -213,10 +226,10 @@
     <h3 class="card-title"><a href="/news/20261217-02cb6499/">トルネードキャッシュに資金引き出し警告 AI解析の脅威で</a></h3>
   </div>
   <a class="thumb" href="/news/20261217-02cb6499/" tabindex="-1" aria-hidden="true"><svg class="thumb-svg" viewBox="0 0 200 200" role="img" aria-label="3.62億ドル" xmlns="http://www.w3.org/2000/svg">
-<rect width="200" height="200" fill="#fff"/>
+<rect class="sv-bg" width="200" height="200" fill="#fff"/>
 <rect x="0" y="0" width="200" height="8" fill="#22d3ee"/>
-<text x="100" y="112" text-anchor="middle" font-size="54" font-weight="800" fill="#0b1730">3.62</text>
-<text x="100" y="150" text-anchor="middle" font-size="20" font-weight="700" fill="#6b7280">億ドル</text>
+<text class="sv-ink" x="100" y="112" text-anchor="middle" font-size="54" font-weight="800" fill="#0b1730">3.62</text>
+<text class="sv-sub" x="100" y="150" text-anchor="middle" font-size="20" font-weight="700" fill="#6b7280">億ドル</text>
 </svg></a>
   <div class="card-body">
     <ul class="three"><li>イーサリアム研究者のジャスティン・ドレイク氏が警鐘</li><li>AIによる暗号解析の進展で資金流出の早急な対応を促す</li><li>プロトコルには依然として数億ドル規模の資金が残る</li></ul>
@@ -344,13 +357,14 @@
       <a href="/contact/">お問い合わせ</a>
       <a href="/privacy/">プライバシーポリシー</a>
       <a href="/market/">暗号資産の価格一覧</a>
+      <a href="/about/#policy">編集方針・AIの使い方</a>
       <a href="/briefing/">朝・昼・夜のまとめ</a>
       <a href="/feed.xml">RSS</a>
       <a href="https://x.com/cryptobrief_jp" target="_blank" rel="noopener">X(旧Twitter)でフォロー</a>
     </div>
   </div>
   <div class="wrap">
-    <p class="disclaimer">当サイトの記事は、海外・国内の報道をもとにAIで要約し、編集方針に沿って掲載しています。投資の勧誘や助言を目的としたものではありません。暗号資産は価格変動が大きく、元本を失う可能性があります。投資判断はご自身の責任で行ってください。正確な内容は各出典元の記事をご確認ください。記事画像はAIによるイメージです。価格データ: CoinGecko</p>
+    <p class="disclaimer">当サイトの記事は、海外・国内の報道をもとにAIで要約し、編集方針に沿って掲載しています。投資の勧誘や助言を目的としたものではありません。暗号資産は価格変動が大きく、元本を失う可能性があります。投資判断はご自身の責任で行ってください。正確な内容は各出典元の記事をご確認ください。記事画像はAIによるイメージです。価格データ: CoinGecko / 恐怖・強欲指数: Alternative.me</p>
     <p class="copy">© 2026 CRYPTO BRIEF</p>
   </div>
 </footer>

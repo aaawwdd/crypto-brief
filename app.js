@@ -30,6 +30,69 @@
     updatePrices(); setInterval(updatePrices, 120000);
   }
 
+  /* ---------- 今日の市場: 時価総額・ドミナンス・取引高も2分ごとに ---------- */
+  var gEls = document.querySelectorAll("[data-g]");
+  if (gEls.length && window.fetch) {
+    var yen = function (v) {
+      if (v >= 1e12) { var n = v / 1e12; return (n >= 100 ? Math.round(n).toLocaleString("ja-JP") : n.toFixed(1)) + "兆円"; }
+      return Math.round(v / 1e8).toLocaleString("ja-JP") + "億円";
+    };
+    var g = function (k) { return document.querySelector('[data-g="' + k + '"]'); };
+    var updateGlobal = function () {
+      fetch("https://api.coingecko.com/api/v3/global")
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          d = d && d.data; if (!d || !d.total_market_cap) return;
+          if (g("cap") && d.total_market_cap.jpy) g("cap").textContent = yen(d.total_market_cap.jpy);
+          if (g("vol") && d.total_volume.jpy) g("vol").textContent = yen(d.total_volume.jpy);
+          var dom = d.market_cap_percentage && d.market_cap_percentage.btc;
+          if (dom && g("dom")) g("dom").textContent = dom.toFixed(1) + "%";
+          if (dom && g("dom-bar")) g("dom-bar").style.width = Math.min(dom, 100).toFixed(1) + "%";
+          var ch = d.market_cap_change_percentage_24h_usd;
+          if (ch != null && g("cap-ch")) setChange(g("cap-ch"), ch);
+          var n = new Date();
+          if (g("time")) g("time").textContent = n.getHours() + ":" + ("0" + n.getMinutes()).slice(-2) + " 時点";
+        }).catch(function () {});
+    };
+    setTimeout(updateGlobal, 1500); setInterval(updateGlobal, 120000);
+  }
+
+  /* ---------- ダークモードの切りかえ(選んだモードはこのブラウザに保存) ---------- */
+  var root = document.documentElement, tb = document.querySelector(".theme-btn");
+  var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  var isDark = function () { var t = root.getAttribute("data-theme"); return t ? t === "dark" : !!(mq && mq.matches); };
+  var syncBtn = function () {
+    if (!tb) return;
+    var d = isDark();
+    tb.setAttribute("aria-pressed", d ? "true" : "false");
+    tb.setAttribute("aria-label", d ? "ライトモードに切り替え" : "ダークモードに切り替え");
+    var t = tb.querySelector(".tb-text"); if (t) t.textContent = d ? "ライト" : "ダーク";
+  };
+  if (tb) {
+    tb.addEventListener("click", function () {
+      var next = isDark() ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      try { localStorage.setItem("cb-theme", next); } catch (e) {}
+      syncBtn();
+    });
+    if (mq && mq.addEventListener) mq.addEventListener("change", syncBtn);
+    syncBtn();
+  }
+
+  /* ---------- メニュー: 1つ開いたら他を閉じる・外を押したら閉じる ---------- */
+  var dds = document.querySelectorAll(".dd");
+  dds.forEach(function (d) {
+    d.addEventListener("toggle", function () {
+      if (d.open) dds.forEach(function (o) { if (o !== d) o.open = false; });
+    });
+  });
+  document.addEventListener("click", function (ev) {
+    dds.forEach(function (d) { if (d.open && !d.contains(ev.target)) d.open = false; });
+  });
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape") dds.forEach(function (d) { if (d.open) { d.open = false; d.querySelector("summary").focus(); } });
+  });
+
   /* ---------- 「3時間前」表示 ---------- */
   function relTimes() {
     var now = Date.now();

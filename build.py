@@ -17,7 +17,8 @@ from common import (ROOT, PUBLIC_DIR, STATIC_FILES, DATA_DIR, IMAGES_DIR, load_a
                     load_briefings, load_config, now_jst, read_json)
 from glossary import REDIRECTS_PATH, group_of, load_glossary, norm  # noqa: E402
 from weekly import load_weeklies, short_range  # noqa: E402
-from visuals import article_visual, briefing_visual, chart_svg, detect_coin, figure_thumb, has_chart, is_price_story, spark_thumb  # noqa: E402
+from visuals import (article_visual, briefing_visual, chart_svg, detect_coin, figure_thumb, fng_color,  # noqa: E402
+                     fng_gauge, fng_label, has_chart, is_price_story, mini_spark, spark_jpy, spark_thumb)
 from guides import load_guides  # noqa: E402
 
 PER_PAGE = 20
@@ -89,6 +90,14 @@ def article_url(a):
     return f"/news/{a['id']}/"
 
 
+COIN_SLUG = {"ripple": "xrp"}
+
+
+def coin_url(c):
+    cid = c.get("id") or ""
+    return f"/coin/{COIN_SLUG.get(cid, cid)}/"
+
+
 def briefing_url(b):
     return f"/briefing/{b['id']}/"
 
@@ -136,7 +145,7 @@ def ticker(prices):
     if not prices or not prices.get("coins"):
         return ""
     items = "".join(
-        f'<a class="tk" href="/market/" data-coin="{e(c["id"])}"><b>{e(c["symbol"])}</b>'
+        f'<a class="tk" href="{coin_url(c)}" data-coin="{e(c["id"])}"><b>{e(c["symbol"])}</b>'
         f'<span class="tk-name">{e(c["name"])}</span>'
         f'<span class="q-px">¥{fmt_price(c["jpy"])}</span>{change_span(c["change_24h"])}</a>'
         for c in prices["coins"])
@@ -307,13 +316,55 @@ def sidebar(ctx):
 </aside>"""
 
 
+ICON_SEARCH = ('<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" '
+               'stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>')
+ICON_MOON = ('<svg class="ic-moon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" '
+             'fill="currentColor"/></svg>')
+ICON_SUN = ('<svg class="ic-sun" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/>'
+            + "".join(f'<path d="M12 2.5v2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" transform="rotate({d} 12 12)"/>'
+                      for d in range(0, 360, 45)) + "</svg>")
+# 表示前にテーマを決める(画面がちらつかないよう <head> で実行)
+THEME_JS = ('<script>try{var t=localStorage.getItem("cb-theme");if(t==="dark"||t==="light")'
+            'document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>')
+
+
+def section_of(path):
+    if path.startswith(("/market/", "/coin/")):
+        return "market"
+    if path.startswith(("/briefing/", "/weekly/")):
+        return "brief"
+    for key in ("guide", "glossary", "tools"):
+        if path.startswith(f"/{key}/"):
+            return key
+    if path == "/" or path.startswith(("/page/", "/category/", "/news/", "/archive/")):
+        return "news"
+    return ""
+
+
+def site_nav(ctx, path):
+    cur = section_of(path)
+
+    def on(key):
+        return ' is-on' if cur == key else ''
+    cats = "".join(f'<a href="/category/{k}/">{e(v)}</a>' for k, v in CATS.items())
+    coins = "".join(f'<a href="{coin_url(c)}">{e(c["name"])}<small>{e(c["symbol"])}</small></a>'
+                    for c in (ctx.get("prices") or {}).get("coins", []))
+    return f"""<nav class="catnav" aria-label="メニュー"><div class="wrap nav-row">
+  <details class="dd"><summary class="nav-i{on('news')}">ニュース</summary>
+    <div class="dd-menu"><a class="dd-all" href="/">新着ニュース(すべて)</a>{cats}</div></details>
+  <details class="dd"><summary class="nav-i{on('market')}">相場</summary>
+    <div class="dd-menu"><a class="dd-all" href="/market/">価格一覧・今日の市場</a>{coins}</div></details>
+  <a class="nav-i{on('brief')}" href="/briefing/">まとめ</a>
+  <a class="nav-i{on('guide')}" href="/guide/">ガイド</a>
+  <a class="nav-i{on('glossary')}" href="/glossary/">用語集</a>
+  <a class="nav-i{on('tools')}" href="/tools/crypto-tax/">税金計算</a>
+</div></nav>"""
+
+
 def page(title, body, ctx, *, desc=None, path="/", head_extra="", noindex=False, og_image=None, og_type="website"):
     full_title = f"{title} | {SITE}" if title != SITE else f"{SITE}({SITE_JA})| {TAGLINE}"
     desc = desc or f"{SITE}({SITE_JA})は、海外・国内の暗号資産ニュースを3行で要約。{UPDATE_TIMES}"
     og_image = og_image or f"{URL}/og-default.jpg"
-    nav = ('<a href="/">トップ</a><a href="/market/">相場</a><a href="/guide/">ガイド</a><a href="/glossary/">用語集</a><a href="/tools/crypto-tax/">税金計算</a>' +
-           "".join(f'<a href="/category/{k}/">{e(v)}</a>' for k, v in CATS.items()) +
-           '<a href="/briefing/">まとめ</a><a href="/search/">検索</a>')
     robots = ('<meta name="robots" content="noindex">' if noindex
               else '<meta name="robots" content="max-image-preview:large">')
     extra = ""
@@ -331,6 +382,8 @@ def page(title, body, ctx, *, desc=None, path="/", head_extra="", noindex=False,
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+{THEME_JS}
 <title>{e(full_title)}</title>
 <meta name="description" content="{e(desc)}">
 {robots}
@@ -355,7 +408,9 @@ def page(title, body, ctx, *, desc=None, path="/", head_extra="", noindex=False,
 </head>
 <body>
 <a class="skip" href="#main">本文へスキップ</a>
-<div class="utility"><div class="wrap"><span>{fmt_date_long(now_jst())}</span><span>{e(UPDATE_TIMES)}</span></div></div>
+<div class="utility"><div class="wrap"><span>{fmt_date_long(now_jst())}</span><span class="u-right"><span class="u-times">{e(UPDATE_TIMES)}</span>
+<a class="u-btn" href="/search/" aria-label="ニュースを検索">{ICON_SEARCH}<span>検索</span></a>
+<button class="u-btn theme-btn" type="button" aria-label="ダークモードに切り替え">{ICON_MOON}{ICON_SUN}<span class="tb-text">表示</span></button></span></div></div>
 <header class="masthead">
   <div class="wrap brand-row">
     <a class="brand" href="/" aria-label="{e(SITE)} トップへ">
@@ -363,7 +418,7 @@ def page(title, body, ctx, *, desc=None, path="/", head_extra="", noindex=False,
       <span class="brand-ja">{e(SITE_JA)}<i></i>{e(TAGLINE)}</span>
     </a>
   </div>
-  <nav class="catnav" aria-label="カテゴリー"><div class="wrap">{nav}</div></nav>
+  {site_nav(ctx, path)}
 </header>
 {ticker(ctx['prices'])}
 <div class="wrap layout"><main id="main">{body}</main>{sidebar(ctx)}</div>
@@ -382,13 +437,14 @@ def page(title, body, ctx, *, desc=None, path="/", head_extra="", noindex=False,
       <a href="/contact/">お問い合わせ</a>
       <a href="/privacy/">プライバシーポリシー</a>
       <a href="/market/">暗号資産の価格一覧</a>
+      <a href="/about/#policy">編集方針・AIの使い方</a>
       <a href="/briefing/">朝・昼・夜のまとめ</a>
       <a href="/feed.xml">RSS</a>
       {x_link}
     </div>
   </div>
   <div class="wrap">
-    <p class="disclaimer">当サイトの記事は、海外・国内の報道をもとにAIで要約し、編集方針に沿って掲載しています。投資の勧誘や助言を目的としたものではありません。暗号資産は価格変動が大きく、元本を失う可能性があります。投資判断はご自身の責任で行ってください。正確な内容は各出典元の記事をご確認ください。記事画像はAIによるイメージです。価格データ: CoinGecko</p>
+    <p class="disclaimer">当サイトの記事は、海外・国内の報道をもとにAIで要約し、編集方針に沿って掲載しています。投資の勧誘や助言を目的としたものではありません。暗号資産は価格変動が大きく、元本を失う可能性があります。投資判断はご自身の責任で行ってください。正確な内容は各出典元の記事をご確認ください。記事画像はAIによるイメージです。価格データ: CoinGecko / 恐怖・強欲指数: Alternative.me</p>
     <p class="copy">© {now_jst().year} {e(SITE)}</p>
   </div>
 </footer>
@@ -417,7 +473,7 @@ def build_home(articles, ctx):
             if lead:
                 top = ('<section class="lead-grid">' + lead_story(lead) +
                        (briefing_card(ctx["briefings"][0]) if ctx["briefings"] else "") + "</section>")
-            body = (f"<h1 class='sr-only'>{e(SITE)} - {e(TAGLINE)}</h1>" + top +
+            body = (f"<h1 class='sr-only'>{e(SITE)} - {e(TAGLINE)}</h1>" + top + market_panel(ctx) +
                     section_head("新着ニュース", "LATEST") +
                     (card_list(chunk) or "<p class='empty'>まだ記事がありません。最初の自動更新をお待ちください。</p>"))
         else:
@@ -558,7 +614,7 @@ def build_article(a, related, newer, older, ctx):
 <article class="post">
   <div class="meta">{badge(a)}{chip(a['category'])}{time_tag(a['published'])}</div>
   <h1>{e(a['title'])}</h1>
-  <div class="byline"><span>出典 {e(a['source_name'])}</span><span class="ai-badge">AI要約</span></div>
+  <div class="byline"><span>出典 {e(a['source_name'])}</span><a class="ai-badge" href="/about/#policy" title="AIの使い方と編集方針">AI要約</a></div>
   {top_visual}
   <div class="three-box">
     <div class="three-label">3行でわかる</div>
@@ -566,17 +622,41 @@ def build_article(a, related, newer, older, ctx):
   </div>
   {why}{term}{figure}{detail}{bg}{mini_chart}{sub_visual}
   <a class="source-btn" href="{e(a['source_url'])}" target="_blank" rel="noopener nofollow">元記事を読む({e(a['source_name'])})<span>↗</span></a>
-  <p class="orig">原題: {e(a['original_title'])}</p>
   <div class="tags">{tags}</div>
   {share_bar(a['title'], article_url(a))}
   {ad_block()}
-  <p class="note">この記事は出典元の報道をもとにAIで要約したものです。投資判断の材料とする場合は、必ず元記事をご確認ください。</p>
+  {trust_box(a, src)}
 </article>
 {nav}
 <section class="related">{section_head("関連ニュース", "RELATED")}<ul>{rel or '<li class="empty">まだありません</li>'}</ul></section>"""
     head = f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>'
     write(article_url(a), page(a["title"], body, ctx, desc=" ".join(a["summary"])[:120], path=article_url(a),
                                head_extra=head, og_image=abs_url(src) if src else None, og_type="article"))
+
+
+def fmt_full(iso):
+    d = dt(iso)
+    return f"{d.year}年{d.month}月{d.day}日({WEEK[d.weekday()]}) {d:%H:%M}"
+
+
+def trust_box(a, src):
+    """記事の下の「この記事について」: どこの情報を、どう作り、いつ載せたか。"""
+    rows = [("情報源", f'<a href="{e(a["source_url"])}" target="_blank" rel="noopener nofollow">{e(a["source_name"])}</a>'
+                      f'<span class="tr-sub">原題: {e(a["original_title"])}</span>'),
+            ("作成方法", '出典元の報道をAIで日本語に要約し、<a href="/about/#policy">編集方針</a>に沿って掲載しています。'
+                        '値動きを表す言葉は実際の変動率で確認しています。'),
+            ("日時", f'元記事 <time datetime="{e(a["published"])}">{fmt_full(a["published"])}</time>'
+                    f'<span class="tr-sub">当サイト掲載 <time datetime="{e(a["added"])}">{fmt_full(a["added"])}</time></span>')]
+    if has_chart(a):
+        rows.append(("価格データ", "CoinGecko(記事作成時点・円換算)"))
+    if src and not is_price_story(a):
+        rows.append(("画像", "AIで生成したイメージです(実際の場面や人物ではありません)"))
+    dl = "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in rows)
+    return f"""<aside class="trust" aria-label="この記事について">
+  <div class="trust-h">この記事について</div>
+  <dl>{dl}</dl>
+  <p class="trust-note">投資の勧誘や助言を目的としたものではありません。投資判断の際は必ず元記事などの一次情報をご確認ください。内容の誤りにお気づきの場合は<a href="/contact/">お知らせください</a>(<a href="/about/#corrections">訂正の方針</a>)。</p>
+</aside>"""
 
 
 def build_briefings(briefings, by_id, ctx):
@@ -606,23 +686,213 @@ def build_briefings(briefings, by_id, ctx):
     write("/briefing/", page("朝・昼・夜のまとめ一覧", body, ctx, path="/briefing/"))
 
 
+def fmt_yen_big(v):
+    if v is None:
+        return "—"
+    if v >= 1e12:
+        n = v / 1e12
+        return f"{n:,.0f}兆円" if n >= 100 else f"{n:,.1f}兆円"
+    if v >= 1e8:
+        return f"{v / 1e8:,.0f}億円"
+    return f"{v:,.0f}円"
+
+
+def fmt_count(v):
+    if v >= 1e8:
+        return f"{v / 1e8:,.1f}億"
+    if v >= 1e4:
+        return f"{v / 1e4:,.0f}万"
+    return f"{v:,.0f}"
+
+
+def gl_link(ctx, label, *words):
+    """用語集に載っていれば、ラベルを用語集へのリンクにする。"""
+    for w in words:
+        slug = ctx.get("gl_by_word", {}).get(norm(w))
+        if slug:
+            return f'<a class="mkt-term" href="/glossary/{slug}/">{e(label)}</a>'
+    return e(label)
+
+
+def market_panel(ctx, more=True):
+    m = ctx.get("market") or {}
+    fng, g = m.get("fng"), m.get("global")
+    if not fng and not g:
+        return ""
+    tiles = []
+    if fng:
+        v = int(fng["value"])
+        sub = " ・ ".join(x for x in (f"前日 {fng['prev']}" if fng.get("prev") is not None else "",
+                                       f"1週間前 {fng['week']}" if fng.get("week") is not None else "") if x)
+        tiles.append(f"""<div class="mkt-tile mkt-fng">
+  <span class="mkt-label">{gl_link(ctx, "恐怖・強欲指数", "恐怖・強欲指数", "恐怖強欲指数", "Fear & Greed Index")}</span>
+  <div class="fng-wrap">{fng_gauge(v)}<div class="fng-val"><b>{v}</b><span style="color:{fng_color(v)}">{fng_label(v)}</span></div></div>
+  <small>{e(sub)}</small>
+</div>""")
+    if g:
+        ch = g.get("change_24h") or 0
+        dom = g.get("btc_dominance") or 0
+        tiles.append(f"""<div class="mkt-tile">
+  <span class="mkt-label">{gl_link(ctx, "暗号資産の時価総額", "時価総額")}</span>
+  <b class="mkt-num" data-g="cap">{fmt_yen_big(g.get("market_cap_jpy"))}</b>
+  {change_span(ch, 'mkt-ch" data-g="cap-ch')}<small>24時間の変化</small>
+</div>
+<div class="mkt-tile">
+  <span class="mkt-label">{gl_link(ctx, "BTCドミナンス", "ビットコイン・ドミナンス", "BTCドミナンス", "ドミナンス")}</span>
+  <b class="mkt-num" data-g="dom">{dom:.1f}%</b>
+  <div class="mkt-bar"><i data-g="dom-bar" style="width:{min(dom, 100):.1f}%"></i></div><small>時価総額全体に占めるビットコインの割合</small>
+</div>
+<div class="mkt-tile">
+  <span class="mkt-label">{gl_link(ctx, "24時間の取引高", "取引高", "出来高")}</span>
+  <b class="mkt-num" data-g="vol">{fmt_yen_big(g.get("volume_jpy"))}</b><small>暗号資産全体・円換算</small>
+</div>""")
+    when = fmt_time(m["updated"]) + " 時点" if m.get("updated") else ""
+    link = '<a class="mkt-more" href="/market/">価格一覧 →</a>' if more else ""
+    return f"""<section class="mkt" aria-labelledby="mkt-h">
+  <div class="mkt-head"><h2 id="mkt-h">今日の市場</h2><span>MARKET OVERVIEW</span>{link}</div>
+  <div class="mkt-grid">{"".join(tiles)}</div>
+  <p class="mkt-src"><span data-g="time">{e(when)}</span> ・ データ: CoinGecko{"、" + '<a href="https://alternative.me/crypto/fear-and-greed-index/" target="_blank" rel="noopener">Alternative.me</a>(恐怖・強欲指数は1日1回更新)' if fng else ""}</p>
+</section>"""
+
+
 def build_market(articles, ctx):
     prices = ctx["prices"]
     rows = ""
     if prices:
         rows = "".join(
-            f'<tr data-coin="{e(c["id"])}"><th><b>{e(c["symbol"])}</b><span>{e(c["name"])}</span></th>'
-            f'<td class="q-px">¥{fmt_price(c["jpy"])}</td><td>{change_span(c["change_24h"])}</td></tr>'
+            f'<tr data-coin="{e(c["id"])}"><th><a href="{coin_url(c)}"><b>{e(c["symbol"])}</b><span>{e(c["name"])}</span></a></th>'
+            f'<td class="q-px">¥{fmt_price(c["jpy"])}</td><td>{change_span(c["change_24h"])}</td>'
+            f'<td class="m-spark">{mini_spark(c)}</td></tr>'
             for c in prices["coins"])
     news = [a for a in articles if a["category"] in ("market", "bitcoin", "altcoin")][:10]
     body = f"""<div class='page-head'><span>MARKETS</span><h1>暗号資産の価格一覧(円建て)</h1></div>
+{market_panel(ctx, more=False)}
 <div class="market">
-  <table><thead><tr><th>銘柄</th><th>価格</th><th>24時間</th></tr></thead><tbody>{rows}</tbody></table>
-  <p class="market-note"><span class="q-time">{fmt_time(prices['updated']) + ' 時点・24h比' if prices else ''}</span> ページを開いている間、約2分ごとに自動更新します。価格データ: CoinGecko</p>
+  <table><thead><tr><th>銘柄</th><th>価格</th><th>24時間</th><th class="m-spark">7日間</th></tr></thead><tbody>{rows}</tbody></table>
+  <p class="market-note"><span class="q-time">{fmt_time(prices['updated']) + ' 時点・24h比' if prices else ''}</span> ページを開いている間、約2分ごとに自動更新します。銘柄名を押すとチャートと関連ニュースを見られます。価格データ: CoinGecko</p>
 </div>
 {section_head("相場のニュース", "MARKET NEWS")}{card_list(news)}"""
     write("/market/", page("暗号資産の価格一覧(円建て)・今日の相場", body, ctx, path="/market/",
                            desc="ビットコイン・イーサリアム・XRPなど主要な暗号資産の円建て価格と24時間の値動き、最新の相場ニュース。"))
+
+
+# ---------------------------------------------------------------- コインのページ
+COIN_INFO = {
+    "bitcoin": {
+        "about": ("2009年に運用が始まった、最初の暗号資産です。発行上限は2,100万枚で、約4年ごとの「半減期」に新しく発行されるペースが半分になります。"
+                  "取引の承認にはプルーフ・オブ・ワーク(PoW)という仕組みを使い、暗号資産の中で時価総額が最も大きい銘柄です。"),
+        "words": ["半減期", "プルーフ・オブ・ワーク", "マイニング", "ビットコインETF", "ドミナンス"],
+        "alias": ["ビットコイン", "BTC", "Bitcoin"]},
+    "ethereum": {
+        "about": ("2015年に始まったブロックチェーン「イーサリアム」で使われる暗号資産(ETH)です。スマートコントラクトという自動で動くプログラムを実行でき、"
+                  "DeFi(分散型金融)やNFT、ステーブルコインの多くがこの上で動いています。2022年に承認の仕組みをプルーフ・オブ・ステーク(PoS)へ移行しました。"),
+        "words": ["スマートコントラクト", "DeFi", "プルーフ・オブ・ステーク", "ステーキング", "レイヤー2"],
+        "alias": ["イーサリアム", "ETH", "Ethereum", "イーサ"]},
+    "ripple": {
+        "about": ("2012年に運用が始まった「XRP Ledger」で使われる暗号資産です。国際送金のように、速く安くお金を送る用途を主な目的として設計されました。"
+                  "米リップル社が開発に深く関わっており、日本ではSBIグループがリップル社と提携していることでも知られています。"),
+        "words": ["国際送金", "ステーブルコイン", "ブリッジ通貨"],
+        "label": "XRP(リップル)",
+        "alias": ["XRP", "リップル", "エックスアールピー", "Ripple"]},
+    "solana": {
+        "about": ("2020年に本格的に動き始めたブロックチェーン「ソラナ」で使われる暗号資産(SOL)です。処理が速く手数料が安いのが特徴で、"
+                  "DeFiやNFT、ミームコインの取引が活発です。過去には大規模なネットワーク停止を経験したこともあります。"),
+        "words": ["ミームコイン", "DeFi", "ステーキング", "NFT"],
+        "alias": ["ソラナ", "SOL", "Solana"]},
+    "dogecoin": {
+        "about": ("2013年に、柴犬のネットミームをモチーフにして生まれた暗号資産です。発行上限がなく、毎年一定の量が新しく発行されます。"
+                  "著名人の発言などをきっかけに、価格が大きく動きやすいことで知られています。"),
+        "words": ["ミームコイン", "マイニング", "時価総額"],
+        "alias": ["ドージコイン", "DOGE", "Dogecoin", "ドージ"]},
+}
+
+
+def coin_articles(c, articles, n=12):
+    info = COIN_INFO.get(c["id"], {})
+    words = [w.lower() for w in info.get("alias", [c["name"], c["symbol"]])]
+    out = []
+    for a in articles:
+        if (a.get("coin") or {}).get("symbol") == c["symbol"]:
+            out.append(a)
+        else:
+            text = (a["title"] + " " + " ".join(a.get("tags", []))).lower()
+            if any((re.search(rf"(?<![a-z]){re.escape(w)}(?![a-z])", text) if w.isascii() else w in text) for w in words):
+                out.append(a)
+        if len(out) >= n:
+            break
+    return out
+
+
+def coin_stats(c):
+    st = c.get("stats") or {}
+    rows = []
+    if st.get("market_cap"):
+        rank = f'<span class="cs-sub">時価総額ランキング {st["market_cap_rank"]}位</span>' if st.get("market_cap_rank") else ""
+        rows.append(("時価総額", f"{fmt_yen_big(st['market_cap'])}{rank}"))
+    if st.get("total_volume"):
+        rows.append(("24時間の取引高", fmt_yen_big(st["total_volume"])))
+    if st.get("high_24h") and st.get("low_24h"):
+        rows.append(("24時間の高値・安値", f"¥{fmt_price(st['high_24h'])} / ¥{fmt_price(st['low_24h'])}"))
+    spark = spark_jpy(c)
+    if st.get("change_7d") is not None:
+        rows.append(("7日間の変動", change_span(round(st["change_7d"], 2))))
+    elif len(spark) >= 2 and spark[0]:
+        rows.append(("7日間の変動", change_span(round((spark[-1] / spark[0] - 1) * 100, 2))))
+    if st.get("ath"):
+        when = ""
+        if st.get("ath_date"):
+            d = st["ath_date"][:10]
+            when = f"{int(d[:4])}年{int(d[5:7])}月{int(d[8:10])}日"
+        below = (f'<span class="cs-sub">{when}{" ・ " if when else ""}現在は最高値から{abs(st["ath_change_percentage"]):.1f}%下</span>'
+                 if st.get("ath_change_percentage") is not None and st["ath_change_percentage"] < 0 else
+                 (f'<span class="cs-sub">{when}</span>' if when else ""))
+        rows.append(("過去最高値", f"¥{fmt_price(st['ath'])}{below}"))
+    if st.get("circulating_supply"):
+        cap = f'<span class="cs-sub">発行上限 {fmt_count(st["max_supply"])} {e(c["symbol"])}</span>' if st.get("max_supply") else '<span class="cs-sub">発行上限なし</span>'
+        rows.append(("流通量", f"{fmt_count(st['circulating_supply'])} {e(c['symbol'])}{cap}"))
+    if not rows:
+        return ""
+    return '<dl class="coin-stats">' + "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in rows) + "</dl>"
+
+
+def build_coins(articles, ctx):
+    prices = ctx.get("prices") or {}
+    coins = prices.get("coins", [])
+    for c in coins:
+        info = COIN_INFO.get(c["id"], {})
+        label = info.get("label") or f"{c['name']}({c['symbol']})"
+        path = coin_url(c)
+        news = coin_articles(c, articles)
+        chips = "".join(f'<a href="/glossary/{slug}/">{e(w)}</a>' for w in info.get("words", [])
+                        for slug in [ctx.get("gl_by_word", {}).get(norm(w))] if slug)
+        others = "".join(f'<a href="{coin_url(o)}"><b>{e(o["symbol"])}</b>{e(o["name"])}</a>' for o in coins if o is not c)
+        about = (f'<section class="coin-about"><h2>{e(c["name"])}とは</h2><p>{e(info["about"])}</p>'
+                 + (f'<div class="gl-chips">{chips}</div>' if chips else "") + "</section>") if info else ""
+        when = fmt_time(prices["updated"]) if prices.get("updated") else ""
+        body = f"""<nav class="crumb"><a href="/">トップ</a><span>›</span><a href="/market/">相場</a><span>›</span><span>{e(c['name'])}</span></nav>
+<article class="post coin-page">
+  <div class="coin-top">
+    <div class="coin-id"><span class="coin-sym">{e(c['symbol'])}</span>
+      <h1>{e(label)}の価格・チャートと最新ニュース</h1></div>
+    <div class="coin-px" data-coin="{e(c['id'])}"><b class="q-px">¥{fmt_price(c['jpy'])}</b>{change_span(c['change_24h'])}
+      <small class="q-time">{e(when)} 時点・24h比</small></div>
+  </div>
+  {chart_svg(c, "最新")}
+  {coin_stats(c)}
+  {about}
+  <p class="coin-note">価格はページを開いている間、約2分ごとに自動更新します。チャートと統計は{e(when)}時点(円換算)。データ: CoinGecko。
+  このページは情報提供を目的としたもので、売買を勧めるものではありません。</p>
+</article>
+{section_head(f"{c['name']}の最新ニュース", "NEWS")}
+{card_list(news) or "<p class='empty'>関連するニュースはまだありません。</p>"}
+<section class="coin-others"><h2>ほかの銘柄</h2><div class="coin-links">{others}</div></section>"""
+        crumbs = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "トップ", "item": f"{URL}/"},
+            {"@type": "ListItem", "position": 2, "name": "相場", "item": f"{URL}/market/"},
+            {"@type": "ListItem", "position": 3, "name": c["name"], "item": f"{URL}{path}"}]}
+        write(path, page(f"{label}の価格・チャート・最新ニュース【円建て】", body, ctx, path=path,
+                         desc=f"{label}の円建て価格と7日間のチャート、時価総額などのデータ、最新ニュースをまとめて確認できます。",
+                         head_extra=f'<script type="application/ld+json">{json.dumps(crumbs, ensure_ascii=False)}</script>'))
 
 
 def build_search(articles, ctx):
@@ -1122,7 +1392,7 @@ def build_static_pages(ctx):
     about = f"""<div class='page-head'><span>ABOUT</span><h1>このサイトについて</h1></div>
 <div class="prose">
 <p>{e(SITE)}({e(SITE_JA)})は、忙しい人が通勤中の3分で暗号資産(仮想通貨)の動きをつかめるよう、海外・国内の主要ニュースを3行に要約して届けるニュースサイトです。{e(UPDATE_TIMES)}。</p>
-<h2>編集方針</h2>
+<h2 id="policy">編集方針</h2>
 <ul>
 <li>海外の主要メディアの報道をもとに、AIを使って日本語で要約しています。</li>
 <li>宣伝記事・プレスリリース・「おすすめ銘柄」型の記事は掲載しません。</li>
@@ -1130,6 +1400,19 @@ def build_static_pages(ctx):
 <li>見出しで値動きを表す言葉は、実際の24時間変動率に基づいて使います(2〜5%:上昇・下落/5〜10%:急騰・急落/10%以上:暴騰・暴落)。</li>
 <li>特定の銘柄の売買を勧めることはしません。</li>
 <li>記事の画像はAIで生成したイメージです。実在の人物は描写しません。画像内の変動率は記事作成時点の実際の数値です。</li>
+</ul>
+<h2 id="ai">AIの使い方</h2>
+<ul>
+<li>AIが行うこと: ニュースの選別、日本語での要約(3行・詳しく)、見出し、用語の説明、イメージ画像の作成。</li>
+<li>自動で確認していること: 見出しの値動きの表現を実際の価格データと照合、宣伝記事やプレスリリースの除外、同じニュースの重複掲載の防止、すべての記事への出典リンクの掲載。</li>
+<li>元の報道にない数字や事実は書かないようAIに指示していますが、誤りが含まれる可能性があります。重要な判断の前には必ず元記事をご確認ください。</li>
+</ul>
+<h2 id="corrections">訂正の方針</h2>
+<p>記事の内容に誤りが見つかった場合は、確認のうえ速やかに修正します。誤りにお気づきの際は、該当ページのURLを添えて<a href="/contact/">お問い合わせ</a>からお知らせください。</p>
+<h2 id="data">データの出典</h2>
+<ul>
+<li>暗号資産の価格・時価総額・取引高: <a href="https://www.coingecko.com/" target="_blank" rel="noopener">CoinGecko</a></li>
+<li>恐怖・強欲指数(Crypto Fear &amp; Greed Index): <a href="https://alternative.me/crypto/fear-and-greed-index/" target="_blank" rel="noopener">Alternative.me</a></li>
 </ul>
 <h2 id="operator">運営者情報</h2>
 <table class="info-table">
@@ -1150,7 +1433,7 @@ def build_static_pages(ctx):
 <h2>アクセス解析について</h2>
 <p>当サイトでは、サービス向上のためアクセス解析ツール(Cloudflare Web Analytics など)を利用する場合があります。データは匿名で収集され、個人を特定するものではありません。</p>
 <h2>外部サービスについて</h2>
-<p>価格表示のため、閲覧時にCoinGeckoのAPIへ接続します。</p>
+<p>価格表示のため、閲覧時にCoinGeckoのAPIへ接続します。表示モード(ライト/ダーク)の選択は、閲覧中のブラウザ内にのみ保存します。</p>
 <h2>著作権について</h2>
 <p>当サイトの要約記事は各出典元の報道を参考に独自に作成したものです。元記事の著作権は各出典元に帰属します。</p>
 <p>制定日: {now_jst():%Y年%m月%d日}</p>
@@ -1192,6 +1475,8 @@ def build_feeds(articles, briefings, terms=()):
             u("/contact/"), u("/guide/")]
     urls += [u(f"/guide/{g['slug']}/", g["updated"] or None) for g in load_guides(ROOT)]
     urls += [u(TAX_PATH, "2026-12-23")]
+    prices = read_json(DATA_DIR / "prices.json") or {}
+    urls += [u(coin_url(c), today) for c in prices.get("coins", [])]
     weeklies = load_weeklies()
     if weeklies:
         urls += [u("/weekly/", weeklies[0]["created"])] + [u(weekly_url(w), w["created"]) for w in weeklies]
@@ -1252,7 +1537,7 @@ def main():
     for t in terms:
         for w in [t["word"]] + list(t.get("aliases") or []):
             gl_by_word.setdefault(norm(w), t["slug"])
-    ctx = {"prices": prices, "months": months, "briefings": briefings, "important": important, "guides": guides,
+    ctx = {"prices": prices, "market": read_json(DATA_DIR / "market.json"), "months": months, "briefings": briefings, "important": important, "guides": guides,
            "glossary": terms, "gl_by_word": gl_by_word, "gl_pairs": term_pairs(terms)}
 
     if PUBLIC_DIR.exists():
@@ -1281,6 +1566,7 @@ def main():
         build_article(a, related, newer, older, ctx)
     build_briefings(briefings, by_id, ctx)
     build_market(articles, ctx)
+    build_coins(articles, ctx)
     build_search(articles, ctx)
     weeklies = load_weeklies()
     build_weekly(weeklies, by_id, ctx)

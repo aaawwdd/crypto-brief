@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script>try{var t=localStorage.getItem("cb-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <title>X 投稿準備 | CRYPTO BRIEF</title>
 <meta name="description" content="CRYPTO BRIEF(クリプトブリーフ)は、海外・国内の暗号資産ニュースを3行で要約。毎日 7:15 / 12:15 / 18:15 更新">
 <meta name="robots" content="noindex">
@@ -23,13 +25,15 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="alternate" type="application/rss+xml" title="CRYPTO BRIEF" href="/feed.xml">
-<link rel="stylesheet" href="/style.css?v=dc9ce6af">
-<script src="/app.js?v=8aab1dae" defer></script>
+<link rel="stylesheet" href="/style.css?v=223f6125">
+<script src="/app.js?v=ec0413c9" defer></script>
 
 </head>
 <body>
 <a class="skip" href="#main">本文へスキップ</a>
-<div class="utility"><div class="wrap"><span>2026年12月24日(木)</span><span>毎日 7:15 / 12:15 / 18:15 更新</span></div></div>
+<div class="utility"><div class="wrap"><span>2026年12月24日(木)</span><span class="u-right"><span class="u-times">毎日 7:15 / 12:15 / 18:15 更新</span>
+<a class="u-btn" href="/search/" aria-label="ニュースを検索"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>検索</span></a>
+<button class="u-btn theme-btn" type="button" aria-label="ダークモードに切り替え"><svg class="ic-moon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="currentColor"/></svg><svg class="ic-sun" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2.5v2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" transform="rotate(0 12 12)"/><path d="M12 2.5v2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" transform="rotate(45 12 12)"/><path d="M12 2.5v2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" transform="rotate(90 12 12)"/><path d="M12 2.5v2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" transform="rotate(135 12 12)"/><path d="M12 2.5v2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" transform="rotate(180 12 12)"/><path d="M12 2.5v2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" transform="rotate(225 12 12)"/><path d="M12 2.5v2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" transform="rotate(270 12 12)"/><path d="M12 2.5v2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" transform="rotate(315 12 12)"/></svg><span class="tb-text">表示</span></button></span></div></div>
 <header class="masthead">
   <div class="wrap brand-row">
     <a class="brand" href="/" aria-label="CRYPTO BRIEF トップへ">
@@ -37,11 +41,20 @@
       <span class="brand-ja">クリプトブリーフ<i></i>3分でわかる、暗号資産ニュース</span>
     </a>
   </div>
-  <nav class="catnav" aria-label="カテゴリー"><div class="wrap"><a href="/">トップ</a><a href="/market/">相場</a><a href="/guide/">ガイド</a><a href="/glossary/">用語集</a><a href="/tools/crypto-tax/">税金計算</a><a href="/category/bitcoin/">ビットコイン</a><a href="/category/altcoin/">アルトコイン</a><a href="/category/regulation/">規制・税金</a><a href="/category/etf/">ETF・機関投資家</a><a href="/category/market/">市況</a><a href="/category/tech/">技術・Web3</a><a href="/category/japan/">国内ニュース</a><a href="/briefing/">まとめ</a><a href="/search/">検索</a></div></nav>
+  <nav class="catnav" aria-label="メニュー"><div class="wrap nav-row">
+  <details class="dd"><summary class="nav-i">ニュース</summary>
+    <div class="dd-menu"><a class="dd-all" href="/">新着ニュース(すべて)</a><a href="/category/bitcoin/">ビットコイン</a><a href="/category/altcoin/">アルトコイン</a><a href="/category/regulation/">規制・税金</a><a href="/category/etf/">ETF・機関投資家</a><a href="/category/market/">市況</a><a href="/category/tech/">技術・Web3</a><a href="/category/japan/">国内ニュース</a></div></details>
+  <details class="dd"><summary class="nav-i">相場</summary>
+    <div class="dd-menu"><a class="dd-all" href="/market/">価格一覧・今日の市場</a><a href="/coin/bitcoin/">ビットコイン<small>BTC</small></a><a href="/coin/ethereum/">イーサリアム<small>ETH</small></a><a href="/coin/xrp/">エックスアールピー<small>XRP</small></a><a href="/coin/solana/">ソラナ<small>SOL</small></a><a href="/coin/dogecoin/">ドージコイン<small>DOGE</small></a></div></details>
+  <a class="nav-i" href="/briefing/">まとめ</a>
+  <a class="nav-i" href="/guide/">ガイド</a>
+  <a class="nav-i" href="/glossary/">用語集</a>
+  <a class="nav-i" href="/tools/crypto-tax/">税金計算</a>
+</div></nav>
 </header>
 <div class="ticker">
   <div class="tk-label"><span class="pulse"></span>MARKETS</div>
-  <div class="tk-viewport"><div class="tk-track"><div class="tk-group"><a class="tk" href="/market/" data-coin="bitcoin"><b>BTC</b><span class="tk-name">ビットコイン</span><span class="q-px">¥7,786,580</span><span class="q-ch up ">▲1.74%</span></a><a class="tk" href="/market/" data-coin="ethereum"><b>ETH</b><span class="tk-name">イーサリアム</span><span class="q-px">¥253,826</span><span class="q-ch up ">▲3.11%</span></a><a class="tk" href="/market/" data-coin="ripple"><b>XRP</b><span class="tk-name">エックスアールピー</span><span class="q-px">¥128.1</span><span class="q-ch up ">▲2.64%</span></a><a class="tk" href="/market/" data-coin="solana"><b>SOL</b><span class="tk-name">ソラナ</span><span class="q-px">¥9,771</span><span class="q-ch up ">▲2.29%</span></a><a class="tk" href="/market/" data-coin="dogecoin"><b>DOGE</b><span class="tk-name">ドージコイン</span><span class="q-px">¥8.2</span><span class="q-ch up ">▲1.47%</span></a><a class="tk" href="/market/" data-coin="bitcoin"><b>BTC</b><span class="tk-name">ビットコイン</span><span class="q-px">¥7,786,580</span><span class="q-ch up ">▲1.74%</span></a><a class="tk" href="/market/" data-coin="ethereum"><b>ETH</b><span class="tk-name">イーサリアム</span><span class="q-px">¥253,826</span><span class="q-ch up ">▲3.11%</span></a><a class="tk" href="/market/" data-coin="ripple"><b>XRP</b><span class="tk-name">エックスアールピー</span><span class="q-px">¥128.1</span><span class="q-ch up ">▲2.64%</span></a><a class="tk" href="/market/" data-coin="solana"><b>SOL</b><span class="tk-name">ソラナ</span><span class="q-px">¥9,771</span><span class="q-ch up ">▲2.29%</span></a><a class="tk" href="/market/" data-coin="dogecoin"><b>DOGE</b><span class="tk-name">ドージコイン</span><span class="q-px">¥8.2</span><span class="q-ch up ">▲1.47%</span></a></div><div class="tk-group" aria-hidden="true"><a tabindex="-1" class="tk" href="/market/" data-coin="bitcoin"><b>BTC</b><span class="tk-name">ビットコイン</span><span class="q-px">¥7,786,580</span><span class="q-ch up ">▲1.74%</span></a><a tabindex="-1" class="tk" href="/market/" data-coin="ethereum"><b>ETH</b><span class="tk-name">イーサリアム</span><span class="q-px">¥253,826</span><span class="q-ch up ">▲3.11%</span></a><a tabindex="-1" class="tk" href="/market/" data-coin="ripple"><b>XRP</b><span class="tk-name">エックスアールピー</span><span class="q-px">¥128.1</span><span class="q-ch up ">▲2.64%</span></a><a tabindex="-1" class="tk" href="/market/" data-coin="solana"><b>SOL</b><span class="tk-name">ソラナ</span><span class="q-px">¥9,771</span><span class="q-ch up ">▲2.29%</span></a><a tabindex="-1" class="tk" href="/market/" data-coin="dogecoin"><b>DOGE</b><span class="tk-name">ドージコイン</span><span class="q-px">¥8.2</span><span class="q-ch up ">▲1.47%</span></a><a tabindex="-1" class="tk" href="/market/" data-coin="bitcoin"><b>BTC</b><span class="tk-name">ビットコイン</span><span class="q-px">¥7,786,580</span><span class="q-ch up ">▲1.74%</span></a><a tabindex="-1" class="tk" href="/market/" data-coin="ethereum"><b>ETH</b><span class="tk-name">イーサリアム</span><span class="q-px">¥253,826</span><span class="q-ch up ">▲3.11%</span></a><a tabindex="-1" class="tk" href="/market/" data-coin="ripple"><b>XRP</b><span class="tk-name">エックスアールピー</span><span class="q-px">¥128.1</span><span class="q-ch up ">▲2.64%</span></a><a tabindex="-1" class="tk" href="/market/" data-coin="solana"><b>SOL</b><span class="tk-name">ソラナ</span><span class="q-px">¥9,771</span><span class="q-ch up ">▲2.29%</span></a><a tabindex="-1" class="tk" href="/market/" data-coin="dogecoin"><b>DOGE</b><span class="tk-name">ドージコイン</span><span class="q-px">¥8.2</span><span class="q-ch up ">▲1.47%</span></a></div></div></div>
+  <div class="tk-viewport"><div class="tk-track"><div class="tk-group"><a class="tk" href="/coin/bitcoin/" data-coin="bitcoin"><b>BTC</b><span class="tk-name">ビットコイン</span><span class="q-px">¥7,786,580</span><span class="q-ch up ">▲1.74%</span></a><a class="tk" href="/coin/ethereum/" data-coin="ethereum"><b>ETH</b><span class="tk-name">イーサリアム</span><span class="q-px">¥253,826</span><span class="q-ch up ">▲3.11%</span></a><a class="tk" href="/coin/xrp/" data-coin="ripple"><b>XRP</b><span class="tk-name">エックスアールピー</span><span class="q-px">¥128.1</span><span class="q-ch up ">▲2.64%</span></a><a class="tk" href="/coin/solana/" data-coin="solana"><b>SOL</b><span class="tk-name">ソラナ</span><span class="q-px">¥9,771</span><span class="q-ch up ">▲2.29%</span></a><a class="tk" href="/coin/dogecoin/" data-coin="dogecoin"><b>DOGE</b><span class="tk-name">ドージコイン</span><span class="q-px">¥8.2</span><span class="q-ch up ">▲1.47%</span></a><a class="tk" href="/coin/bitcoin/" data-coin="bitcoin"><b>BTC</b><span class="tk-name">ビットコイン</span><span class="q-px">¥7,786,580</span><span class="q-ch up ">▲1.74%</span></a><a class="tk" href="/coin/ethereum/" data-coin="ethereum"><b>ETH</b><span class="tk-name">イーサリアム</span><span class="q-px">¥253,826</span><span class="q-ch up ">▲3.11%</span></a><a class="tk" href="/coin/xrp/" data-coin="ripple"><b>XRP</b><span class="tk-name">エックスアールピー</span><span class="q-px">¥128.1</span><span class="q-ch up ">▲2.64%</span></a><a class="tk" href="/coin/solana/" data-coin="solana"><b>SOL</b><span class="tk-name">ソラナ</span><span class="q-px">¥9,771</span><span class="q-ch up ">▲2.29%</span></a><a class="tk" href="/coin/dogecoin/" data-coin="dogecoin"><b>DOGE</b><span class="tk-name">ドージコイン</span><span class="q-px">¥8.2</span><span class="q-ch up ">▲1.47%</span></a></div><div class="tk-group" aria-hidden="true"><a tabindex="-1" class="tk" href="/coin/bitcoin/" data-coin="bitcoin"><b>BTC</b><span class="tk-name">ビットコイン</span><span class="q-px">¥7,786,580</span><span class="q-ch up ">▲1.74%</span></a><a tabindex="-1" class="tk" href="/coin/ethereum/" data-coin="ethereum"><b>ETH</b><span class="tk-name">イーサリアム</span><span class="q-px">¥253,826</span><span class="q-ch up ">▲3.11%</span></a><a tabindex="-1" class="tk" href="/coin/xrp/" data-coin="ripple"><b>XRP</b><span class="tk-name">エックスアールピー</span><span class="q-px">¥128.1</span><span class="q-ch up ">▲2.64%</span></a><a tabindex="-1" class="tk" href="/coin/solana/" data-coin="solana"><b>SOL</b><span class="tk-name">ソラナ</span><span class="q-px">¥9,771</span><span class="q-ch up ">▲2.29%</span></a><a tabindex="-1" class="tk" href="/coin/dogecoin/" data-coin="dogecoin"><b>DOGE</b><span class="tk-name">ドージコイン</span><span class="q-px">¥8.2</span><span class="q-ch up ">▲1.47%</span></a><a tabindex="-1" class="tk" href="/coin/bitcoin/" data-coin="bitcoin"><b>BTC</b><span class="tk-name">ビットコイン</span><span class="q-px">¥7,786,580</span><span class="q-ch up ">▲1.74%</span></a><a tabindex="-1" class="tk" href="/coin/ethereum/" data-coin="ethereum"><b>ETH</b><span class="tk-name">イーサリアム</span><span class="q-px">¥253,826</span><span class="q-ch up ">▲3.11%</span></a><a tabindex="-1" class="tk" href="/coin/xrp/" data-coin="ripple"><b>XRP</b><span class="tk-name">エックスアールピー</span><span class="q-px">¥128.1</span><span class="q-ch up ">▲2.64%</span></a><a tabindex="-1" class="tk" href="/coin/solana/" data-coin="solana"><b>SOL</b><span class="tk-name">ソラナ</span><span class="q-px">¥9,771</span><span class="q-ch up ">▲2.29%</span></a><a tabindex="-1" class="tk" href="/coin/dogecoin/" data-coin="dogecoin"><b>DOGE</b><span class="tk-name">ドージコイン</span><span class="q-px">¥8.2</span><span class="q-ch up ">▲1.47%</span></a></div></div></div>
   <div class="tk-time q-time">12/24(木) 18:16 時点・24h比</div>
 </div>
 <div class="wrap layout"><main id="main"><div class='page-head'><span>X KIT</span><h1>X 投稿準備(運営者用)</h1></div>
@@ -261,69 +274,6 @@ $BTC #仮想通貨
 https://crypto-brief.tkssbj95.workers.dev/news/20261224-3f5a45c0/">文章をコピー</button>
     <span class="kit-label">12/24(木) 07:23</span>
   </div>
-</div><div class="kit" data-kit="a-20261223-69e8dc48">
-  <div class="kit-head"><span class="kit-kind">重要ニュース</span><span class="kit-done">✓ 投稿済み</span></div>
-  <div class="kit-title">米下院議員、金融・暗号資産企業に「量子耐性」への早急な対応を要請</div>
-  <pre class="kit-text">【重要】米下院議員、金融・暗号資産企業に「量子耐性」への早急な対応を要請
-
-・米下院の委員会指導部が金融・暗号業界に書簡
-・AIの急激な発展に伴う量子脅威への対策を促す
-
-#アメリカ #仮想通貨
-https://crypto-brief.tkssbj95.workers.dev/news/20261223-69e8dc48/</pre>
-  <div class="kit-actions">
-    <a class="sh sh-x" href="https://x.com/intent/post?text=%E3%80%90%E9%87%8D%E8%A6%81%E3%80%91%E7%B1%B3%E4%B8%8B%E9%99%A2%E8%AD%B0%E5%93%A1%E3%80%81%E9%87%91%E8%9E%8D%E3%83%BB%E6%9A%97%E5%8F%B7%E8%B3%87%E7%94%A3%E4%BC%81%E6%A5%AD%E3%81%AB%E3%80%8C%E9%87%8F%E5%AD%90%E8%80%90%E6%80%A7%E3%80%8D%E3%81%B8%E3%81%AE%E6%97%A9%E6%80%A5%E3%81%AA%E5%AF%BE%E5%BF%9C%E3%82%92%E8%A6%81%E8%AB%8B%0A%0A%E3%83%BB%E7%B1%B3%E4%B8%8B%E9%99%A2%E3%81%AE%E5%A7%94%E5%93%A1%E4%BC%9A%E6%8C%87%E5%B0%8E%E9%83%A8%E3%81%8C%E9%87%91%E8%9E%8D%E3%83%BB%E6%9A%97%E5%8F%B7%E6%A5%AD%E7%95%8C%E3%81%AB%E6%9B%B8%E7%B0%A1%0A%E3%83%BBAI%E3%81%AE%E6%80%A5%E6%BF%80%E3%81%AA%E7%99%BA%E5%B1%95%E3%81%AB%E4%BC%B4%E3%81%86%E9%87%8F%E5%AD%90%E8%84%85%E5%A8%81%E3%81%B8%E3%81%AE%E5%AF%BE%E7%AD%96%E3%82%92%E4%BF%83%E3%81%99%0A%0A%23%E3%82%A2%E3%83%A1%E3%83%AA%E3%82%AB%20%23%E4%BB%AE%E6%83%B3%E9%80%9A%E8%B2%A8%0Ahttps%3A%2F%2Fcrypto-brief.tkssbj95.workers.dev%2Fnews%2F20261223-69e8dc48%2F" target="_blank" rel="noopener" data-mark="a-20261223-69e8dc48">Xに投稿</a>
-    <button class="sh sh-copy" type="button" data-copy="【重要】米下院議員、金融・暗号資産企業に「量子耐性」への早急な対応を要請
-
-・米下院の委員会指導部が金融・暗号業界に書簡
-・AIの急激な発展に伴う量子脅威への対策を促す
-
-#アメリカ #仮想通貨
-https://crypto-brief.tkssbj95.workers.dev/news/20261223-69e8dc48/">文章をコピー</button>
-    <span class="kit-label">12/23(水) 18:15</span>
-  </div>
-</div><div class="kit" data-kit="a-20261223-ff1d9b43">
-  <div class="kit-head"><span class="kit-kind">重要ニュース</span><span class="kit-done">✓ 投稿済み</span></div>
-  <div class="kit-title">日本、年末年始のオンラインサービス停止へ AIハッカー対策</div>
-  <pre class="kit-text">【重要】日本、年末年始のオンラインサービス停止へ AIハッカー対策
-
-・海外や日本でサイバー攻撃への懸念が高まる
-・医薬品医療機器総合機構が年末年始に停止へ
-
-#AI #仮想通貨
-https://crypto-brief.tkssbj95.workers.dev/news/20261223-ff1d9b43/</pre>
-  <div class="kit-actions">
-    <a class="sh sh-x" href="https://x.com/intent/post?text=%E3%80%90%E9%87%8D%E8%A6%81%E3%80%91%E6%97%A5%E6%9C%AC%E3%80%81%E5%B9%B4%E6%9C%AB%E5%B9%B4%E5%A7%8B%E3%81%AE%E3%82%AA%E3%83%B3%E3%83%A9%E3%82%A4%E3%83%B3%E3%82%B5%E3%83%BC%E3%83%93%E3%82%B9%E5%81%9C%E6%AD%A2%E3%81%B8%20AI%E3%83%8F%E3%83%83%E3%82%AB%E3%83%BC%E5%AF%BE%E7%AD%96%0A%0A%E3%83%BB%E6%B5%B7%E5%A4%96%E3%82%84%E6%97%A5%E6%9C%AC%E3%81%A7%E3%82%B5%E3%82%A4%E3%83%90%E3%83%BC%E6%94%BB%E6%92%83%E3%81%B8%E3%81%AE%E6%87%B8%E5%BF%B5%E3%81%8C%E9%AB%98%E3%81%BE%E3%82%8B%0A%E3%83%BB%E5%8C%BB%E8%96%AC%E5%93%81%E5%8C%BB%E7%99%82%E6%A9%9F%E5%99%A8%E7%B7%8F%E5%90%88%E6%A9%9F%E6%A7%8B%E3%81%8C%E5%B9%B4%E6%9C%AB%E5%B9%B4%E5%A7%8B%E3%81%AB%E5%81%9C%E6%AD%A2%E3%81%B8%0A%0A%23AI%20%23%E4%BB%AE%E6%83%B3%E9%80%9A%E8%B2%A8%0Ahttps%3A%2F%2Fcrypto-brief.tkssbj95.workers.dev%2Fnews%2F20261223-ff1d9b43%2F" target="_blank" rel="noopener" data-mark="a-20261223-ff1d9b43">Xに投稿</a>
-    <button class="sh sh-copy" type="button" data-copy="【重要】日本、年末年始のオンラインサービス停止へ AIハッカー対策
-
-・海外や日本でサイバー攻撃への懸念が高まる
-・医薬品医療機器総合機構が年末年始に停止へ
-
-#AI #仮想通貨
-https://crypto-brief.tkssbj95.workers.dev/news/20261223-ff1d9b43/">文章をコピー</button>
-    <span class="kit-label">12/23(水) 18:15</span>
-  </div>
-</div><div class="kit" data-kit="a-20261223-d8696f33">
-  <div class="kit-head"><span class="kit-kind">重要ニュース</span><span class="kit-done">✓ 投稿済み</span></div>
-  <div class="kit-title">ストライプのBridge、連邦信託銀行としてステーブルコイン発行の最終承認を獲得</div>
-  <pre class="kit-text">【重要】ストライプのBridge、連邦信託銀行としてステーブルコイン発行の最終承認を獲得
-
-・決済大手ストライプ傘下のBridgeが銀行免許を取得
-・米通貨監督庁（OCC）から連邦信託銀行として承認
-
-#ステーブルコイン #仮想通貨
-https://crypto-brief.tkssbj95.workers.dev/news/20261223-d8696f33/</pre>
-  <div class="kit-actions">
-    <a class="sh sh-x" href="https://x.com/intent/post?text=%E3%80%90%E9%87%8D%E8%A6%81%E3%80%91%E3%82%B9%E3%83%88%E3%83%A9%E3%82%A4%E3%83%97%E3%81%AEBridge%E3%80%81%E9%80%A3%E9%82%A6%E4%BF%A1%E8%A8%97%E9%8A%80%E8%A1%8C%E3%81%A8%E3%81%97%E3%81%A6%E3%82%B9%E3%83%86%E3%83%BC%E3%83%96%E3%83%AB%E3%82%B3%E3%82%A4%E3%83%B3%E7%99%BA%E8%A1%8C%E3%81%AE%E6%9C%80%E7%B5%82%E6%89%BF%E8%AA%8D%E3%82%92%E7%8D%B2%E5%BE%97%0A%0A%E3%83%BB%E6%B1%BA%E6%B8%88%E5%A4%A7%E6%89%8B%E3%82%B9%E3%83%88%E3%83%A9%E3%82%A4%E3%83%97%E5%82%98%E4%B8%8B%E3%81%AEBridge%E3%81%8C%E9%8A%80%E8%A1%8C%E5%85%8D%E8%A8%B1%E3%82%92%E5%8F%96%E5%BE%97%0A%E3%83%BB%E7%B1%B3%E9%80%9A%E8%B2%A8%E7%9B%A3%E7%9D%A3%E5%BA%81%EF%BC%88OCC%EF%BC%89%E3%81%8B%E3%82%89%E9%80%A3%E9%82%A6%E4%BF%A1%E8%A8%97%E9%8A%80%E8%A1%8C%E3%81%A8%E3%81%97%E3%81%A6%E6%89%BF%E8%AA%8D%0A%0A%23%E3%82%B9%E3%83%86%E3%83%BC%E3%83%96%E3%83%AB%E3%82%B3%E3%82%A4%E3%83%B3%20%23%E4%BB%AE%E6%83%B3%E9%80%9A%E8%B2%A8%0Ahttps%3A%2F%2Fcrypto-brief.tkssbj95.workers.dev%2Fnews%2F20261223-d8696f33%2F" target="_blank" rel="noopener" data-mark="a-20261223-d8696f33">Xに投稿</a>
-    <button class="sh sh-copy" type="button" data-copy="【重要】ストライプのBridge、連邦信託銀行としてステーブルコイン発行の最終承認を獲得
-
-・決済大手ストライプ傘下のBridgeが銀行免許を取得
-・米通貨監督庁（OCC）から連邦信託銀行として承認
-
-#ステーブルコイン #仮想通貨
-https://crypto-brief.tkssbj95.workers.dev/news/20261223-d8696f33/">文章をコピー</button>
-    <span class="kit-label">12/23(水) 18:15</span>
-  </div>
 </div><div class="kit" data-kit="a-20261224-56b8d53c">
   <div class="kit-head"><span class="kit-kind">ニュース</span><span class="kit-done">✓ 投稿済み</span></div>
   <div class="kit-title">オルンド、アセットマネジメントOneと日本ETFのトークン化を検討</div>
@@ -386,6 +336,69 @@ https://crypto-brief.tkssbj95.workers.dev/news/20261224-6ec268c0/</pre>
 #中国 #仮想通貨
 https://crypto-brief.tkssbj95.workers.dev/news/20261224-6ec268c0/">文章をコピー</button>
     <span class="kit-label">12/24(木) 18:17</span>
+  </div>
+</div><div class="kit" data-kit="a-20261224-ba733464">
+  <div class="kit-head"><span class="kit-kind">ニュース</span><span class="kit-done">✓ 投稿済み</span></div>
+  <div class="kit-title">Evernode、ハッキング被害を受けネットワーク停止へ</div>
+  <pre class="kit-text">Evernode、ハッキング被害を受けネットワーク停止へ
+
+・分散型計算ネットワークのEvernodeがハッキング被害を受けたことを公表した。
+・攻撃によりスマートコントラクトが侵害され、保有者へトークンの購入停止を呼びかけている。
+
+#ハッキング #仮想通貨
+https://crypto-brief.tkssbj95.workers.dev/news/20261224-ba733464/</pre>
+  <div class="kit-actions">
+    <a class="sh sh-x" href="https://x.com/intent/post?text=Evernode%E3%80%81%E3%83%8F%E3%83%83%E3%82%AD%E3%83%B3%E3%82%B0%E8%A2%AB%E5%AE%B3%E3%82%92%E5%8F%97%E3%81%91%E3%83%8D%E3%83%83%E3%83%88%E3%83%AF%E3%83%BC%E3%82%AF%E5%81%9C%E6%AD%A2%E3%81%B8%0A%0A%E3%83%BB%E5%88%86%E6%95%A3%E5%9E%8B%E8%A8%88%E7%AE%97%E3%83%8D%E3%83%83%E3%83%88%E3%83%AF%E3%83%BC%E3%82%AF%E3%81%AEEvernode%E3%81%8C%E3%83%8F%E3%83%83%E3%82%AD%E3%83%B3%E3%82%B0%E8%A2%AB%E5%AE%B3%E3%82%92%E5%8F%97%E3%81%91%E3%81%9F%E3%81%93%E3%81%A8%E3%82%92%E5%85%AC%E8%A1%A8%E3%81%97%E3%81%9F%E3%80%82%0A%E3%83%BB%E6%94%BB%E6%92%83%E3%81%AB%E3%82%88%E3%82%8A%E3%82%B9%E3%83%9E%E3%83%BC%E3%83%88%E3%82%B3%E3%83%B3%E3%83%88%E3%83%A9%E3%82%AF%E3%83%88%E3%81%8C%E4%BE%B5%E5%AE%B3%E3%81%95%E3%82%8C%E3%80%81%E4%BF%9D%E6%9C%89%E8%80%85%E3%81%B8%E3%83%88%E3%83%BC%E3%82%AF%E3%83%B3%E3%81%AE%E8%B3%BC%E5%85%A5%E5%81%9C%E6%AD%A2%E3%82%92%E5%91%BC%E3%81%B3%E3%81%8B%E3%81%91%E3%81%A6%E3%81%84%E3%82%8B%E3%80%82%0A%0A%23%E3%83%8F%E3%83%83%E3%82%AD%E3%83%B3%E3%82%B0%20%23%E4%BB%AE%E6%83%B3%E9%80%9A%E8%B2%A8%0Ahttps%3A%2F%2Fcrypto-brief.tkssbj95.workers.dev%2Fnews%2F20261224-ba733464%2F" target="_blank" rel="noopener" data-mark="a-20261224-ba733464">Xに投稿</a>
+    <button class="sh sh-copy" type="button" data-copy="Evernode、ハッキング被害を受けネットワーク停止へ
+
+・分散型計算ネットワークのEvernodeがハッキング被害を受けたことを公表した。
+・攻撃によりスマートコントラクトが侵害され、保有者へトークンの購入停止を呼びかけている。
+
+#ハッキング #仮想通貨
+https://crypto-brief.tkssbj95.workers.dev/news/20261224-ba733464/">文章をコピー</button>
+    <span class="kit-label">12/24(木) 12:15</span>
+  </div>
+</div><div class="kit" data-kit="a-20261224-1bd3f82b">
+  <div class="kit-head"><span class="kit-kind">ニュース</span><span class="kit-done">✓ 投稿済み</span></div>
+  <div class="kit-title">制裁対象への暗号資産流入、2026年は約600億ドルに減少 トリムラボ報告</div>
+  <pre class="kit-text">制裁対象への暗号資産流入、2026年は約600億ドルに減少 トリムラボ報告
+
+・ブロックチェーン分析企業TRMラボによると、制裁対象への暗号資金流入が減少した。
+・米欧などによる制裁件数は過去最多を記録し、闇の金融ネットワークの摘発が進ん…
+
+#ブロックチェーン #仮想通貨
+https://crypto-brief.tkssbj95.workers.dev/news/20261224-1bd3f82b/</pre>
+  <div class="kit-actions">
+    <a class="sh sh-x" href="https://x.com/intent/post?text=%E5%88%B6%E8%A3%81%E5%AF%BE%E8%B1%A1%E3%81%B8%E3%81%AE%E6%9A%97%E5%8F%B7%E8%B3%87%E7%94%A3%E6%B5%81%E5%85%A5%E3%80%812026%E5%B9%B4%E3%81%AF%E7%B4%84600%E5%84%84%E3%83%89%E3%83%AB%E3%81%AB%E6%B8%9B%E5%B0%91%20%E3%83%88%E3%83%AA%E3%83%A0%E3%83%A9%E3%83%9C%E5%A0%B1%E5%91%8A%0A%0A%E3%83%BB%E3%83%96%E3%83%AD%E3%83%83%E3%82%AF%E3%83%81%E3%82%A7%E3%83%BC%E3%83%B3%E5%88%86%E6%9E%90%E4%BC%81%E6%A5%ADTRM%E3%83%A9%E3%83%9C%E3%81%AB%E3%82%88%E3%82%8B%E3%81%A8%E3%80%81%E5%88%B6%E8%A3%81%E5%AF%BE%E8%B1%A1%E3%81%B8%E3%81%AE%E6%9A%97%E5%8F%B7%E8%B3%87%E9%87%91%E6%B5%81%E5%85%A5%E3%81%8C%E6%B8%9B%E5%B0%91%E3%81%97%E3%81%9F%E3%80%82%0A%E3%83%BB%E7%B1%B3%E6%AC%A7%E3%81%AA%E3%81%A9%E3%81%AB%E3%82%88%E3%82%8B%E5%88%B6%E8%A3%81%E4%BB%B6%E6%95%B0%E3%81%AF%E9%81%8E%E5%8E%BB%E6%9C%80%E5%A4%9A%E3%82%92%E8%A8%98%E9%8C%B2%E3%81%97%E3%80%81%E9%97%87%E3%81%AE%E9%87%91%E8%9E%8D%E3%83%8D%E3%83%83%E3%83%88%E3%83%AF%E3%83%BC%E3%82%AF%E3%81%AE%E6%91%98%E7%99%BA%E3%81%8C%E9%80%B2%E3%82%93%E2%80%A6%0A%0A%23%E3%83%96%E3%83%AD%E3%83%83%E3%82%AF%E3%83%81%E3%82%A7%E3%83%BC%E3%83%B3%20%23%E4%BB%AE%E6%83%B3%E9%80%9A%E8%B2%A8%0Ahttps%3A%2F%2Fcrypto-brief.tkssbj95.workers.dev%2Fnews%2F20261224-1bd3f82b%2F" target="_blank" rel="noopener" data-mark="a-20261224-1bd3f82b">Xに投稿</a>
+    <button class="sh sh-copy" type="button" data-copy="制裁対象への暗号資産流入、2026年は約600億ドルに減少 トリムラボ報告
+
+・ブロックチェーン分析企業TRMラボによると、制裁対象への暗号資金流入が減少した。
+・米欧などによる制裁件数は過去最多を記録し、闇の金融ネットワークの摘発が進ん…
+
+#ブロックチェーン #仮想通貨
+https://crypto-brief.tkssbj95.workers.dev/news/20261224-1bd3f82b/">文章をコピー</button>
+    <span class="kit-label">12/24(木) 07:23</span>
+  </div>
+</div><div class="kit" data-kit="a-20261224-ed4f795f">
+  <div class="kit-head"><span class="kit-kind">ニュース</span><span class="kit-done">✓ 投稿済み</span></div>
+  <div class="kit-title">ウクライナ大統領、暗号資産規制法に署名 2027年7月施行へ</div>
+  <pre class="kit-text">ウクライナ大統領、暗号資産規制法に署名 2027年7月施行へ
+
+・ウクライナのゼレンスキー大統領が国内の暗号資産市場を規律する新法に署名した。
+・主な規定は2027年7月に施行され、事業者の認可制度や利益への課税が導入される。
+
+#税金 #仮想通貨
+https://crypto-brief.tkssbj95.workers.dev/news/20261224-ed4f795f/</pre>
+  <div class="kit-actions">
+    <a class="sh sh-x" href="https://x.com/intent/post?text=%E3%82%A6%E3%82%AF%E3%83%A9%E3%82%A4%E3%83%8A%E5%A4%A7%E7%B5%B1%E9%A0%98%E3%80%81%E6%9A%97%E5%8F%B7%E8%B3%87%E7%94%A3%E8%A6%8F%E5%88%B6%E6%B3%95%E3%81%AB%E7%BD%B2%E5%90%8D%202027%E5%B9%B47%E6%9C%88%E6%96%BD%E8%A1%8C%E3%81%B8%0A%0A%E3%83%BB%E3%82%A6%E3%82%AF%E3%83%A9%E3%82%A4%E3%83%8A%E3%81%AE%E3%82%BC%E3%83%AC%E3%83%B3%E3%82%B9%E3%82%AD%E3%83%BC%E5%A4%A7%E7%B5%B1%E9%A0%98%E3%81%8C%E5%9B%BD%E5%86%85%E3%81%AE%E6%9A%97%E5%8F%B7%E8%B3%87%E7%94%A3%E5%B8%82%E5%A0%B4%E3%82%92%E8%A6%8F%E5%BE%8B%E3%81%99%E3%82%8B%E6%96%B0%E6%B3%95%E3%81%AB%E7%BD%B2%E5%90%8D%E3%81%97%E3%81%9F%E3%80%82%0A%E3%83%BB%E4%B8%BB%E3%81%AA%E8%A6%8F%E5%AE%9A%E3%81%AF2027%E5%B9%B47%E6%9C%88%E3%81%AB%E6%96%BD%E8%A1%8C%E3%81%95%E3%82%8C%E3%80%81%E4%BA%8B%E6%A5%AD%E8%80%85%E3%81%AE%E8%AA%8D%E5%8F%AF%E5%88%B6%E5%BA%A6%E3%82%84%E5%88%A9%E7%9B%8A%E3%81%B8%E3%81%AE%E8%AA%B2%E7%A8%8E%E3%81%8C%E5%B0%8E%E5%85%A5%E3%81%95%E3%82%8C%E3%82%8B%E3%80%82%0A%0A%23%E7%A8%8E%E9%87%91%20%23%E4%BB%AE%E6%83%B3%E9%80%9A%E8%B2%A8%0Ahttps%3A%2F%2Fcrypto-brief.tkssbj95.workers.dev%2Fnews%2F20261224-ed4f795f%2F" target="_blank" rel="noopener" data-mark="a-20261224-ed4f795f">Xに投稿</a>
+    <button class="sh sh-copy" type="button" data-copy="ウクライナ大統領、暗号資産規制法に署名 2027年7月施行へ
+
+・ウクライナのゼレンスキー大統領が国内の暗号資産市場を規律する新法に署名した。
+・主な規定は2027年7月に施行され、事業者の認可制度や利益への課税が導入される。
+
+#税金 #仮想通貨
+https://crypto-brief.tkssbj95.workers.dev/news/20261224-ed4f795f/">文章をコピー</button>
+    <span class="kit-label">12/24(木) 07:23</span>
   </div>
 </div>
 <section class="kit note-kit"><div class="kit-head"><span class="kit-kind">note用の原稿</span></div>
@@ -481,13 +494,14 @@ https://crypto-brief.tkssbj95.workers.dev/
       <a href="/contact/">お問い合わせ</a>
       <a href="/privacy/">プライバシーポリシー</a>
       <a href="/market/">暗号資産の価格一覧</a>
+      <a href="/about/#policy">編集方針・AIの使い方</a>
       <a href="/briefing/">朝・昼・夜のまとめ</a>
       <a href="/feed.xml">RSS</a>
       <a href="https://x.com/cryptobrief_jp" target="_blank" rel="noopener">X(旧Twitter)でフォロー</a>
     </div>
   </div>
   <div class="wrap">
-    <p class="disclaimer">当サイトの記事は、海外・国内の報道をもとにAIで要約し、編集方針に沿って掲載しています。投資の勧誘や助言を目的としたものではありません。暗号資産は価格変動が大きく、元本を失う可能性があります。投資判断はご自身の責任で行ってください。正確な内容は各出典元の記事をご確認ください。記事画像はAIによるイメージです。価格データ: CoinGecko</p>
+    <p class="disclaimer">当サイトの記事は、海外・国内の報道をもとにAIで要約し、編集方針に沿って掲載しています。投資の勧誘や助言を目的としたものではありません。暗号資産は価格変動が大きく、元本を失う可能性があります。投資判断はご自身の責任で行ってください。正確な内容は各出典元の記事をご確認ください。記事画像はAIによるイメージです。価格データ: CoinGecko / 恐怖・強欲指数: Alternative.me</p>
     <p class="copy">© 2026 CRYPTO BRIEF</p>
   </div>
 </footer>

@@ -205,10 +205,17 @@ def fetch_prices(cfg):
     by_id = {}
     try:   # 現在値・24h変動・7日間の推移(チャート用)をまとめて取得
         rows = json.loads(http_get("https://api.coingecko.com/api/v3/coins/markets?vs_currency=jpy"
-                                   f"&ids={ids}&sparkline=true&price_change_percentage=24h{suffix}"))
+                                   f"&ids={ids}&sparkline=true&price_change_percentage=24h,7d{suffix}"))
         for r in rows:
-            by_id[r["id"]] = {"jpy": r.get("current_price"), "change": r.get("price_change_percentage_24h"),
-                              "spark": downsample(((r.get("sparkline_in_7d") or {}).get("price")) or [])}
+            spark = downsample(((r.get("sparkline_in_7d") or {}).get("price")) or [])
+            jpy = r.get("current_price")
+            if len(spark) >= 2 and jpy and spark[-1] and jpy / spark[-1] > 30:   # 7日推移はドル建てで返るので円に直す
+                spark = [float(f"{v * jpy / spark[-1]:.6g}") for v in spark]
+            stats = {k: r.get(k) for k in ("market_cap", "market_cap_rank", "total_volume", "high_24h", "low_24h",
+                                            "ath", "ath_change_percentage", "ath_date", "circulating_supply", "max_supply")}
+            stats["change_7d"] = r.get("price_change_percentage_7d_in_currency")
+            by_id[r["id"]] = {"jpy": jpy, "change": r.get("price_change_percentage_24h"), "spark": spark,
+                              "stats": {k: v for k, v in stats.items() if v is not None}}
     except (urllib.error.URLError, json.JSONDecodeError, TimeoutError, OSError, KeyError, TypeError) as e:
         print(f"[warn] 価格(チャート用)を取得できませんでした: {e}")
     if not by_id:  # 予備: 現在値だけ取る
@@ -223,10 +230,42 @@ def fetch_prices(cfg):
     for c in cfg["coins"]:
         d = by_id.get(c["id"])
         if d and d.get("jpy") is not None:
-            coins.append({**c, "jpy": d["jpy"], "change_24h": round(d.get("change") or 0, 2), "spark": d["spark"]})
+            coins.append({**c, "jpy": d["jpy"], "change_24h": round(d.get("change") or 0, 2), "spark": d["spark"],
+                          **({"stats": d["stats"]} if d.get("stats") else {})})
     if not coins:
         return read_json(PRICES_PATH)
     return {"updated": now_jst().isoformat(timespec="minutes"), "coins": coins}
+
+
+MARKET_PATH = DATA_DIR / "market.json"
+
+
+def fetch_market(cfg):
+    """「今日の市場」用: 恐怖・強欲指数(Alternative.me)と、暗号資産全体の時価総額など(CoinGecko)。
+    取れなかった項目は前回の値を残す。"""
+    old = read_json(MARKET_PATH, {}) or {}
+    out = dict(old)
+    try:
+        d = json.loads(http_get("https://api.alternative.me/fng/?limit=8"))["data"]
+        vals = [int(x["value"]) for x in d]
+        out["fng"] = {"value": vals[0], "prev": vals[1] if len(vals) > 1 else None,
+                      "week": vals[7] if len(vals) > 7 else None,
+                      "date": datetime.fromtimestamp(int(d[0]["timestamp"]), JST).strftime("%Y-%m-%d")}
+    except Exception as e:   # 外部サービスの不具合でニュース更新を止めない
+        print(f"[warn] 恐怖・強欲指数を取得できませんでした: {e}")
+    try:
+        key = os.environ.get("COINGECKO_API_KEY")
+        g = json.loads(http_get("https://api.coingecko.com/api/v3/global" + (f"?x_cg_demo_api_key={key}" if key else "")))["data"]
+        out["global"] = {"market_cap_jpy": g["total_market_cap"]["jpy"], "volume_jpy": g["total_volume"]["jpy"],
+                         "btc_dominance": round(g["market_cap_percentage"]["btc"], 2),
+                         "eth_dominance": round(g["market_cap_percentage"].get("eth", 0), 2),
+                         "change_24h": round(g.get("market_cap_change_percentage_24h_usd") or 0, 2)}
+    except Exception as e:
+        print(f"[warn] 市場全体のデータを取得できませんでした: {e}")
+    if out != old:
+        out["updated"] = now_jst().isoformat(timespec="minutes")
+        write_json(MARKET_PATH, out)
+    return out
 
 
 # ---------------------------------------------------------------- 記事本文
@@ -331,8 +370,9 @@ PROMPT = """あなたは日本の暗号資産ニュースサイト「{site}」�
 # 画像の指示 "image_prompt"(英語)
 記事の内容を象徴する、報道写真風のシーンを英語で1文。
 - 実在の人物名・人物・顔は絶対に入れない(物・建物・風景・抽象で表現する)
-- 文字・ロゴ・旗の細部は入れない
-- 例: "a stack of gold coins on a dark trading desk with red market screens in the background"
+- 文字・数字・ロゴ・旗の細部は入れない
+- 画面・モニター・チャート・看板・書類・新聞・紙幣など、文字や数字が写り込みやすい物は入れない(物の形・光・建物・風景で表現する)
+- 例: "a stack of gold coins on a dark marble desk with soft warm lights in the background"
 
 # 出力(JSONのみ)
 {{
@@ -629,6 +669,10 @@ def main():
         make_demo(cfg)
         return 0
     global SLOT
+    try:   # 「今日の市場」のデータは、ニュース取得を省く回でも更新する
+        fetch_market(cfg)
+    except Exception as e:
+        print(f"[warn] 市場データでエラー: {e}")
     now = now_jst()
     planned, slot, late, scheduled = planned_slot(now)
     key = f"{planned:%Y-%m-%d}-{slot}"

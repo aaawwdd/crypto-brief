@@ -10,6 +10,7 @@
 
 AIの設定がない・失敗した場合は画像なしで続行し、サイト側は自動生成のSVGを表示する。
 """
+from visuals import spark_jpy  # noqa: E402
 import base64
 import io
 import json
@@ -39,15 +40,40 @@ CAT_LABEL = {
 CAT_PROMPT = {
     "bitcoin": "a single gold coin standing on a dark reflective glass surface, soft rim light",
     "altcoin": "several metallic coins of different colors scattered on dark slate, bokeh lights",
-    "regulation": "a classical government building with columns at dusk, documents and a gavel in foreground",
-    "etf": "modern glass skyscrapers of a financial district at night, trading screens glowing",
-    "market": "abstract financial chart lines glowing on a dark trading screen, close-up",
-    "tech": "abstract network of glowing nodes and lines, futuristic data center corridor",
+    "regulation": "a classical government building with columns at dusk, a wooden gavel on a dark desk in the foreground",
+    "etf": "modern glass skyscrapers of a financial district at night, warm city lights",
+    "market": "abstract flowing light trails in navy and gold over a dark reflective surface, long exposure",
+    "tech": "abstract network of glowing nodes connected by thin light lines floating in dark space",
     "japan": "Tokyo financial district skyline at blue hour, Marunouchi style office towers",
 }
+# 「文字なし」と書くと逆に文字や数字を描きやすい画像AIなので、文字が写りやすい物そのものを避ける
 STYLE = ("editorial news photograph, cinematic lighting, shallow depth of field, "
          "deep navy and warm gold color palette, high detail, photorealistic, "
-         "no text, no letters, no numbers, no logos, no watermark, no human faces")
+         "minimalist clean composition with plain untextured surfaces")
+# 画面・チャート・書類・看板・紙幣などは、AIがでたらめな数字や文字を描きやすいので置きかえる
+TEXTY = [
+    (r"(?:computer |trading |market |stock |led |digital |red |green )?(?:screens?|monitors?|displays?|dashboards?|terminals?|computers?|laptops?|"
+     r"smart ?phones?|phones?|tablets?|keyboards?|calculators?|holograms?|holographic \w+)", "warm bokeh lights"),
+    (r"(?:stock |price |candlestick |market |financial |line |bar )?(?:charts?|graphs?|candlesticks?|tickers?|candles)",
+     "flowing light trails"),
+    (r"(?:documents?|papers?|paperwork|reports?|newspapers?|headlines?|letters?|books?|receipts?|contracts?|forms?)",
+     "a dark leather folder"),
+    (r"(?:signs?|signage|billboards?|posters?|banners?|placards?|scoreboards?|boards?)", "architectural details"),
+    (r"(?:banknotes?|bank notes?|bills|cash|dollar notes?|yen notes?|currency notes?)", "gold coins"),
+    (r"(?:numbers?|digits?|numerals?|prices?|figures?|percentages?|data|codes?|text|letters|words|logos?|symbols?)", ""),
+]
+TEXTY_RE = [(re.compile(r"\b" + pat + r"\b", re.I), rep) for pat, rep in TEXTY]
+
+
+def strip_texty(prompt):
+    for rx, rep in TEXTY_RE:
+        prompt = rx.sub(rep, prompt)
+    for _ in range(3):   # 置きかえで余った「with」「and」などを取る
+        prompt = re.sub(r"\b(?:price|stock|market|showing|displaying|with|and|of|on|in)\s*(?=,|$)", "", prompt.strip(), flags=re.I)
+    prompt = re.sub(r"\b(?:showing|displaying|with|and|of)\s+(?=(?:showing|displaying|with|and|of)\b)", "", prompt, flags=re.I)
+    return re.sub(r"\s{2,}", " ", re.sub(r"\s+,", ",", prompt)).strip(" ,")
+
+
 # 実在の人物を描かせないための安全装置
 PERSON_WORDS = re.compile(
     r"\b(trump|musk|saylor|gensler|powell|atkins|biden|harris|vitalik|buterin|cz\b|changpeng|"
@@ -272,7 +298,7 @@ def news_card(bg, article, site_name):
 def chart_card(article, site_name):
     """価格ニュース: 大きな見出し + 実際の7日間チャート。"""
     coin = article["coin"]
-    spark = coin.get("spark") or []
+    spark = spark_jpy(coin)
     img = navy_bg()
     d = ImageDraw.Draw(img)
     x = chip(d, 56, 44, CAT_JA.get(article["category"], "市況"), jp_font(24, "Bold"), GOLD, border=GOLD) + 14
@@ -358,7 +384,7 @@ def safe_prompt(prompt, category):
     prompt = (prompt or "").strip()
     if not prompt or PERSON_WORDS.search(prompt):
         prompt = CAT_PROMPT.get(category, CAT_PROMPT["market"])
-    return f"{prompt}, {STYLE}"
+    return f"{strip_texty(prompt)}, {STYLE}"
 
 
 def _env(name):
@@ -605,7 +631,7 @@ def fmt_jpy(v):
 
 def chart_image(coin, site_name):
     """記事作成時点の、実際の7日間の価格チャート。文字は英数字だけ(どの環境でも表示できる)。"""
-    spark = coin.get("spark") or []
+    spark = spark_jpy(coin)
     img = Image.new("RGB", (W, H), NAVY)
     d = ImageDraw.Draw(img)
     for y in range(H):
