@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script>try{var t=localStorage.getItem("cb-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<title>バリデーターとは?意味・仕組みをわかりやすく解説 | CRYPTO BRIEF</title>
+<meta name="description" content="バリデーターとは、バリデーターとは、ブロックチェーンの取引データが正しいか確認し、新しいブロックを作る役割を持つ参加者のことである。 ネットワークの安全性を保つために不可欠な存在である。不正な取引が記録されないよう、ルール通りにデータが処理">
+<meta name="robots" content="max-image-preview:large">
+<link rel="canonical" href="https://crypto-brief.tkssbj95.workers.dev/glossary/validator/">
+<meta property="og:title" content="バリデーターとは?意味・仕組みをわかりやすく解説">
+<meta property="og:description" content="バリデーターとは、バリデーターとは、ブロックチェーンの取引データが正しいか確認し、新しいブロックを作る役割を持つ参加者のことである。 ネットワークの安全性を保つために不可欠な存在である。不正な取引が記録されないよう、ルール通りにデータが処理">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="CRYPTO BRIEF">
+<meta property="og:url" content="https://crypto-brief.tkssbj95.workers.dev/glossary/validator/">
+<meta property="og:image" content="https://crypto-brief.tkssbj95.workers.dev/og-default.jpg">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="google-site-verification" content="h9dxIL6CYkyCijYq3JRAWAyu7rNrtxnz6HGQavrhYhY">
+<meta name="twitter:site" content="@cryptobrief_jp">
+<meta name="theme-color" content="#0b1730">
+<link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="alternate" type="application/rss+xml" title="CRYPTO BRIEF" href="/feed.xml">
+<link rel="stylesheet" href="/style.css?v=223f6125">
+<script src="/app.js?v=ec0413c9" defer></script>
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "DefinedTerm", "name": "バリデーター", "description": "バリデーターとは、ブロックチェーンの取引データが正しいか確認し、新しいブロックを作る役割を持つ参加者のことである。 ネットワークの安全性を保つために不可欠な存在である。不正な取引が記録されないよう、ルール通りにデータが処理されているかを厳しくチェックしている。", "url": "https://crypto-brief.tkssbj95.workers.dev/glossary/validator/", "inDefinedTermSet": {"@type": "DefinedTermSet", "name": "CRYPTO BRIEF 暗号資産用語集", "url": "https://crypto-brief.tkssbj95.workers.dev/glossary/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://crypto-brief.tkssbj95.workers.dev/"}, {"@type": "ListItem", "position": 2, "name": "用語集", "item": "https://crypto-brief.tkssbj95.workers.dev/glossary/"}, {"@type": "ListItem", "position": 3, "name": "バリデーター", "item": "https://crypto-brief.tkssbj95.workers.dev/glossary/validator/"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">本文へスキップ</a>
+<div class="utility"><div class="wrap"><span>2026年12月24日(木)</span><span class="u-right"><span class="u-times">毎日 7:15 / 12:15 / 18:15 更新</span>
+<a class="u-btn" href="/search/" aria-label="ニュースを検索"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>検索</span></a>
+<button class="u-btn theme-btn" type="button" aria-label="ダークモードに切り替え"><svg class="ic-moon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="currentColor"/></svg><svg class="ic-sun" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2.5v2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" transform="rotate(0 12 12)"/><path d="M12 2.5v2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" transform="rotate(45 12 12)"/><path d="M12 2.5v2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" transform="rotate(90 12 12)"/><path d="M12 2.5v2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" transform="rotate(135 12 12)"/><path d="M12 2.5v2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" transform="rotate(180 12 12)"/><path d="M12 2.5v2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" transform="rotate(225 12 12)"/><path d="M12 2.5v2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" transform="rotate(270 12 12)"/><path d="M12 2.5v2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" transform="rotate(315 12 12)"/></svg><span class="tb-text">表示</span></button></span></div></div>
+<header class="masthead">
+  <div class="wrap brand-row">
+    <a class="brand" href="/" aria-label="CRYPTO BRIEF トップへ">
+      <span class="brand-en">CRYPTO BRIEF</span>
+      <span class="brand-ja">クリプトブリーフ<i></i>3分でわかる、暗号資産ニュース</span>
+    </a>
+  </div>
+  <nav class="catnav" aria-label="メニュー"><div class="wrap nav-row">
+  <details class="dd"><summary class="nav-i">ニュース</summary>
+    <div class="dd-menu"><a class="dd-all" href="/">新着ニュース(すべて)</a><a href="/category/bitcoin/">ビットコイン</a><a href="/category/altcoin/">アルトコイン</a><a href="/category/regulation/">規制・税金</a><a href="/category/etf/">ETF・機関投資家</a><a href="/category/market/">市況</a><a href="/category/tech/">技術・Web3</a><a href="/category/japan/">国内ニュース</a></div></details>
+  <details class="dd"><summary class="nav-i">相場</summary>
+    <div class="dd-menu"><a class="dd-all" href="/market/">価格一覧・今日の市場</a><a href="/coin/bitcoin/">ビットコイン<small>BTC</small></a><a href="/coin/ethereum/">イーサリアム<small>ETH</small></a><a href="/coin/xrp/">エックスアールピー<small>XRP</small></a><a href="/coin/solana/">ソラナ<small>SOL</small></a><a href="/coin/dogecoin/">ドージコイン<small>DOGE</small></a></div></details>
+  <a class="nav-i" href="/briefing/">まとめ</a>
+  <a class="nav-i" href="/guide/">ガイド</a>
+  <a class="nav-i is-on" href="/glossary/">用語集</a>
+  <a class="nav-i" href="/tools/crypto-tax/">税金計算</a>
+</div></nav>
+</header>
+<div class="ticker">
+  <div class="tk-label"><span class="pulse"></span>MARKETS</div>
+  <div class="tk-viewport"><div class="tk-track"><div class="tk-group"><a class="tk" href="/coin/bitcoin/" data-coin="bitcoin"><b>BTC</b><span class="tk-name">ビットコイン</span><span class="q-px">¥7,816,909</span><span class="q-ch up ">▲2.41%</span></a><a class="tk" href="/coin/ethereum/" data-coin="ethereum"><b>ETH</b><span class="tk-name">イーサリアム</span><span class="q-px">¥252,979</span><span class="q-ch up ">▲3.00%</span></a><a class="tk" href="/coin/xrp/" data-coin="ripple"><b>XRP</b><span class="tk-name">エックスアールピー</span><span class="q-px">¥127.6</span><span class="q-ch up ">▲3.17%</span></a><a class="tk" href="/coin/solana/" data-coin="solana"><b>SOL</b><span class="tk-name">ソラナ</span><span class="q-px">¥9,788</span><span class="q-ch up ">▲2.54%</span></a><a class="tk" href="/coin/dogecoin/" data-coin="dogecoin"><b>DOGE</b><span class="tk-name">ドージコイン</span><span class="q-px">¥8.1</span><span class="q-ch up ">▲1.61%</span></a><a class="tk" href="/coin/bitcoin/" data-coin="bitcoin"><b>BTC</b><span class="tk-name">ビットコイン</span><span class="q-px">¥7,816,909</span><span class="q-ch up ">▲2.41%</span></a><a class="tk" href="/coin/ethereum/" data-coin="ethereum"><b>ETH</b><span class="tk-name">イーサリアム</span><span class="q-px">¥252,979</span><span class="q-ch up ">▲3.00%</span></a><a class="tk" href="/coin/xrp/" data-coin="ripple"><b>XRP</b><span class="tk-name">エックスアールピー</span><span class="q-px">¥127.6</span><span class="q-ch up ">▲3.17%</span></a><a class="tk" href="/coin/solana/" data-coin="solana"><b>SOL</b><span class="tk-name">ソラナ</span><span class="q-px">¥9,788</span><span class="q-ch up ">▲2.54%</span></a><a class="tk" href="/coin/dogecoin/" data-coin="dogecoin"><b>DOGE</b><span class="tk-name">ドージコイン</span><span class="q-px">¥8.1</span><span class="q-ch up ">▲1.61%</span></a></div><div class="tk-group" aria-hidden="true"><a tabindex="-1" class="tk" href="/coin/bitcoin/" data-coin="bitcoin"><b>BTC</b><span class="tk-name">ビットコイン</span><span class="q-px">¥7,816,909</span><span class="q-ch up ">▲2.41%</span></a><a tabindex="-1" class="tk" href="/coin/ethereum/" data-coin="ethereum"><b>ETH</b><span class="tk-name">イーサリアム</span><span class="q-px">¥252,979</span><span class="q-ch up ">▲3.00%</span></a><a tabindex="-1" class="tk" href="/coin/xrp/" data-coin="ripple"><b>XRP</b><span class="tk-name">エックスアールピー</span><span class="q-px">¥127.6</span><span class="q-ch up ">▲3.17%</span></a><a tabindex="-1" class="tk" href="/coin/solana/" data-coin="solana"><b>SOL</b><span class="tk-name">ソラナ</span><span class="q-px">¥9,788</span><span class="q-ch up ">▲2.54%</span></a><a tabindex="-1" class="tk" href="/coin/dogecoin/" data-coin="dogecoin"><b>DOGE</b><span class="tk-name">ドージコイン</span><span class="q-px">¥8.1</span><span class="q-ch up ">▲1.61%</span></a><a tabindex="-1" class="tk" href="/coin/bitcoin/" data-coin="bitcoin"><b>BTC</b><span class="tk-name">ビットコイン</span><span class="q-px">¥7,816,909</span><span class="q-ch up ">▲2.41%</span></a><a tabindex="-1" class="tk" href="/coin/ethereum/" data-coin="ethereum"><b>ETH</b><span class="tk-name">イーサリアム</span><span class="q-px">¥252,979</span><span class="q-ch up ">▲3.00%</span></a><a tabindex="-1" class="tk" href="/coin/xrp/" data-coin="ripple"><b>XRP</b><span class="tk-name">エックスアールピー</span><span class="q-px">¥127.6</span><span class="q-ch up ">▲3.17%</span></a><a tabindex="-1" class="tk" href="/coin/solana/" data-coin="solana"><b>SOL</b><span class="tk-name">ソラナ</span><span class="q-px">¥9,788</span><span class="q-ch up ">▲2.54%</span></a><a tabindex="-1" class="tk" href="/coin/dogecoin/" data-coin="dogecoin"><b>DOGE</b><span class="tk-name">ドージコイン</span><span class="q-px">¥8.1</span><span class="q-ch up ">▲1.61%</span></a></div></div></div>
+  <div class="tk-time q-time">12/24(木) 21:00 時点・24h比</div>
+</div>
+<div class="wrap layout"><main id="main"><nav class="crumb"><a href="/">トップ</a><span>›</span><a href="/glossary/">用語集</a><span>›</span><span>バリデーター</span></nav>
+<article class="post gl-term">
+  <div class="kicker gold">GLOSSARY</div>
+  <h1>バリデーターとは?</h1>
+  <div class="gl-yomi">よみ: ばりれーたー ・ 別の言い方: 検証者、承認者</div>
+  <div class="gl-short"><span>ひとことで言うと</span><p>バリデーターとは、ブロックチェーンの取引データが正しいか確認し、新しいブロックを作る役割を持つ参加者のことである。</p></div>
+  <section class="gl-sec "><h2>バリデーターの意味</h2><p>ネットワークの安全性を保つために不可欠な存在である。不正な取引が記録されないよう、ルール通りにデータが処理されているかを厳しくチェックしている。</p></section>
+  <section class="gl-sec "><h2>仕組み・具体例</h2><p>プルーフ・オブ・ステークなどの仕組みにおいて、暗号資産を預けることでバリデーターとして選ばれる。正しく検証作業を行うと、報酬として新しい暗号資産がもらえる。</p></section>
+  <section class="gl-sec gl-caution"><h2>注意点</h2><p>もしバリデーターが不正を働いたり、システムを長い間停止させたりすると、預けた暗号資産が没収されるなどのペナルティを受けることがある。</p></section>
+  <section class="gl-sec "><h2>日本では</h2><p>日本国内の個人でも、取引所などを通じてバリデーターの仕組みに参加したり、間接的に報酬を受け取ったりすることが可能である。</p></section>
+  <section class="gl-news"><h2>「バリデーター」が出てくる最近のニュース</h2><ul><li><a href="/news/20261224-12b38cd2/"><span>12/23(水) 21:30</span>イーサリアム開発者、量子耐性持つ署名方式「PQ Orbit」選定</a></li><li><a href="/news/20261219-1aa78b8e/"><span>12/19(土) 06:31</span>AIネットワーク「Bittensor」、量子耐性機能を導入</a></li><li><a href="/news/20261218-3b7c24e2/"><span>12/18(金) 05:05</span>S&amp;P、DeFi融資でイーサリアムを「最も低リスク」と評価</a></li><li><a href="/news/20261218-51283ddd/"><span>12/17(木) 20:39</span>ソラナ、2027年第1四半期にも量子耐性の導入を視野</a></li></ul></section>
+  <section class="gl-rel"><h2>関連する用語</h2><div class="gl-chips"><a href="/glossary/proof-of-stake/">プルーフ・オブ・ステーク</a><a href="/glossary/mining-equipment/">マイナー</a><a href="/glossary/staking/">ステーキング</a></div></section>
+  <div class="share">
+  <span class="share-label">シェア</span>
+  <a class="sh sh-x" href="https://twitter.com/intent/tweet?text=%E3%83%90%E3%83%AA%E3%83%87%E3%83%BC%E3%82%BF%E3%83%BC%E3%81%A8%E3%81%AF%3F%20%7C%20CRYPTO%20BRIEF&url=https%3A%2F%2Fcrypto-brief.tkssbj95.workers.dev%2Fglossary%2Fvalidator%2F&via=cryptobrief_jp" target="_blank" rel="noopener">X</a>
+  <a class="sh sh-line" href="https://social-plugins.line.me/lineit/share?url=https%3A%2F%2Fcrypto-brief.tkssbj95.workers.dev%2Fglossary%2Fvalidator%2F" target="_blank" rel="noopener">LINE</a>
+  <a class="sh sh-hb" href="https://b.hatena.ne.jp/entry/s/crypto-brief.tkssbj95.workers.dev/glossary/validator/" target="_blank" rel="noopener">はてブ</a>
+  <button class="sh sh-copy" type="button" data-copy="https://crypto-brief.tkssbj95.workers.dev/glossary/validator/">リンクをコピー</button>
+</div>
+  
+  <p class="note">この用語解説はAIを使って作成した一般的な情報で、投資の助言ではありません。制度や数字は変わることがあるため、最新の情報は金融庁・国税庁などの公式発表をご確認ください。</p>
+</article>
+<p class="gl-back"><a href="/glossary/">← 用語集の一覧へ</a></p></main><aside class="side">
+  <form class="side-search" action="/search/" role="search"><input name="q" type="search" placeholder="ニュースを検索" aria-label="ニュースを検索"><button type="submit">検索</button></form>
+  <div class="box"><h3>重要ニュース</h3><ul class="sb-list"><li><a href="/news/20261224-34de1768/">米財務省、ステーブルコインの州規制ルールを最終決定</a></li><li><a href="/news/20261224-3f5a45c0/">ビットコイン、4万7000ドル近辺で推移 米インフレ指標で追加利上げ観測</a></li><li><a href="/news/20261224-7c675787/">ビットコイン、インフレ率上振れで一時4万6000ドル台へ下落</a></li><li><a href="/news/20261224-654425bc/">米下院指導部、金融機関に「耐量子暗号」への早急な移行を要請</a></li><li><a href="/news/20261224-4f743fc3/">Zcash、AIの評価をきっかけに一時30%上昇</a></li></ul></div>
+  <div class="box"><h3>朝・昼・夜のまとめ</h3><ul class="sb-list"><li><a href="/briefing/2026-12-24-pm/"><span class="sb-kicker">夜のまとめ 12/24</span>量子耐性への移行と規制整備が進む暗号資産市場</a></li><li><a href="/briefing/2026-12-24-noon/"><span class="sb-kicker">昼のまとめ 12/24</span>AIの技術評価が市場を刺激、セキュリティ問題も浮上</a></li><li><a href="/briefing/2026-12-24-am/"><span class="sb-kicker">朝のまとめ 12/24</span>米インフレ指標が市場の重荷に、ウクライナでは規制法が前進</a></li><li><a href="/briefing/2026-12-23-pm/"><span class="sb-kicker">夜のまとめ 12/23</span>AIハッカーの脅威と公的機関の防衛、規制強化が進む週</a></li><li><a href="/briefing/2026-12-23-noon/"><span class="sb-kicker">昼のまとめ 12/23</span>ビットコインが量子対策の話題で一時48,000ドル台へ上昇</a></li></ul><a class="small-link" href="/briefing/">一覧へ →</a> <a class="small-link" href="/weekly/">週間まとめ →</a></div>
+  
+  <div class="box guide-box"><h3>初心者ガイド</h3><ul class="sb-list"><li><a href="/guide/crypto-tax/">暗号資産(仮想通貨)の税金ガイド【2026年版】20%分離課税はいつから?</a></li><li><a href="/guide/bitcoin-etf/">ビットコインETFとは?日本で買えるのはいつ?【2026年最新】</a></li><li><a href="/guide/how-to-choose-exchange/">暗号資産取引所の選び方【初心者向けチェックリスト】</a></li></ul><a class="small-link" href="/guide/">ガイド一覧 →</a></div>
+  <div class="box gl-box"><h3>用語集</h3><div class="gl-chips"><a href="/glossary/virtual-asset-service-provider/">仮想通貨サービスプロバイダー</a><a href="/glossary/validator/">バリデーター</a><a href="/glossary/mining-equipment/">マイニング機器</a><a href="/glossary/zero-knowledge-proof/">ゼロ知識証明</a><a href="/glossary/wallet-tracking/">ウォレット追跡</a><a href="/glossary/vulnerability/">脆弱性</a><a href="/glossary/inflation-indicator/">インフレ指標</a><a href="/glossary/zcash/">Zcash</a></div><a class="small-link" href="/glossary/">用語集をすべて見る →</a></div>
+  <div class="box policy">
+    <h3>編集方針</h3>
+    <ul class="checks">
+      <li>すべての記事に出典元を明記</li>
+      <li>「急落」「暴落」などの表現は実際の変動率で判定</li>
+      <li>特定銘柄の売買推奨はしません</li>
+    </ul>
+    <a class="small-link" href="/about/">詳しく見る →</a>
+  </div>
+  <div class="box"><h3>カテゴリー</h3><ul class="sb-cats"><li><a href="/category/bitcoin/">ビットコイン</a></li><li><a href="/category/altcoin/">アルトコイン</a></li><li><a href="/category/regulation/">規制・税金</a></li><li><a href="/category/etf/">ETF・機関投資家</a></li><li><a href="/category/market/">市況</a></li><li><a href="/category/tech/">技術・Web3</a></li><li><a href="/category/japan/">国内ニュース</a></li></ul></div>
+  <div class="box"><h3>アーカイブ</h3><ul class="sb-cats"><li><a href="/archive/2026-12/">2026年12月</a></li></ul></div>
+</aside></div>
+<footer class="foot">
+  <div class="wrap foot-grid">
+    <div>
+      <div class="foot-brand">CRYPTO BRIEF</div>
+      <p>クリプトブリーフ — 3分でわかる、暗号資産ニュース<br>毎日 7:15 / 12:15 / 18:15 更新</p>
+    </div>
+    <div class="foot-links">
+      <a href="/about/">このサイトについて・運営者情報</a>
+      <a href="/guide/">初心者ガイド</a>
+      <a href="/glossary/">暗号資産用語集</a>
+      <a href="/tools/crypto-tax/">仮想通貨の税金シミュレーター</a>
+      <a href="/weekly/">週間まとめ</a>
+      <a href="/contact/">お問い合わせ</a>
+      <a href="/privacy/">プライバシーポリシー</a>
+      <a href="/market/">暗号資産の価格一覧</a>
+      <a href="/about/#policy">編集方針・AIの使い方</a>
+      <a href="/briefing/">朝・昼・夜のまとめ</a>
+      <a href="/feed.xml">RSS</a>
+      <a href="https://x.com/cryptobrief_jp" target="_blank" rel="noopener">X(旧Twitter)でフォロー</a>
+    </div>
+  </div>
+  <div class="wrap">
+    <p class="disclaimer">当サイトの記事は、海外・国内の報道をもとにAIで要約し、編集方針に沿って掲載しています。投資の勧誘や助言を目的としたものではありません。暗号資産は価格変動が大きく、元本を失う可能性があります。投資判断はご自身の責任で行ってください。正確な内容は各出典元の記事をご確認ください。記事画像はAIによるイメージです。価格データ: CoinGecko / 恐怖・強欲指数: Alternative.me</p>
+    <p class="copy">© 2026 CRYPTO BRIEF</p>
+  </div>
+</footer>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "f8d462d9f12a4b9590de2a152776a022"}'></script>
+</body>
+</html>
