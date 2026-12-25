@@ -1,0 +1,43 @@
+{
+  "id": "20261226-625f9283",
+  "published": "2026-12-26T06:50+09:00",
+  "added": "2026-12-26T07:15+09:00",
+  "title": "Lido関連オペレーター、セキュリティ侵害でバリデーター離脱へ",
+  "summary": [
+    "インフラ提供企業のLaunchnodesがLidoからの離脱を開始。",
+    "約2億8900万ドル相当のイーサリアムが他の事業者へ移転予定。",
+    "報酬の未払いなど影響が出ているが移行には約20日かかる見込み。"
+  ],
+  "why": "主要なステーキングプロトコルで発生したトラブルであり、市場全体の信頼や運用報酬に影響するため重要です。",
+  "detail": [
+    "イーサリアムのインフラ提供企業であるLaunchnodesは、セキュリティ侵害の発生を受けて、Lido Finance向けに運営していたすべてのバリデーターからの離脱を開始しました。影響を受けたイーサリアムの大部分は、他のステーキング事業者に移転される予定です。",
+    "Lidoのガバナンスフォーラムに投稿されたオンチェーン分析によると、Launchnodesのバリデーターのうち1,164件が機能停止し、合計で約2億8900万ドル相当のイーサリアムが保有されていたと推計されています。なお、Lido側はこの数字について公式な確認を行っていません。",
+    "今回のインシデントにより、ユーザーの報酬やペナルティに影響が出ており、バリデーターがオフラインの間は損失が拡大すると予測されています。Lidoは、イーサリアムネットワーク上の処理待ちのため、移行完了には約20日かかると説明しています。",
+    "Lidoは、バリデーターの秘密鍵への不正アクセスや、ステーク資産が没収されるスラッシングのリスクが高まった兆候はないとしています。ユーザーに対しては、トークンの保有者側で特に行うべき対応はないと呼びかけています。"
+  ],
+  "background": "大手リキッドステーキングプロトコルにおける運営企業のトラブルは、ユーザーの収益に直接影響を与える可能性があります。ブロックチェーンのアップグレードやセキュリティ管理の重要性が改めて問われる事例となっています。",
+  "key_figure": {
+    "value": "2億8900万",
+    "unit": "ドル",
+    "label": "影響を受けたETHの推定額"
+  },
+  "term": {
+    "word": "リキッドステーキング",
+    "meaning": "仮想通貨を預け入れて報酬を得つつ、代替トークンを受け取ることで資金を動かせる仕組み。"
+  },
+  "importance": 2,
+  "category": "altcoin",
+  "tags": [
+    "Lido",
+    "Ethereum",
+    "セキュリティ"
+  ],
+  "source_name": "Cointelegraph",
+  "official": false,
+  "source_url": "https://cointelegraph.com/news/lido-operator-launchnodes-exit-ethereum-validators-security-breach?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+  "original_title": "Lido operator Launchnodes to exit Ethereum validators following security breach",
+  "batch": "2026-12-26-am",
+  "coin": null,
+  "image": "2026/12/20261226-625f9283.jpg",
+  "thumb": "2026/12/20261226-625f9283-t.jpg"
+}
