@@ -1,0 +1,116 @@
+{
+  "id": "2026-12-25-pm",
+  "date": "2026-12-25",
+  "slot": "pm",
+  "created": "2026-12-25T18:17+09:00",
+  "updated": "2026-12-25T18:17+09:00",
+  "headline": "ビットコインETFに買い戻し、価格は4.9万ドル台へ",
+  "lines": [
+    "米現物ビットコインETFにクリスマスイブ、2.8億ドルの資金が流入。",
+    "週初の流出分をカバーし、週単位でプラス圏を維持した。",
+    "価格は4.5%上昇し4.9万ドル台へ。今後の指標発表が焦点。"
+  ],
+  "article_ids": [
+    "20261225-ee9808a2"
+  ],
+  "prices": [
+    {
+      "id": "bitcoin",
+      "symbol": "BTC",
+      "name": "ビットコイン",
+      "jpy": 8087832,
+      "change_24h": 3.89,
+      "stats": {
+        "market_cap": 162762689475673,
+        "market_cap_rank": 1,
+        "total_volume": 6138319969257,
+        "high_24h": 8109832,
+        "low_24h": 7781817,
+        "ath": 18962715,
+        "ath_change_percentage": -57.34877,
+        "ath_date": "2025-10-08T09:56:44.000Z",
+        "circulating_supply": 20124390.625,
+        "max_supply": 21000000.0,
+        "change_7d": 11.8224
+      }
+    },
+    {
+      "id": "ethereum",
+      "symbol": "ETH",
+      "name": "イーサリアム",
+      "jpy": 257634,
+      "change_24h": 1.51,
+      "stats": {
+        "market_cap": 31517620581949,
+        "market_cap_rank": 2,
+        "total_volume": 1937550229317,
+        "high_24h": 258797,
+        "low_24h": 247413,
+        "ath": 729909,
+        "ath_change_percentage": -64.70334,
+        "ath_date": "2025-08-24T10:41:03.000Z",
+        "circulating_supply": 122335083.2830464,
+        "change_7d": 11.4675
+      }
+    },
+    {
+      "id": "ripple",
+      "symbol": "XRP",
+      "name": "エックスアールピー",
+      "jpy": 132.41,
+      "change_24h": 3.35,
+      "stats": {
+        "market_cap": 8440936028098,
+        "market_cap_rank": 6,
+        "total_volume": 401142170206,
+        "high_24h": 133.21,
+        "low_24h": 126.9,
+        "ath": 541.92,
+        "ath_change_percentage": -75.56592,
+        "ath_date": "2025-07-17T19:40:53.000Z",
+        "circulating_supply": 63746614746.0,
+        "max_supply": 100000000000.0,
+        "change_7d": 8.0448
+      }
+    },
+    {
+      "id": "solana",
+      "symbol": "SOL",
+      "name": "ソラナ",
+      "jpy": 10007.55,
+      "change_24h": 2.45,
+      "stats": {
+        "market_cap": 5970327722932,
+        "market_cap_rank": 7,
+        "total_volume": 479235843012,
+        "high_24h": 10047.91,
+        "low_24h": 9655.1,
+        "ath": 45840,
+        "ath_change_percentage": -78.16862,
+        "ath_date": "2025-01-19T03:15:27.000Z",
+        "circulating_supply": 596582340.7737627,
+        "change_7d": 11.6152
+      }
+    },
+    {
+      "id": "dogecoin",
+      "symbol": "DOGE",
+      "name": "ドージコイン",
+      "jpy": 8.19,
+      "change_24h": 0.14,
+      "stats": {
+        "market_cap": 1286850261705,
+        "market_cap_rank": 13,
+        "total_volume": 85563854131,
+        "high_24h": 8.33,
+        "low_24h": 7.94,
+        "ath": 79.44,
+        "ath_change_percentage": -89.69585,
+        "ath_date": "2021-05-07T21:08:23.000Z",
+        "circulating_supply": 157204572858.98807,
+        "change_7d": 10.4782
+      }
+    }
+  ],
+  "image": "2026/12/brief-2026-12-25-pm.jpg"
+}
