@@ -1,13 +1,21 @@
 {
- "slot": "2026-12-27-pm",
- "date": "2026-12-27",
- "made": "2026-12-28T01:05+09:00",
- "kind": "weekly",
- "text": "📅週間まとめ(12/21〜12/27)|量子耐性の強化と相次ぐハッキング被害\n\n・北朝鮮ハッカー、バイナンス幹部らのパソコンに不正アクセスか\n・コインベース、クリスマスに8,600万ドル規模のハッキング被害\n\n#仮想通貨 #暗号資産\nhttps://crypto-brief.tkssbj95.workers.dev/weekly/2026-w52/",
- "image": "https://crypto-brief.tkssbj95.workers.dev/img/2026/12/weekly-2026-w52.jpg",
- "alt": "週間まとめ: 量子耐性の強化と相次ぐハッキング被害",
- "link": "https://crypto-brief.tkssbj95.workers.dev/weekly/2026-w52/",
+ "slot": "2026-12-28-am",
+ "date": "2026-12-28",
+ "made": "2026-12-28T07:16+09:00",
+ "kind": "market",
+ "text": "📊市況レポート|12/28 朝\n\nBTC 8,061,690円(24h +1.1% / 7日 +6.6%)\n恐怖・強欲指数 16(極度の恐怖)\n\n市場は慎重な雰囲気が続いていますが、ビットコインの動きが全体の支えとなるかに注目です。\n\n※AIによる自動分析・投資助言ではありません\n$BTC #仮想通貨\nhttps://crypto-brief.tkssbj95.workers.dev/market/",
+ "image": "https://crypto-brief.tkssbj95.workers.dev/img/2026/12/market-2026-12-28-am.jpg",
+ "alt": "市況レポートのカード。ビットコイン 8,061,690円、24時間 +1.13%、恐怖・強欲指数 16(極度の恐怖)",
+ "link": "https://crypto-brief.tkssbj95.workers.dev/market/",
  "ok": true,
  "reason": "",
- "skipped": []
+ "skipped": [
+  {
+   "kind": "briefing",
+   "id": "2026-12-28-am",
+   "problems": [
+    "20261228-65a13b4d: 見出しの「上昇」と実際の24時間の変動(+1.13%)が合わない"
+   ]
+  }
+ ]
 }
