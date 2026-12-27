@@ -385,13 +385,16 @@ PROMPT = """あなたは日本の暗号資産ニュースサイト「{site}」�
 - 画面・モニター・チャート・看板・書類・新聞・紙幣など、文字や数字が写り込みやすい物は入れない(物の形・光・建物・風景で表現する)
 - 例: "a stack of gold coins on a dark marble desk with soft warm lights in the background"
 
+# 写真の検索語 "photo_query"(英語)
+無料の写真サイトで探す言葉を英語2〜4語で。物・建物・街・風景にする(人は入れない)。例: "tokyo skyline night", "bitcoin coin", "courthouse columns"
+
 # 出力(JSONのみ)
 {{
   "articles": [
     {{"index": 元の番号, "skip": false, "title": "興味を引く見出し", "plain_title": "事実だけの落ち着いた見出し(予備)",
       "summary": ["1行目", "2行目", "3行目"], "detail": ["段落1", "段落2", "段落3"], "background": "…",
       "key_figure": null, "why": "…", "term": {{"word": "…", "meaning": "…"}}, "importance": 2,
-      "category": {categories} のどれか1つ, "tags": ["最大3つ"], "image_prompt": "…"}}
+      "category": {categories} のどれか1つ, "tags": ["最大3つ"], "image_prompt": "…", "photo_query": "…"}}
   ],
   "briefing": {{"headline": "今回のまとめの見出し(30文字前後)", "lines": ["全体の流れを3行で", "", ""]}}
 }}
@@ -571,7 +574,8 @@ def save_results(cfg, items, ai, prices):
         if is_price_story(article):   # 価格のニュースは、実際の7日間チャートを画像にする
             article["image"] = imagegen.make_chart_image(article, cfg["site_name"])
         else:
-            article["image"] = imagegen.make_article_image(article, a.get("image_prompt"), cfg["site_name"])
+            article["image"] = imagegen.make_article_image(article, a.get("image_prompt"), cfg["site_name"],
+                                                           photo_query=a.get("photo_query"))
         write_json(CONTENT_DIR / f"{now:%Y}" / f"{now:%m}" / f"{article['id']}.json", article)
         saved.append(article["id"])
         print(f"  ✓ {title}{'  [画像あり]' if article['image'] else ''}{'  [詳しく]' if detail else ''}")

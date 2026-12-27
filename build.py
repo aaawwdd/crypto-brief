@@ -569,7 +569,7 @@ def build_article(a, related, newer, older, ctx):
                   "</figcaption></figure>")
     elif src:
         sub_visual = (f'<figure class="hero hero-sub">{media(a)}'
-                      "<figcaption>イメージ画像(AI生成)</figcaption></figure>")
+                      f"<figcaption>{photo_caption(a)}</figcaption></figure>")
     kf = a.get("key_figure")
     mini_chart = ""
     if has_chart(a) and not is_price_story(a):
@@ -634,6 +634,16 @@ def build_article(a, related, newer, older, ctx):
                                head_extra=head, og_image=abs_url(src) if src else None, og_type="article"))
 
 
+def photo_caption(a):
+    """記事画像の説明。実際の写真なら撮影者と Pexels へのリンク、AIなら「イメージ画像(AI生成)」。"""
+    cr = a.get("image_credit") or {}
+    if cr.get("source") == "Pexels":
+        name = (f'<a href="{e(cr["url"])}" target="_blank" rel="noopener">{e(cr.get("name") or "撮影者")}</a>'
+                if cr.get("url") else e(cr.get("name") or ""))
+        return f'写真: {name} / <a href="https://www.pexels.com/ja-jp/" target="_blank" rel="noopener">Pexels</a>'
+    return "イメージ画像(AI生成)"
+
+
 def fmt_full(iso):
     d = dt(iso)
     return f"{d.year}年{d.month}月{d.day}日({WEEK[d.weekday()]}) {d:%H:%M}"
@@ -650,7 +660,9 @@ def trust_box(a, src):
     if has_chart(a):
         rows.append(("価格データ", "CoinGecko(記事作成時点・円換算)"))
     if src and not is_price_story(a):
-        rows.append(("画像", "AIで生成したイメージです(実際の場面や人物ではありません)"))
+        cr = a.get("image_credit") or {}
+        rows.append(("画像", f"{photo_caption(a)}(記事の場面そのものではありません)" if cr
+                     else "AIで生成したイメージです(実際の場面や人物ではありません)"))
     dl = "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in rows)
     return f"""<aside class="trust" aria-label="この記事について">
   <div class="trust-h">この記事について</div>
@@ -1472,7 +1484,7 @@ def build_static_pages(ctx):
 <li>すべての記事に出典元を明記し、元記事へのリンクを掲載しています。</li>
 <li>見出しで値動きを表す言葉は、実際の24時間変動率に基づいて使います(2〜5%:上昇・下落/5〜10%:急騰・急落/10%以上:暴騰・暴落)。</li>
 <li>特定の銘柄の売買を勧めることはしません。</li>
-<li>記事の画像はAIで生成したイメージです。実在の人物は描写しません。画像内の変動率は記事作成時点の実際の数値です。</li>
+<li>記事の画像は、無料で商用利用が認められた写真サイト(Pexels)の写真か、AIで生成したイメージです。人が写った写真や報道機関の写真は使いません。画像内の変動率は記事作成時点の実際の数値です。</li>
 </ul>
 <h2 id="ai">AIの使い方</h2>
 <ul>

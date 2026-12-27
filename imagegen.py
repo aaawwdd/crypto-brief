@@ -17,10 +17,11 @@ import json
 import os
 import re
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta
 
-from common import FONTS_DIR, IMAGES_DIR, now_jst
+from common import DATA_DIR, FONTS_DIR, IMAGES_DIR, now_jst, read_json, write_json
 
 try:
     from PIL import Image, ImageDraw, ImageFont
@@ -270,7 +271,7 @@ _BG_CACHE = {}   # 今回作った背景(まとめ画像に使い回す)
 
 
 # ---------------------------------------------------------------- X・SNS用の画像(日本語の見出し入り)
-def news_card(bg, article, site_name):
+def news_card(bg, article, site_name, label="AI生成イメージ"):
     """AI背景 + 大きな日本語見出し。タイムラインで目に留まるように。"""
     img = vgradient(fit_16x9(bg).convert("RGBA"), 150, H - 40, 0.30, 0.94)
     d = ImageDraw.Draw(img)
@@ -283,7 +284,7 @@ def news_card(bg, article, site_name):
     draw_lines(d, 56, top, lines, f, size)
     d.text((56, H - 64), site_name.upper(), font=font(26, "ExtraBold"), fill=(255, 255, 255))
     sx = 56 + d.textlength(site_name.upper(), font=font(26, "ExtraBold")) + 18
-    d.text((sx, H - 60), "AI生成イメージ", font=jp_font(18, "Regular"), fill=(170, 180, 198))
+    d.text((sx, H - 60), label, font=jp_font(18, "Regular"), fill=(170, 180, 198))
     coin = article.get("coin") or {}
     if coin.get("change_24h") is not None:
         ch = coin["change_24h"]
@@ -545,15 +546,93 @@ def store(key, data):
     return key
 
 
-def make_article_image(article, image_prompt, site_name):
-    """成功すれば保存キーを、失敗すれば None を返す(サイトはSVGで代用)。"""
-    if not ai_enabled():
-        return None
+# ---------------------------------------------------------------- 実際の写真(Pexels: 無料・商用可・加工可)
+PEXELS_USED = DATA_DIR / "pexels_used.json"
+# 写っている人物を悪い印象のニュースに使うことは Pexels の規約で禁止。人が写る写真は使わない
+PEOPLE = re.compile(r"\b(person|people|man|men|woman|women|boy|girl|child|children|kid|kids|baby|face|faces|portrait|"
+                    r"crowd|couple|family|businessman|businesswoman|trader|worker|student|model|smiling|selfie|guy|lady|"
+                    r"he|she|his|her|player|athlete|team|friends|tourist|tourists|pedestrian|pedestrians)\b", re.I)
+CAT_PHOTO = {
+    "bitcoin": ["bitcoin coin", "gold bitcoin", "bitcoin closeup"],
+    "altcoin": ["cryptocurrency coins", "crypto coins closeup", "ethereum coin"],
+    "regulation": ["courthouse columns", "government building facade", "gavel on desk"],
+    "etf": ["financial district skyscrapers", "skyscrapers night", "stock exchange building"],
+    "market": ["city lights night", "abstract light trails", "night skyline"],
+    "tech": ["server room", "circuit board closeup", "data center"],
+    "japan": ["tokyo skyline night", "marunouchi tokyo", "tokyo tower night"],
+}
+
+
+def pexels_enabled():
+    return bool(os.environ.get("PEXELS_API_KEY"))
+
+
+def _pexels_search(query):
+    url = ("https://api.pexels.com/v1/search?" +
+           urllib.parse.urlencode({"query": query, "orientation": "landscape", "size": "large", "per_page": 20}))
+    req = urllib.request.Request(url, headers={"Authorization": os.environ["PEXELS_API_KEY"],
+                                               "User-Agent": "crypto-brief-bot"})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        return json.loads(r.read().decode("utf-8")).get("photos", [])
+
+
+def pexels_background(article, photo_query=None):
+    """記事に合う実際の写真を探す。人が写っていない(説明文で判断)・使ったことのない写真だけ。
+    戻り値: (画像, クレジット) か (None, None)"""
+    if not Image or not pexels_enabled():
+        return None, None
+    used = set(read_json(PEXELS_USED, []) or [])
+    queries = []
+    q = re.sub(r"[^A-Za-z0-9 ]", " ", photo_query or "").strip()
+    if q and not PEOPLE.search(q) and len(q) <= 40:
+        queries.append(q)
+    queries += CAT_PHOTO.get(article.get("category"), CAT_PHOTO["market"])
+    for query in queries[:3]:
+        try:
+            photos = _pexels_search(query)
+        except (urllib.error.URLError, TimeoutError, OSError, ValueError) as e:
+            print(f"[info] 写真を検索できませんでした({query}): {e}")
+            return None, None
+        for ph in photos:
+            alt = (ph.get("alt") or "").strip()
+            if not alt or PEOPLE.search(alt) or ph.get("id") in used or (ph.get("width") or 0) < 1200:
+                continue
+            src = (ph.get("src") or {}).get("large2x") or (ph.get("src") or {}).get("large")
+            if not src:
+                continue
+            try:
+                req = urllib.request.Request(src, headers={"User-Agent": "crypto-brief-bot"})
+                with urllib.request.urlopen(req, timeout=30) as r:
+                    img = Image.open(io.BytesIO(r.read())).convert("RGB")
+            except (urllib.error.URLError, TimeoutError, OSError, ValueError) as e:
+                print(f"[info] 写真を取得できませんでした: {e}")
+                continue
+            used = list(used)[-300:] + [ph["id"]]
+            write_json(PEXELS_USED, used)
+            return img, {"source": "Pexels", "name": ph.get("photographer") or "", "url": ph.get("url") or "",
+                         "alt": alt[:120]}
+    return None, None
+
+
+def make_article_image(article, image_prompt, site_name, photo_query=None):
+    """実際の写真(Pexels)→ AI画像 の順に試す。成功すれば保存キー、失敗すれば None(サイトはSVGで代用)。"""
+    bg, label = None, "AI生成イメージ"
     try:
-        bg = generate_background(safe_prompt(image_prompt, article["category"]))
+        bg, credit = pexels_background(article, photo_query)
+        if bg is not None:
+            article["image_credit"] = credit
+            label = f"写真: {credit['name']} / Pexels" if credit.get("name") else "写真: Pexels"
+    except Exception as e:   # 写真の不具合で記事の作成を止めない
+        print(f"[info] 写真の処理でエラー: {e}")
+        bg = None
+    try:
+        if bg is None:
+            if not ai_enabled():
+                return None
+            bg = generate_background(safe_prompt(image_prompt, article["category"]))
         _BG_CACHE[article["id"]] = bg
         if jp_font(20):
-            data = news_card(bg, article, site_name)
+            data = news_card(bg, article, site_name, label=label[:40])
         else:
             data = compose(bg, article["category"], article.get("coin"), site_name)
         base = f"{article['id'][:4]}/{article['id'][4:6]}/{article['id']}"
