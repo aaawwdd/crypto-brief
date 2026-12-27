@@ -18,7 +18,8 @@ from common import (ROOT, PUBLIC_DIR, STATIC_FILES, DATA_DIR, IMAGES_DIR, load_a
 from glossary import REDIRECTS_PATH, group_of, load_glossary, norm  # noqa: E402
 from weekly import load_weeklies, short_range  # noqa: E402
 from visuals import (article_visual, briefing_visual, chart_svg, detect_coin, figure_thumb, fng_color,  # noqa: E402
-                     fng_gauge, fng_label, has_chart, is_price_story, mini_spark, spark_jpy, spark_thumb)
+                     fng_gauge, fng_label, has_chart, is_late, is_price_story, mini_spark, posted_label,
+                     spark_jpy, spark_thumb)
 from guides import load_guides  # noqa: E402
 
 PER_PAGE = 20
@@ -177,14 +178,14 @@ def thumb(a):
     """一覧の小さな画像: 価格ニュースは実際のチャート、数字が核心なら数字、ほかは文字なしの画像。
     どれも無ければ空(文字だけのカードにする)。"""
     if is_price_story(a):
-        return spark_thumb(a["coin"])
+        return spark_thumb(a["coin"], show_change=not is_late(a))
     if a.get("key_figure"):
         return figure_thumb(a["key_figure"], a["category"])
     t = image_src(a.get("thumb"))
     if t:
         return f'<img src="{e(t)}" alt="" width="240" height="240" loading="lazy" decoding="async">'
     if has_chart(a):
-        return spark_thumb(a["coin"])
+        return spark_thumb(a["coin"], show_change=not is_late(a))
     return ""
 
 
@@ -216,7 +217,7 @@ def card_list(items):
 
 def lead_story(a):
     return f"""<article class="lead">
-  <a class="lead-visual" href="{article_url(a)}" tabindex="-1" aria-hidden="true">{chart_svg(a["coin"]) if is_price_story(a) else media(a, eager=True)}</a>
+  <a class="lead-visual" href="{article_url(a)}" tabindex="-1" aria-hidden="true">{article_chart(a) if is_price_story(a) else media(a, eager=True)}</a>
   <div class="lead-body">
     <div class="kicker">TOP STORY</div>
     <div class="meta">{badge(a)}{chip(a['category'])}{time_tag(a['published'])}</div>
@@ -563,7 +564,7 @@ def build_article(a, related, newer, older, ctx):
     src = image_src(a.get("image"))
     top_visual, sub_visual = "", ""
     if is_price_story(a):
-        top_visual = ('<figure class="hero">' + chart_svg(a["coin"]) +
+        top_visual = ('<figure class="hero">' + article_chart(a) +
                       "<figcaption>記事作成時点の実際の価格推移(円建て、価格データ: CoinGecko)" +
                   ("。見出しの値動きは元記事の時点の情報です" if a.get("price_note") else "") +
                   "</figcaption></figure>")
@@ -573,7 +574,7 @@ def build_article(a, related, newer, older, ctx):
     kf = a.get("key_figure")
     mini_chart = ""
     if has_chart(a) and not is_price_story(a):
-        mini_chart = (f'<figure class="side-chart">{chart_svg(a["coin"])}'
+        mini_chart = (f'<figure class="side-chart">{article_chart(a)}'
                       f'<figcaption>参考: {e(a["coin"]["symbol"])}の7日間の価格推移(記事作成時点、CoinGecko)</figcaption></figure>')
     figure = (f'<div class="kf"><div class="kf-label-top">数字で見る</div><div class="kf-num">{e(kf["value"])}'
               f'<span>{e(kf.get("unit", ""))}</span></div><div class="kf-label">{e(kf.get("label", ""))}</div></div>'
@@ -632,6 +633,13 @@ def build_article(a, related, newer, older, ctx):
     head = f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>'
     write(article_url(a), page(a["title"], body, ctx, desc=" ".join(a["summary"])[:120], path=article_url(a),
                                head_extra=head, og_image=abs_url(src) if src else None, og_type="article"))
+
+
+def article_chart(a):
+    """記事の7日間チャート。掲載が元記事より大きく遅れた記事は、24時間の変動率を出さず掲載時点と書く。"""
+    if is_late(a):
+        return chart_svg(a["coin"], posted_label(a), show_change=False)
+    return chart_svg(a["coin"])
 
 
 def photo_caption(a):
@@ -964,7 +972,7 @@ def fit_post(head, bullets, tags, url, limit=280):
     bl = [f"・{b}" for b in bullets if b]
     while bl and x_len(compose(head, bl, tags)) > budget:
         last = bl[-1].rstrip("…")
-        if len(last) > 22:
+        if len(last) > 22 and not re.search(r"[0-9０-９]", last):   # 数字の入った行は途中で切らずに行ごと外す
             bl[-1] = last[:-4].rstrip("、。 ") + "…"
         else:
             bl.pop()
@@ -1604,8 +1612,20 @@ def build_feeds(articles, briefings, terms=()):
         encoding="utf-8")
 
 
+def write_article_redirects(dups):
+    """同じ出来事の2本目以降として外した記事の古いURL → 残した記事へ転送(共有されたリンクが切れないように)。"""
+    for a in dups:
+        to = f"/news/{a['duplicate_of']}/"
+        write(f"/news/{a['id']}/", f'<!doctype html><html lang="ja"><head><meta charset="utf-8">'
+              f'<meta name="robots" content="noindex"><link rel="canonical" href="{URL}{to}">'
+              f'<meta http-equiv="refresh" content="0; url={to}"><title>移動しました</title></head>'
+              f'<body><p><a href="{to}">同じ出来事の記事へ移動しました</a></p></body></html>')
+
+
 def main():
     articles = load_articles()
+    dups = [a for a in articles if a.get("duplicate_of")]   # 同じ出来事の2本目以降(一覧・検索・地図には出さない)
+    articles = [a for a in articles if not a.get("duplicate_of")]
     briefings = load_briefings()
     prices = read_json(DATA_DIR / "prices.json")
     for a in articles:  # 古い形式の記事にも対応
@@ -1652,6 +1672,7 @@ def main():
     build_briefings(briefings, by_id, ctx)
     build_market(articles, ctx)
     build_coins(articles, ctx)
+    write_article_redirects(dups)
     build_search(articles, ctx)
     weeklies = load_weeklies()
     build_weekly(weeklies, by_id, ctx)

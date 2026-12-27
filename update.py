@@ -106,10 +106,27 @@ def norm_link(url):
 
 def fetch_feed(feed):
     """RSS 2.0 と Atom の両方に対応。"""
-    try:
-        root = ET.fromstring(http_get(feed["url"]))
-    except (urllib.error.URLError, ET.ParseError, TimeoutError, OSError) as e:
-        print(f"[warn] {feed['name']} を取得できませんでした: {e}")
+    root = None
+    for attempt in (1, 2):
+        try:
+            root = ET.fromstring(http_get(feed["url"]))
+            break
+        except urllib.error.HTTPError as e:
+            if e.code in TRANSIENT_CODES and attempt == 1:   # 一時的な断り(429 など)は少し待って1回だけ
+                wait = 20
+                try:
+                    wait = min(60, max(5, int(e.headers.get("Retry-After") or 20)))
+                except (TypeError, ValueError):
+                    pass
+                print(f"[info] {feed['name']} が混んでいます({e.code})。{wait}秒待ってやり直します")
+                time.sleep(wait)
+                continue
+            print(f"[warn] {feed['name']} を取得できませんでした: {e}")
+            return []
+        except (urllib.error.URLError, ET.ParseError, TimeoutError, OSError) as e:
+            print(f"[warn] {feed['name']} を取得できませんでした: {e}")
+            return []
+    if root is None:
         return []
     items = []
     atom = "{http://www.w3.org/2005/Atom}"
@@ -415,7 +432,8 @@ def format_prices(prices):
 
 
 def summarize_with_gemini(cfg, items, prices):
-    recent = "\n".join(f"- {a['original_title']}" for a in load_articles()[:40]) or "(なし)"
+    recent = "\n".join(f"- {a['original_title']} / {a['title']}" for a in load_articles()[:60]
+                       if not a.get("duplicate_of")) or "(なし)"
     def mark(it):
         return ("【日本】" if it.get("japan") else "") + ("【公的機関】" if it.get("official") else "")
     news = "\n\n".join(
@@ -469,6 +487,67 @@ def gemini_json(cfg, prompt, waits=(0, 30, 90), temperature=0.6):
         except (urllib.error.URLError, TimeoutError, OSError, KeyError, IndexError, json.JSONDecodeError) as e:
             print(f"[info] 予備モデルも使えませんでした: {e}")
     raise AIError(last, transient=True)
+
+
+IMAGE_CHECK_PROMPT = """この画像に、読める文字・数字・ロゴ・看板の文字・画面の表示・旗の模様のどれかが写っていますか。
+にじんだ文字や、文字のように見える模様も「写っている」とします。JSONだけで答えてください: {"has_text": true か false, "what": "写っているもの(短く)"}"""
+
+
+def image_has_text(cfg, img):
+    """True: 文字などが写っている / False: 写っていない / None: 確かめられなかった(その時は画像を使う)"""
+    key = os.environ.get("GEMINI_API_KEY")
+    if not key or img is None:
+        return None
+    import base64
+    import io as _io
+    buf = _io.BytesIO()
+    img.convert("RGB").resize((768, int(768 * img.height / img.width))).save(buf, "JPEG", quality=85)
+    payload = {"contents": [{"parts": [{"text": IMAGE_CHECK_PROMPT},
+                                       {"inline_data": {"mime_type": "image/jpeg",
+                                                        "data": base64.b64encode(buf.getvalue()).decode()}}]}],
+               "generationConfig": {"responseMimeType": "application/json", "temperature": 0}}
+    model = os.environ.get("GEMINI_MODEL") or cfg.get("gemini_model", "gemini-3.5-flash-lite")
+    try:
+        res = http_post_json(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                             payload, {"x-goog-api-key": key}, timeout=60)
+        ans = json.loads(res["candidates"][0]["content"]["parts"][0]["text"])
+        if ans.get("has_text"):
+            print(f"  [画像の点検] 文字などが写っています: {str(ans.get('what'))[:60]}")
+        return bool(ans.get("has_text"))
+    except Exception as e:   # 点検できなくても記事の作成は止めない
+        print(f"[info] 画像の点検ができませんでした: {e}")
+        return None
+
+
+IMAGE_REGEN_PATH = DATA_DIR / "image_regen.json"
+
+
+def regen_images(cfg):
+    """運営者が指定した記事の画像を作り直す(文字が写っていた画像など)。失敗した分は次の回にもう一度。"""
+    data = read_json(IMAGE_REGEN_PATH, {}) or {}
+    ids = data.get("ids", [])
+    if not ids:
+        return
+    left = []
+    for aid in ids:
+        files = list(CONTENT_DIR.rglob(f"{aid}.json"))
+        if not files:
+            continue
+        a = read_json(files[0])
+        a.pop("image_check", None)
+        key = imagegen.make_article_image(a, None, cfg["site_name"], check=lambda im: image_has_text(cfg, im))
+        if key:
+            a["image"] = key
+            print(f"  画像を作り直しました: {aid}")
+        elif a.get("image_check") == "text":   # 2回とも文字が写った → 画像を外して図で表示
+            a["image"], a["thumb"] = None, None
+            print(f"  画像を外しました(文字が写るため): {aid}")
+        else:
+            left.append(aid)
+            continue
+        write_json(files[0], a)
+    data["ids"] = left
+    write_json(IMAGE_REGEN_PATH, data)
 
 
 # ---------------------------------------------------------------- 保存
@@ -575,7 +654,8 @@ def save_results(cfg, items, ai, prices):
             article["image"] = imagegen.make_chart_image(article, cfg["site_name"])
         else:
             article["image"] = imagegen.make_article_image(article, a.get("image_prompt"), cfg["site_name"],
-                                                           photo_query=a.get("photo_query"))
+                                                           photo_query=a.get("photo_query"),
+                                                           check=lambda im: image_has_text(cfg, im))
         write_json(CONTENT_DIR / f"{now:%Y}" / f"{now:%m}" / f"{article['id']}.json", article)
         saved.append(article["id"])
         print(f"  ✓ {title}{'  [画像あり]' if article['image'] else ''}{'  [詳しく]' if detail else ''}")
@@ -728,6 +808,10 @@ def main():
             update_market_note(cfg)
         except Exception as e:
             print(f"[warn] 市況レポートの作成でエラー: {e}")
+        try:
+            regen_images(cfg)
+        except Exception as e:
+            print(f"[warn] 画像の作り直しでエラー: {e}")
     if rc == 0 and os.environ.get("GEMINI_API_KEY"):
         try:
             update_glossary(cfg)

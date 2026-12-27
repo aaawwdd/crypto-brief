@@ -99,6 +99,9 @@ def price_problems(a):
         return []
     if a.get("price_note"):   # 見出しの値動きは元記事の時点のもの(記事に注記あり)
         return []
+    from visuals import is_late
+    if is_late(a):            # 掲載が遅れた記事は24時間の変動率を出していない
+        return []
     if not (coin.get("name", "") in title or re.search(rf"(?<![A-Za-z]){coin['symbol']}(?![A-Za-z])", title)):
         return []
     out = []

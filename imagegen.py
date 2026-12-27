@@ -53,6 +53,10 @@ STYLE = ("editorial news photograph, cinematic lighting, shallow depth of field,
          "minimalist clean composition with plain untextured surfaces")
 # 画面・チャート・書類・看板・紙幣などは、AIがでたらめな数字や文字を描きやすいので置きかえる
 TEXTY = [
+    (r"(?:bank|exchange|office|corporate|company|headquarters?|government)\s+(?:buildings?|facades?|lobby|lobbies|towers?|entrances?)",
+     "a modern glass building at dusk"),
+    (r"(?:server rooms?|data cent(?:er|re)s?|trading floors?|control rooms?)", "abstract glowing network lines"),
+    (r"(?:storefronts?|shop windows?|shops?|stores?|kiosks?|atms?|cash machines?)", "a quiet street at dusk"),
     (r"(?:computer |trading |market |stock |led |digital |red |green )?(?:screens?|monitors?|displays?|dashboards?|terminals?|computers?|laptops?|"
      r"smart ?phones?|phones?|tablets?|keyboards?|calculators?|holograms?|holographic \w+)", "warm bokeh lights"),
     (r"(?:stock |price |candlestick |market |financial |line |bar )?(?:charts?|graphs?|candlesticks?|tickers?|candles)",
@@ -66,11 +70,27 @@ TEXTY = [
 TEXTY_RE = [(re.compile(r"\b" + pat + r"\b", re.I), rep) for pat, rep in TEXTY]
 
 
+# 社名・ブランド名はロゴや看板の文字を描かせやすいので外す(地名だけは残す)
+PLACES = {"tokyo", "japan", "japanese", "osaka", "marunouchi", "shibuya", "new", "york", "london", "moscow", "russia",
+          "singapore", "hong", "kong", "seoul", "korea", "dubai", "washington", "china", "beijing", "shanghai", "paris",
+          "europe", "european", "asia", "asian", "america", "american", "united", "states", "zurich", "switzerland",
+          "frankfurt", "germany", "uae", "abu", "dhabi", "taiwan", "taipei", "india", "brazil", "canada", "australia"}
+
+
+def strip_names(prompt):
+    words = prompt.split()
+    keep = [w for i, w in enumerate(words)
+            if i == 0 or not (w[:1].isupper() or any(c.isupper() for c in w[1:]))
+            or re.sub(r"[^a-z]", "", w.lower()) in PLACES]
+    return " ".join(keep)
+
+
 def strip_texty(prompt):
+    prompt = strip_names(prompt)
     for rx, rep in TEXTY_RE:
         prompt = rx.sub(rep, prompt)
     for _ in range(3):   # 置きかえで余った「with」「and」などを取る
-        prompt = re.sub(r"\b(?:price|stock|market|showing|displaying|with|and|of|on|in)\s*(?=,|$)", "", prompt.strip(), flags=re.I)
+        prompt = re.sub(r"\b(?:price|stock|market|showing|displaying|with|and|of|on|in|next to|a|an|the)\s*(?=,|$)", "", prompt.strip(), flags=re.I)
     prompt = re.sub(r"\b(?:showing|displaying|with|and|of)\s+(?=(?:showing|displaying|with|and|of)\b)", "", prompt, flags=re.I)
     return re.sub(r"\s{2,}", " ", re.sub(r"\s+,", ",", prompt)).strip(" ,")
 
@@ -286,7 +306,8 @@ def news_card(bg, article, site_name, label="AI生成イメージ"):
     sx = 56 + d.textlength(site_name.upper(), font=font(26, "ExtraBold")) + 18
     d.text((sx, H - 60), label, font=jp_font(18, "Regular"), fill=(170, 180, 198))
     coin = article.get("coin") or {}
-    if coin.get("change_24h") is not None:
+    from visuals import is_late
+    if coin.get("change_24h") is not None and not is_late(article):
         ch = coin["change_24h"]
         col = UP if ch > 0 else DOWN if ch < 0 else FLAT
         t = _change_text(ch)
@@ -313,8 +334,12 @@ def chart_card(article, site_name):
     py = y + 18
     d.text((56, py), fmt_jpy(price), font=font(44, "ExtraBold"), fill=(255, 255, 255))
     pw = d.textlength(fmt_jpy(price), font=font(44, "ExtraBold"))
-    label = ("現在の24h " if article.get("price_note") else "24h ") + _change_text(ch)
-    d.text((56 + pw + 22, py + 6), label, font=jp_font(32, "Bold"), fill=col)
+    from visuals import is_late, posted_label
+    if is_late(article):   # 掲載が元記事より大きく遅れた: 24時間の変動率は記事の時点と違うので出さない
+        d.text((56 + pw + 22, py + 12), posted_label(article), font=jp_font(28, "Regular"), fill=(170, 180, 198))
+    else:
+        label = ("現在の24h " if article.get("price_note") else "24h ") + _change_text(ch)
+        d.text((56 + pw + 22, py + 6), label, font=jp_font(32, "Bold"), fill=col)
     if len(spark) >= 2:
         x0, x1, y0, y1 = 56, W - 56, py + 92, H - 64
         lo, hi = min(spark), max(spark)
@@ -614,8 +639,9 @@ def pexels_background(article, photo_query=None):
     return None, None
 
 
-def make_article_image(article, image_prompt, site_name, photo_query=None):
-    """実際の写真(Pexels)→ AI画像 の順に試す。成功すれば保存キー、失敗すれば None(サイトはSVGで代用)。"""
+def make_article_image(article, image_prompt, site_name, photo_query=None, check=None):
+    """実際の写真(Pexels)→ AI画像 の順に試す。成功すれば保存キー、失敗すれば None(サイトはSVGで代用)。
+    check(画像) が True(文字などが写っている)なら、AI画像を安全な場面で1回だけ作り直す。"""
     bg, label = None, "AI生成イメージ"
     try:
         bg, credit = pexels_background(article, photo_query)
@@ -630,6 +656,12 @@ def make_article_image(article, image_prompt, site_name, photo_query=None):
             if not ai_enabled():
                 return None
             bg = generate_background(safe_prompt(image_prompt, article["category"]))
+            if check and check(bg):          # 文字・数字・ロゴが写った → カテゴリーの安全な場面で作り直す
+                bg = generate_background(safe_prompt(None, article["category"]))
+                if check(bg):
+                    article["image_check"] = "text"
+                    print(f"[info] 作り直しても文字が写るので画像を使いません({article['id']})")
+                    return None
         _BG_CACHE[article["id"]] = bg
         if jp_font(20):
             data = news_card(bg, article, site_name, label=label[:40])

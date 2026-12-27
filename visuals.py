@@ -158,8 +158,34 @@ def _poly(pts):
     return " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)
 
 
-def spark_thumb(coin):
-    """一覧用の小さな正方形: 銘柄・24h変動率・7日間の線。"""
+LATE_HOURS = 6   # 元記事から掲載までこれ以上あいた記事は、24時間の変動率を出さない(数字が記事の時点と違うため)
+
+
+def late_hours(a):
+    from datetime import datetime
+    try:
+        pub = datetime.fromisoformat(a["published"].replace("Z", "+00:00"))
+        add = datetime.fromisoformat(a["added"].replace("Z", "+00:00"))
+        return max(0.0, (add - pub).total_seconds() / 3600)
+    except (KeyError, ValueError, TypeError, AttributeError):
+        return 0.0
+
+
+def is_late(a):
+    return late_hours(a) > LATE_HOURS
+
+
+def posted_label(a):
+    from datetime import datetime
+    try:
+        d = datetime.fromisoformat(a["added"].replace("Z", "+00:00"))
+        return f"掲載時点 {d.month}/{d.day} {d:%H:%M}"
+    except (KeyError, ValueError, TypeError, AttributeError):
+        return "掲載時点"
+
+
+def spark_thumb(coin, show_change=True):
+    """一覧用の小さな正方形: 銘柄・24h変動率・7日間の線(掲載が遅れた記事は変動率を出さない)。"""
     spark = spark_jpy(coin)
     ch = coin.get("change_24h") or 0
     col = "#0f8a5f" if ch > 0 else "#c8363d" if ch < 0 else "#6b7280"
@@ -174,7 +200,7 @@ def spark_thumb(coin):
 <rect class="sv-bg" width="200" height="200" fill="#fff"/>
 <text class="sv-ink" x="14" y="40" font-size="26" font-weight="800" fill="#0b1730">{escape(coin['symbol'])}</text>
 <text class="sv-sub" x="14" y="62" font-size="15" fill="#6b7280">7日間</text>
-<text x="186" y="96" text-anchor="end" font-size="30" font-weight="800" fill="{col}">{arrow}{abs(ch):.1f}%</text>
+{f'<text x="186" y="96" text-anchor="end" font-size="30" font-weight="800" fill="{col}">{arrow}{abs(ch):.1f}%</text>' if show_change else ''}
 {line}
 </svg>"""
 
@@ -192,7 +218,7 @@ def figure_thumb(kf, category):
 </svg>"""
 
 
-def chart_svg(coin, when_label="記事作成時"):
+def chart_svg(coin, when_label="記事作成時", show_change=True):
     """記事ページ・TOP STORY用: 記事作成時点の実際の7日間チャート。
     文字はHTML、線だけSVG(横に伸び縮み)なので、スマホでも文字が小さくならない。"""
     spark = spark_jpy(coin)
@@ -205,9 +231,11 @@ def chart_svg(coin, when_label="記事作成時"):
     pts = _line_points(spark, 0, 600, 6, 194)
     price = coin.get("jpy") or spark[-1]
     end_top = pts[-1][1] / 200 * 100
-    return f"""<div class="chart" role="img" aria-label="{escape(coin['symbol'])}の7日間の価格推移。現在{_fmt_jpy(price)}、24時間で{arrow}{abs(ch):.2f}%">
+    change = f'<span class="chart-ch {cls}">24h {arrow}{abs(ch):.2f}%</span>' if show_change else ""
+    aria = f"、24時間で{arrow}{abs(ch):.2f}%" if show_change else f"({escape(when_label)})"
+    return f"""<div class="chart" role="img" aria-label="{escape(coin['symbol'])}の7日間の価格推移。{_fmt_jpy(price)}{aria}">
   <div class="chart-head"><span class="chart-sym">{escape(coin['symbol'])} / 円 ・ 7日間</span>
-    <span class="chart-row"><b class="chart-price">{_fmt_jpy(price)}</b><span class="chart-ch {cls}">24h {arrow}{abs(ch):.2f}%</span></span></div>
+    <span class="chart-row"><b class="chart-price">{_fmt_jpy(price)}</b>{change}</span></div>
   <div class="chart-plot">
     <svg viewBox="0 0 600 200" preserveAspectRatio="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
       <line class="sv-grid" x1="0" y1="6" x2="600" y2="6" stroke="#e6e1d6" vector-effect="non-scaling-stroke"/>
