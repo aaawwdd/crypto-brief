@@ -620,3 +620,7 @@ html:not([data-theme="light"]) .sh-x { border-color: #444; }
 html:not([data-theme="light"]) .theme-btn .ic-sun { display: block; } html:not([data-theme="light"]) .theme-btn .ic-moon { display: none; }
 }
 .coin-page .chart-row { display: none; }   /* 価格は上に大きく出すので、チャート内では省く */
+.nx { border-top: 3px solid var(--gold-l); }
+.nx .kit-head span:last-child { font-size: 12px; color: var(--sub); }
+.nx-ok { color: var(--up); } .nx-ng { color: var(--down); }
+.nx-skip { margin: 6px 0; padding-left: 18px; }
