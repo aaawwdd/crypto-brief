@@ -1,36 +1,36 @@
 {
   "slot": "2026-12-27-pm",
-  "made": "2026-12-27T18:15+09:00",
+  "made": "2026-12-27T20:52+09:00",
   "snapshot": {
-    "btc_jpy": 8050395,
-    "btc_24h": 1.2,
-    "btc_7d": 6.9655,
+    "btc_jpy": 8079466,
+    "btc_24h": 1.41,
+    "btc_7d": 7.1359,
     "alts": [
       {
         "symbol": "ETH",
-        "change_24h": 1.8
+        "change_24h": 1.47
       },
       {
         "symbol": "XRP",
-        "change_24h": 0.04
+        "change_24h": 0.4
       },
       {
         "symbol": "SOL",
-        "change_24h": 0.6
+        "change_24h": 0.74
       },
       {
         "symbol": "DOGE",
-        "change_24h": -1.02
+        "change_24h": -0.86
       }
     ],
     "fng": 16,
     "fng_prev": 15,
     "fng_week": 13,
-    "cap_jpy": 291984128890142.7,
-    "cap_24h": -1.89,
-    "btc_dom": 55.39
+    "cap_jpy": 292444061174504.3,
+    "cap_24h": -2.13,
+    "btc_dom": 55.48
   },
-  "comment": "市場全体に慎重な空気が漂う中、ビットコインの動きが注目されます。",
+  "comment": "市場全体が慎重なムードの中、ビットコインは高値圏での推移が続いています。",
   "comment_source": "ai",
   "image": "2026/12/market-2026-12-27-pm.jpg"
 }
