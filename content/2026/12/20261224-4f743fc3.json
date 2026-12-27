@@ -2,10 +2,10 @@
   "id": "20261224-4f743fc3",
   "published": "2026-12-23T22:16+09:00",
   "added": "2026-12-24T12:15+09:00",
-  "title": "Zcash、AIの評価をきっかけに一時30%上昇",
+  "title": "Zcash、AIの高評価を受けて一時840ドル近くまで上昇",
   "summary": [
     "AI企業Anthropicが公開した暗号技術の調査ノートでZcashが称賛された。",
-    "この発表を受け、Zcash（ZEC）の価格は一時30%ほど急騰した。",
+    "この発表を受け、Zcash（ZEC）の価格は約600ドルから一時840ドル近くまで急騰した。",
     "ビットコインも連れ高となり、一時4万9000ドル付近まで値を戻した。"
   ],
   "why": "AIの技術評価が特定の暗号資産の価格を大きく動かしたことで、市場の心理に影響を与えたため。",
@@ -16,9 +16,9 @@
   ],
   "background": "AI企業のポジティブな技術評価が、暗号資産市場に一時的なV字回復のきっかけを与えました。投資家の関心が再び技術的な優位性に向かう中で、急激な値動きに対する警戒感も残っています。",
   "key_figure": {
-    "value": "30",
-    "unit": "%",
-    "label": "ZECの一時的な急騰率"
+    "value": "840",
+    "unit": "ドル",
+    "label": "ZECの一時的な高値(約)"
   },
   "term": {
     "word": "ゼロ知識証明",
@@ -37,6 +37,6 @@
   "original_title": "Morning Minute: Claude Calls Zcash 'Most Sophisticated Cryptography Ever'",
   "batch": "2026-12-24-noon",
   "coin": null,
-  "image": "2026/12/20261224-4f743fc3.jpg",
-  "thumb": "2026/12/20261224-4f743fc3-t.jpg"
+  "image": null,
+  "thumb": null
 }

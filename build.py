@@ -1061,6 +1061,73 @@ def build_weekly(weeklies, by_id, ctx):
                            desc="1週間の暗号資産(仮想通貨)ニュースから重要なものを選び、ポイントをやさしくまとめています。毎週更新。"))
 
 
+def build_x_next(articles, briefings, weeklies=()):
+    """X 自動投稿用: 直近の時間帯で投稿する1本を決めて /x-kit/next.json に書く。
+    優先: 日曜夜は週間まとめ → その回のまとめ → (問題があれば/無ければ)市況レポート。"""
+    import x_post
+    runlog = read_json(DATA_DIR / "run_log.json") or {}
+    if not runlog:
+        return None
+    key = max(runlog)
+    by_id = {a["id"]: a for a in articles}
+    held = x_post.hold_ids()
+    out = {"slot": key, "date": key[:10], "made": now_jst().isoformat(timespec="minutes"),
+           "kind": "", "text": "", "image": "", "alt": "", "link": "", "ok": False, "reason": "", "skipped": []}
+
+    def pick(kind, text, img_key, alt, link):
+        out.update(kind=kind, text=text, image=abs_url(image_src(img_key)) if img_key else "", alt=alt, link=link)
+
+    w = weeklies[0] if weeklies else None
+    if w and key.endswith("-pm") and str(w.get("created", ""))[:10] == key[:10]:
+        probs = [f"{p['id']}: {m}" for p in w["picks"] if p["id"] in by_id
+                 for m in x_post.article_problems(by_id[p["id"]], held)]
+        if probs:
+            out["skipped"].append({"kind": "weekly", "id": w["id"], "problems": probs})
+        else:
+            pick("weekly", weekly_post(w, by_id), w.get("image"), f"週間まとめ: {w['title']}", f"{URL}{weekly_url(w)}")
+    b = next((b for b in briefings if b["id"] == key), None)
+    if not out["kind"] and b:
+        probs = x_post.briefing_problems(b, by_id, held)
+        if probs:
+            out["skipped"].append({"kind": "briefing", "id": b["id"], "problems": probs})
+        else:
+            lead = next((by_id[i] for i in b.get("article_ids", []) if i in by_id), None)
+            img = b.get("image") or (lead or {}).get("image")
+            pick("briefing", briefing_post(b, lead), img, f"{slot_label(b)}: {b['headline']}", f"{URL}{briefing_url(b)}")
+    if not out["kind"]:
+        note = x_post.load_note(key)
+        if note and note.get("snapshot", {}).get("btc_jpy"):
+            pick("market", x_post.market_post(note, URL), note.get("image"), x_post.market_alt(note), f"{URL}/market/")
+        else:
+            out["reason"] = "この時間帯の市況レポートがまだありません"
+    if out["kind"]:
+        if not out["image"]:
+            out["reason"] = "画像がありません"
+        elif x_post.x_len(out["text"]) > 280:
+            out["reason"] = f"文字数オーバー({x_post.x_len(out['text'])})"
+        else:
+            out["ok"] = True
+    (PUBLIC_DIR / SHARE_PATH.strip("/")).mkdir(parents=True, exist_ok=True)
+    (PUBLIC_DIR / SHARE_PATH.strip("/") / "next.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+    return out
+
+
+def next_preview(nx):
+    """運営者ページの一番上: 次に自動で X に出る投稿。"""
+    if not nx:
+        return ""
+    kind = {"weekly": "週間まとめ", "briefing": "まとめ", "market": "市況レポート"}.get(nx["kind"], "なし")
+    state = ("<b class='nx-ok'>自動投稿される予定</b>" if nx["ok"]
+             else f"<b class='nx-ng'>自動投稿しない: {e(nx['reason'])}</b>")
+    skipped = "".join(f"<li>{e(sk['kind'])} {e(sk['id'])}: " + e(" / ".join(sk["problems"][:4])) + "</li>" for sk in nx["skipped"])
+    img = f'<img class="note-img" src="{e(nx["image"])}" alt="{e(nx["alt"])}" loading="lazy">' if nx["image"] else ""
+    return f"""<section class="kit nx"><div class="kit-head"><span class="kit-kind">次の自動投稿(X)</span><span>{e(nx['slot'])} ・ {e(kind)}</span></div>
+  <p class="tool-small">{state}。朝・昼・夜の更新の約20分後に、予約作業がこの内容を Buffer から投稿します。点検で問題のあるまとめは使わず、市況レポートに切り替えます。</p>
+  {f"<ul class='tool-small nx-skip'>{skipped}</ul>" if skipped else ""}
+  {img}<pre class="kit-text">{e(nx['text'])}</pre>
+</section>"""
+
+
 def build_share_kit(articles, briefings, ctx, weeklies=()):
     since = (now_jst() - timedelta(hours=26)).isoformat()
     recent = [a for a in articles if a["added"] >= since]
@@ -1092,7 +1159,13 @@ def build_share_kit(articles, briefings, ctx, weeklies=()):
     for a in recent[:12]:
         kind = "重要ニュース" if a.get("importance") == 3 else "ニュース"
         items.append(share_item(kind, f"a-{a['id']}", fmt_time(a["added"]), a["title"], article_post(a)))
+    try:   # X 自動投稿の準備で問題が起きても、サイトの更新は止めない
+        nx = build_x_next(articles, briefings, weeklies)
+    except Exception as ex:
+        print(f"[warn] X 自動投稿の準備でエラー: {ex}")
+        nx = None
     body = f"""<div class='page-head'><span>X KIT</span><h1>X 投稿準備(運営者用)</h1></div>
+{next_preview(nx)}
 <div class="prose kit-guide">
 <p>「Xに投稿」を押すと、文章とリンクが入った状態でXの投稿画面が開きます。内容を確認して投稿してください。押した項目には「投稿済み」が付きます(このブラウザだけに記録)。</p>
 <p>おすすめ: まとめは毎回、ニュースは「重要」を中心に1日3〜5本。同じ時間に連続投稿せず、少し間をあけると読まれやすくなります。</p>

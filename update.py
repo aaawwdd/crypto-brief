@@ -93,6 +93,17 @@ def parse_date(s):
 CONTENT_ENCODED = "{http://purl.org/rss/1.0/modules/content/}encoded"
 
 
+def norm_link(url):
+    """広告用の印(utm_ など)や # 以降を除いたリンク。同じ記事を2回載せないために使う。"""
+    from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
+    try:
+        u = urlsplit(url.strip())
+    except ValueError:
+        return url
+    q = [(k, v) for k, v in parse_qsl(u.query, keep_blank_values=True) if not k.lower().startswith(("utm_", "ref"))]
+    return urlunsplit((u.scheme, u.netloc.lower(), u.path.rstrip("/") or "/", urlencode(q), ""))
+
+
 def fetch_feed(feed):
     """RSS 2.0 と Atom の両方に対応。"""
     try:
@@ -158,7 +169,7 @@ def pick_new_items(cfg, seen):
     per_feed, japan = [], []
     for feed in feeds:
         oldest = now - timedelta(hours=feed.get("max_age_hours", MAX_AGE_HOURS))
-        items = [i for i in fetch_feed(feed) if i["link"] not in seen and i["date"] >= oldest]
+        items = [i for i in fetch_feed(feed) if norm_link(i["link"]) not in seen and i["date"] >= oldest]
         items.sort(key=lambda i: i["date"], reverse=True)
         (japan if feed.get("japan") else per_feed).append(items)
         print(f"  {feed['name']}{'(日本)' if feed.get('japan') else ''}: 新着 {len(items)} 件")
@@ -365,7 +376,7 @@ PROMPT = """あなたは日本の暗号資産ニュースサイト「{site}」�
 - "detail": その候補に「本文」がある場合だけ、本文の内容を使って3〜4段落・合計300〜500文字で詳しく要約する(段落ごとに1つの文字列)。本文が「(取得できず)」の候補は必ず [] にする
 - 本文にない数字・事実・人物の発言は絶対に書かない。長い引用はせず、自分の言葉で書く
 - "background": この出来事に至った経緯と、日本の読者・投資家への影響を2〜3文(150文字以内)。"why" と同じことを繰り返さない。一般的な知識で補ってよいが、不確かなことは書かない
-- "key_figure": 記事の核心を表す数字が本文か概要にはっきり書かれていれば {{"value": "96億", "unit": "ドル", "label": "2026年のハッキング被害額"}}(label は20文字以内)。なければ null。数字は元の情報どおりに書く
+- "key_figure": 記事の核心を表す数字が本文か概要にはっきり書かれていれば {{"value": "96億", "unit": "ドル", "label": "2026年のハッキング被害額"}}(label は20文字以内)。なければ null。数字は元の情報どおりに書く。key_figure の数字は summary か detail にも同じ値で必ず書く(書けないなら null)
 
 # 画像の指示 "image_prompt"(英語)
 記事の内容を象徴する、報道写真風のシーンを英語で1文。
@@ -524,7 +535,7 @@ def save_results(cfg, items, ai, prices):
         if not (isinstance(kf, dict) and str(kf.get("value", "")).strip() and len(str(kf.get("value"))) <= 12):
             kf = None
         else:
-            kf = {"value": str(kf["value"]).strip(), "unit": str(kf.get("unit") or "").strip()[:6],
+            kf = {"value": str(kf["value"]).strip(), "unit": str(kf.get("unit") or "").strip()[:10],
                   "label": str(kf.get("label") or "").strip()[:30]}
         article = {
             "id": f"{now:%Y%m%d}-{hashlib.sha1(it['link'].encode()).hexdigest()[:8]}",
@@ -550,6 +561,11 @@ def save_results(cfg, items, ai, prices):
                       "jpy": coin.get("jpy"), "spark": coin.get("spark") or []} if coin else None),
             "image": None,
         }
+        if article["key_figure"]:
+            import x_post
+            if not x_post.card_matches(article):   # 本文・3行・見出しにない数字はカードに出さない
+                print(f"  [数字カード] 本文にない数字なので外します: {kf['value']}{kf['unit']}({title})")
+                article["key_figure"] = None
         if price_note:
             article["price_note"] = True   # 見出しの値動きは元記事の時点のもの
         if is_price_story(article):   # 価格のニュースは、実際の7日間チャートを画像にする
@@ -590,6 +606,22 @@ def backfill_thumbs():
         write_json(f, a)
         n += bool(a["thumb"])
     return n
+
+
+def update_market_note(cfg):
+    """X 用の市況レポート(実際の数字 + AIの短い見立て + 市況カード)を、この時間帯の分だけ作る。"""
+    import x_post
+    from visuals import spark_jpy
+    prices, market = read_json(PRICES_PATH, {}) or {}, read_json(MARKET_PATH, {}) or {}
+    planned, slot = SLOT or (now_jst(), slot_of(now_jst()))
+    key = f"{planned:%Y-%m-%d}-{slot}"
+    btc = next((c for c in prices.get("coins", []) if c.get("symbol") == "BTC"), {})
+    ask_ai = ((lambda p: gemini_json(cfg, p, waits=(0, 20), temperature=0.4))
+              if os.environ.get("GEMINI_API_KEY") else None)
+    note = x_post.make_note(key, prices, market, ask_ai=ask_ai,
+                            make_image=lambda k, snap: imagegen.make_market_image(k, snap, spark_jpy(btc), cfg["site_name"]))
+    if note:
+        print(f"市況レポート({key}): {note['comment']}({'AI' if note['comment_source'] == 'ai' else '定型文'})")
 
 
 def update_glossary(cfg):
@@ -688,6 +720,10 @@ def main():
     if rc == 0:
         runlog[key] = now.isoformat(timespec="minutes")
         write_json(RUNLOG_PATH, dict(sorted(runlog.items())[-60:]))
+        try:   # X 用の市況レポート(ニュースが無い回もこれで1日3回投稿できる)
+            update_market_note(cfg)
+        except Exception as e:
+            print(f"[warn] 市況レポートの作成でエラー: {e}")
     if rc == 0 and os.environ.get("GEMINI_API_KEY"):
         try:
             update_glossary(cfg)
@@ -719,7 +755,7 @@ def run_news(cfg):
 
     print("ニュースを取得中…")
     seen_list = read_json(SEEN_PATH, [])
-    items = pick_new_items(cfg, set(seen_list))
+    items = pick_new_items(cfg, {norm_link(u) for u in seen_list})
     if not items:
         print("新しいニュースはありませんでした。")
         return 0

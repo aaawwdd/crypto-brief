@@ -733,3 +733,111 @@ def make_weekly_image(w, site_name, site_url=""):
     except OSError as e:
         print(f"[warn] 週間まとめの画像を作れませんでした: {e}")
         return None
+
+
+# ---------------------------------------------------------------- 市況レポートのカード(X 投稿用・実データのみ)
+WEEK_JA = "月火水木金土日"
+
+
+def _fng_color(v):
+    return ((217, 67, 75) if v <= 24 else (238, 138, 58) if v <= 44 else (154, 163, 178) if v <= 55
+            else (92, 191, 135) if v <= 75 else (22, 160, 106))
+
+
+def market_card(snapshot, spark, when, site_name):
+    """1200x675(X で切れない 16:9)。数字はすべて CoinGecko / Alternative.me の実データ。"""
+    import math
+    CW, CH = 1200, 675
+    img = Image.new("RGB", (CW, CH), NAVY)
+    d = ImageDraw.Draw(img)
+    for y in range(CH):
+        t = y / CH
+        d.line([(0, y), (CW, y)], fill=(int(11 + 9 * t), int(23 + 17 * t), int(48 + 26 * t)))
+    s = snapshot
+    x = chip(d, 56, 40, "市況レポート", jp_font(26, "Bold"), GOLD, border=GOLD) + 16
+    d.text((x, 62), when, font=jp_font(26, "Regular"), fill=(190, 200, 216), anchor="lm")
+    d.text((CW - 56, 62), site_name.upper(), font=font(26, "ExtraBold"), fill=(255, 255, 255), anchor="rm")
+
+    # 左: ビットコインの価格と7日間の線
+    d.text((56, 128), "ビットコイン BTC / 円", font=jp_font(28, "Regular"), fill=(190, 200, 216))
+    d.text((52, 166), f"¥{s['btc_jpy']:,.0f}", font=font(86, "ExtraBold"), fill=(255, 255, 255))
+    y = 282
+    xx = 56
+    for label, ch in (("24時間", s.get("btc_24h")), ("7日間", s.get("btc_7d"))):
+        if ch is None:
+            continue
+        col = UP if ch > 0 else DOWN if ch < 0 else FLAT
+        d.text((xx, y), label, font=jp_font(28, "Regular"), fill=(170, 180, 198))
+        lw = d.textlength(label, font=jp_font(28, "Regular"))
+        d.text((xx + lw + 12, y - 4), _change_text(ch), font=jp_font(36, "Bold"), fill=col)
+        xx += lw + 12 + d.textlength(_change_text(ch), font=jp_font(36, "Bold")) + 40
+    if len(spark) >= 2:
+        x0, x1, y0, y1 = 56, 700, 350, 500
+        lo, hi = min(spark), max(spark)
+        rng = (hi - lo) or 1
+        pts = [(x0 + (x1 - x0) * i / (len(spark) - 1), y1 - (y1 - y0) * (v - lo) / rng) for i, v in enumerate(spark)]
+        trend = UP if spark[-1] >= spark[0] else DOWN
+        fill = Image.new("RGBA", (CW, CH), (0, 0, 0, 0))
+        ImageDraw.Draw(fill).polygon(pts + [(x1, y1), (x0, y1)], fill=(*trend, 40))
+        img = Image.alpha_composite(img.convert("RGBA"), fill).convert("RGB")
+        d = ImageDraw.Draw(img)
+        d.line(pts, fill=trend, width=5, joint="curve")
+        d.text((x0, y1 + 10), "7日前", font=jp_font(20, "Regular"), fill=(148, 163, 184))
+        d.text((x1, y1 + 10), "今", font=jp_font(20, "Regular"), fill=(148, 163, 184), anchor="ra")
+
+    # 右: 恐怖・強欲指数のメーター
+    if s.get("fng") is not None:
+        v = max(0, min(100, int(s["fng"])))
+        cx, cy, r = 950, 330, 150
+        segs = [(0, 25, (217, 67, 75)), (25, 45, (238, 138, 58)), (45, 55, (154, 163, 178)),
+                (55, 75, (92, 191, 135)), (75, 100, (22, 160, 106))]
+        for a0, a1, col in segs:
+            d.arc((cx - r, cy - r, cx + r, cy + r), 180 + a0 * 1.8 + 1, 180 + a1 * 1.8 - 1, fill=col, width=26)
+        ang = math.pi * (1 - v / 100)
+        nx, ny = cx + (r - 40) * math.cos(ang), cy - (r - 40) * math.sin(ang)
+        d.line([(cx, cy), (nx, ny)], fill=(255, 255, 255), width=6)
+        d.ellipse((cx - 10, cy - 10, cx + 10, cy + 10), fill=(255, 255, 255))
+        d.text((cx, 128), "恐怖・強欲指数", font=jp_font(28, "Regular"), fill=(190, 200, 216), anchor="mt")
+        d.text((cx, cy + 22), str(v), font=font(64, "ExtraBold"), fill=(255, 255, 255), anchor="mt")
+        from x_post import fng_label
+        d.text((cx, cy + 96), fng_label(v), font=jp_font(30, "Bold"), fill=_fng_color(v), anchor="mt")
+        sub = "  ".join(t for t in (f"前日 {s['fng_prev']}" if s.get("fng_prev") is not None else "",
+                                    f"1週間前 {s['fng_week']}" if s.get("fng_week") is not None else "") if t)
+        d.text((cx, cy + 142), sub, font=jp_font(22, "Regular"), fill=(170, 180, 198), anchor="mt")
+
+    # 下: ほかの銘柄と市場全体
+    y = 560
+    xx = 56
+    for c in s.get("alts", []):
+        ch = c.get("change_24h")
+        if ch is None:
+            continue
+        col = UP if ch > 0 else DOWN if ch < 0 else FLAT
+        d.text((xx, y), c["symbol"], font=font(26, "Bold"), fill=(203, 213, 225))
+        sw = d.textlength(c["symbol"], font=font(26, "Bold"))
+        d.text((xx + sw + 8, y - 2), _change_text(ch), font=jp_font(28, "Bold"), fill=col)
+        xx += sw + 8 + d.textlength(_change_text(ch), font=jp_font(28, "Bold")) + 30
+    if s.get("cap_jpy"):
+        d.text((950, 520), f"時価総額 {s['cap_jpy'] / 1e12:,.0f}兆円 ・ BTC比率 {s.get('btc_dom') or 0:.1f}%",
+               font=jp_font(24, "Bold"), fill=(230, 235, 242), anchor="mt")
+    d.line([(56, 616), (CW - 56, 616)], fill=(40, 58, 92), width=2)
+    d.text((56, 632), "24時間の変動・円建て  価格: CoinGecko  恐怖・強欲指数: Alternative.me",
+           font=jp_font(20, "Regular"), fill=(148, 163, 184))
+    return _jpeg(img, 88)
+
+
+def make_market_image(slot_key, snapshot, spark, site_name):
+    """市況カードを作って保存し、キーを返す。古いカード(7日より前)は消す。"""
+    if not Image or not jp_font(20):
+        return None
+    y, m, dd, slot = slot_key[:4], slot_key[5:7], slot_key[8:10], slot_key[11:]
+    from datetime import date
+    wd = WEEK_JA[date(int(y), int(m), int(dd)).weekday()]
+    when = f"{int(m)}/{int(dd)}({wd}) {({'am': '朝', 'noon': '昼', 'pm': '夜'}).get(slot, '')} ・ {now_jst():%H:%M}時点"
+    key = store(f"{y}/{m}/market-{slot_key}.jpg", market_card(snapshot, spark, when, site_name))
+    if not r2_enabled() and IMAGES_DIR.exists():
+        limit = (now_jst() - timedelta(days=7)).strftime("%Y-%m-%d")
+        for p in IMAGES_DIR.rglob("market-*.jpg"):
+            if p.stem[7:17] < limit:
+                p.unlink()
+    return key
