@@ -1,0 +1,36 @@
+{
+  "slot": "2026-12-28-noon",
+  "made": "2026-12-28T12:17+09:00",
+  "snapshot": {
+    "btc_jpy": 7862947,
+    "btc_24h": -1.35,
+    "btc_7d": 5.2731,
+    "alts": [
+      {
+        "symbol": "ETH",
+        "change_24h": -0.99
+      },
+      {
+        "symbol": "XRP",
+        "change_24h": -2.47
+      },
+      {
+        "symbol": "SOL",
+        "change_24h": -0.82
+      },
+      {
+        "symbol": "DOGE",
+        "change_24h": -1.64
+      }
+    ],
+    "fng": 13,
+    "fng_prev": 16,
+    "fng_week": 14,
+    "cap_jpy": 285856817372963.1,
+    "cap_24h": -3.89,
+    "btc_dom": 55.14
+  },
+  "comment": "全体的に下落し市場は極度の恐怖状態です。今後の動向に注目です。",
+  "comment_source": "ai",
+  "image": "2026/12/market-2026-12-28-noon.jpg"
+}

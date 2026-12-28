@@ -1,20 +1,20 @@
 {
- "slot": "2026-12-28-am",
+ "slot": "2026-12-28-noon",
  "date": "2026-12-28",
- "made": "2026-12-28T11:09+09:00",
+ "made": "2026-12-28T12:17+09:00",
  "kind": "market",
- "text": "📊市況レポート|12/28 朝\n\nBTC 8,061,690円(24h +1.1% / 7日 +6.6%)\n恐怖・強欲指数 16(極度の恐怖)\n\n市場は慎重な雰囲気が続いていますが、ビットコインの動きが全体の支えとなるかに注目です。\n\n※AIによる自動分析・投資助言ではありません\n$BTC #仮想通貨\nhttps://crypto-brief.tkssbj95.workers.dev/market/",
- "image": "https://crypto-brief.tkssbj95.workers.dev/img/2026/12/market-2026-12-28-am.jpg",
- "alt": "市況レポートのカード。ビットコイン 8,061,690円、24時間 +1.13%、恐怖・強欲指数 16(極度の恐怖)",
+ "text": "📊市況レポート|12/28 昼\n\nBTC 7,862,947円(24h -1.4% / 7日 +5.3%)\n恐怖・強欲指数 13(極度の恐怖)\n時価総額 286兆円・BTC比率 55.1%\n\n全体的に下落し市場は極度の恐怖状態です。今後の動向に注目です。\n\n※AIによる自動分析・投資助言ではありません\n$BTC #仮想通貨\nhttps://crypto-brief.tkssbj95.workers.dev/market/",
+ "image": "https://crypto-brief.tkssbj95.workers.dev/img/2026/12/market-2026-12-28-noon.jpg",
+ "alt": "市況レポートのカード。ビットコイン 7,862,947円、24時間 -1.35%、恐怖・強欲指数 13(極度の恐怖)",
  "link": "https://crypto-brief.tkssbj95.workers.dev/market/",
  "ok": true,
  "reason": "",
  "skipped": [
   {
    "kind": "briefing",
-   "id": "2026-12-28-am",
+   "id": "2026-12-28-noon",
    "problems": [
-    "20261228-65a13b4d: 見出しの「上昇」と実際の24時間の変動(+1.13%)が合わない"
+    "20261228-38781698: 見出しは上げ、実際は -1.35%"
    ]
   }
  ]
