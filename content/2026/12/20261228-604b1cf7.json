@@ -1,0 +1,42 @@
+{
+  "id": "20261228-604b1cf7",
+  "published": "2026-12-28T18:45+09:00",
+  "added": "2026-12-28T20:09+09:00",
+  "title": "野村HD、暗号資産子会社Laser Digitalを売却へ",
+  "summary": [
+    "野村ホールディングスは、暗号資産子会社Laser Digitalを英Marex社へ売却すると発表した。",
+    "規制上の資本要件の厳格化や市場の激しい変動により、収益性の確保が困難と判断した。",
+    "売却後もMarexとの協業を通じて、暗号資産ビジネスは継続する方針を示している。"
+  ],
+  "why": "大手金融機関の暗号資産戦略の転換点であり、日本の金融機関と暗号資産との関わり方に影響を与えるため。",
+  "detail": [
+    "野村ホールディングスは、スイスを拠点とする暗号資産子会社Laser Digitalの全株式を、英国のコモディティ先物取引大手Marexに売却することを決定した。取引は規制当局の承認を経て、2027年前半に完了する見通しである。",
+    "2022年9月に設立されたLaser Digitalは、暗号資産の保有に伴う厳しい資本規制や、市場の急激な価格変動の影響を受け、収益モデルの維持が困難となっていた。報道によると、過去には約100億円規模の損失を計上したとの推計もあり、経営の立て直しが急務となっていた。",
+    "野村は今回の売却後も、Marexとの連携を通じて暗号資産ビジネス自体からは撤退しない方針だ。Laser Digitalは今年、日本での暗号資産交換業者登録を完了させるなど一定の成果も上げていたが、グループ全体の収益性改善を優先する決断が下された形だ。"
+  ],
+  "background": "伝統的な金融機関が暗号資産ビジネスに参入する際、資本規制の壁やボラティリティの高さが大きな障壁となっている。今回の売却は、金融大手による暗号資産事業の再編と効率化の動きを象徴している。",
+  "key_figure": {
+    "value": "100",
+    "unit": "億円",
+    "label": "Laser Digitalの推定損失"
+  },
+  "term": {
+    "word": "資本要件",
+    "meaning": "金融機関が健全性を保つために、保有すべき自己資本の最低額などを定めた規制のこと。"
+  },
+  "importance": 2,
+  "category": "japan",
+  "tags": [
+    "野村HD",
+    "LaserDigital",
+    "金融機関"
+  ],
+  "source_name": "The Block",
+  "official": false,
+  "source_url": "https://www.theblock.co/news/business/2026-12-28-nomura-to-sell-crypto-subsidiary-laser-digital-457905",
+  "original_title": "Nomura to sell crypto subsidiary Laser Digital to UK firm due to low profitability",
+  "batch": "2026-12-28-pm",
+  "coin": null,
+  "image": "2026/12/20261228-604b1cf7.jpg",
+  "thumb": "2026/12/20261228-604b1cf7-t.jpg"
+}

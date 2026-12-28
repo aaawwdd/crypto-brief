@@ -3,14 +3,17 @@
   "date": "2026-12-28",
   "slot": "pm",
   "created": "2026-12-28T18:17+09:00",
-  "updated": "2026-12-28T18:17+09:00",
-  "headline": "マウントゴックスの資金移動と相場の調整が進行",
+  "updated": "2026-12-28T20:09+09:00",
+  "headline": "ビットコイン一時下落、韓国は量子暗号対策へ",
   "lines": [
-    "マウントゴックス関連アドレスによる16億ドルのBTC移動が確認",
-    "クリスマス期間中はハッキング被害が相次ぎ業界全体で警戒感",
-    "ビットコインは5万ドル台を維持できず年末の調整売りに直面"
+    "ビットコインは地政学リスクとマウントゴックス関連の資金移動により上値が重い展開。",
+    "韓国金融当局は量子コンピュータ脅威に備え、業界全体のセキュリティ刷新を計画。",
+    "野村HDは暗号資産子会社の売却を発表し、大手金融機関の事業再編が加速している。"
   ],
   "article_ids": [
+    "20261228-e8027867",
+    "20261228-71f0b0f1",
+    "20261228-604b1cf7",
     "20261228-f49f005f",
     "20261228-f2af3c48",
     "20261228-29fa278b"
@@ -20,97 +23,97 @@
       "id": "bitcoin",
       "symbol": "BTC",
       "name": "ビットコイン",
-      "jpy": 7836985,
-      "change_24h": -2.73,
+      "jpy": 7859019,
+      "change_24h": -2.62,
       "stats": {
-        "market_cap": 157713701134544,
+        "market_cap": 158157974377868,
         "market_cap_rank": 1,
-        "total_volume": 3614160729191,
-        "high_24h": 8186310,
-        "low_24h": 7768629,
+        "total_volume": 3606424970748,
+        "high_24h": 8184133,
+        "low_24h": 7766563,
         "ath": 18962715,
-        "ath_change_percentage": -58.67161,
+        "ath_change_percentage": -58.55541,
         "ath_date": "2025-10-08T09:56:44.000Z",
         "circulating_supply": 20124390.625,
         "max_supply": 21000000.0,
-        "change_7d": 4.8603
+        "change_7d": 6.3
       }
     },
     {
       "id": "ethereum",
       "symbol": "ETH",
       "name": "イーサリアム",
-      "jpy": 249452,
-      "change_24h": -3.51,
+      "jpy": 250176,
+      "change_24h": -3.15,
       "stats": {
-        "market_cap": 30516375469725,
+        "market_cap": 30607510045508,
         "market_cap_rank": 2,
-        "total_volume": 1162201946271,
-        "high_24h": 262212,
-        "low_24h": 248047,
+        "total_volume": 1175043186803,
+        "high_24h": 262143,
+        "low_24h": 247981,
         "ath": 729909,
-        "ath_change_percentage": -65.82418,
+        "ath_change_percentage": -65.72505,
         "ath_date": "2025-08-24T10:41:03.000Z",
         "circulating_supply": 122343908.08498049,
-        "change_7d": 0.6512
+        "change_7d": 2.508
       }
     },
     {
       "id": "ripple",
       "symbol": "XRP",
       "name": "エックスアールピー",
-      "jpy": 124.9,
-      "change_24h": -4.32,
+      "jpy": 125.08,
+      "change_24h": -4.31,
       "stats": {
-        "market_cap": 7961834094233,
+        "market_cap": 7973661109084,
         "market_cap_rank": 6,
-        "total_volume": 141886919675,
-        "high_24h": 131.74,
-        "low_24h": 124.35,
+        "total_volume": 146408930516,
+        "high_24h": 131.65,
+        "low_24h": 124.32,
         "ath": 541.92,
-        "ath_change_percentage": -76.95278,
+        "ath_change_percentage": -76.91855,
         "ath_date": "2025-07-17T19:40:53.000Z",
         "circulating_supply": 63746614746.0,
         "max_supply": 100000000000.0,
-        "change_7d": -0.2333
+        "change_7d": 0.609
       }
     },
     {
       "id": "solana",
       "symbol": "SOL",
       "name": "ソラナ",
-      "jpy": 9539.59,
-      "change_24h": -2.52,
+      "jpy": 9543.68,
+      "change_24h": -2.4,
       "stats": {
-        "market_cap": 5692427323667,
+        "market_cap": 5695157420027,
         "market_cap_rank": 7,
-        "total_volume": 263196472471,
-        "high_24h": 9975.85,
-        "low_24h": 9460.24,
+        "total_volume": 265268297026,
+        "high_24h": 9973.19,
+        "low_24h": 9457.72,
         "ath": 45840,
-        "ath_change_percentage": -79.18948,
+        "ath_change_percentage": -79.18055,
         "ath_date": "2025-01-19T03:15:27.000Z",
-        "circulating_supply": 596746562.7832733,
-        "change_7d": -0.9151
+        "circulating_supply": 596746531.6059433,
+        "change_7d": 0.8651
       }
     },
     {
       "id": "dogecoin",
       "symbol": "DOGE",
       "name": "ドージコイン",
-      "jpy": 7.63,
-      "change_24h": -3.5,
+      "jpy": 7.66,
+      "change_24h": -3.06,
       "stats": {
-        "market_cap": 1199064471236,
+        "market_cap": 1203958648818,
         "market_cap_rank": 14,
-        "total_volume": 55325171263,
+        "total_volume": 57137016506,
         "high_24h": 8.02,
-        "low_24h": 7.61,
+        "low_24h": 7.6,
         "ath": 79.44,
-        "ath_change_percentage": -90.39886,
+        "ath_change_percentage": -90.35958,
         "ath_date": "2021-05-07T21:08:23.000Z",
         "circulating_supply": 157204572858.98807,
-        "change_7d": -3.407
+        "change_7d": -2.2226
       }
     }
   ],
