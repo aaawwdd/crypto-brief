@@ -1,0 +1,43 @@
+{
+  "id": "20261229-765453a3",
+  "published": "2026-12-29T05:56+09:00",
+  "added": "2026-12-29T07:15+09:00",
+  "title": "Aave、DAO資金で約6,300万ドルのバッドデッド解消へ",
+  "summary": [
+    "分散型金融プロトコルAaveのDAOは、過去のハッキングによる不良債権を解消する提案を可決した。",
+    "業界のリカバリー基金に対し、最大で約3万9,639イーサリアムを拠出して資金不足を補填する方針である。",
+    "大規模な資金拠出により、今後の開発資金やトークン買い戻しへの影響を懸念する声も上がっている。"
+  ],
+  "why": "主要なDeFiプロトコルにおける大規模な資金管理とリスク対応の判断を示すから",
+  "detail": [
+    "分散型金融（DeFi）の主要プロトコルであるAaveのDAOは、今年4月に発生したKelp DAOの不正流出に関連する不良債権を解消するため、財務資金を活用する提案を圧倒的多数で可決した。",
+    "この提案により、Aaveのイーサリアム貸付市場に残る損失をカバーするため、業界の復旧イニシアチブに対して最大で3万9,639イーサリアム（ETH）を拠出することが正式に承認された。",
+    "一方で、この大規模な資金拠出がプロトコルの財務健全性に与える影響について懸念を示す意見も出ており、オンチェーン分析によると拠出実行後に残る安定資産の保有額が大幅に減少する可能性が指摘されている。",
+    "Aave側は、プロトコル自体の堅実な運用収益を活用して債権処理にあたっており、保有する独自トークンを売却することなく対応を進める方針を示している。"
+  ],
+  "background": "DeFiプロトコルにおけるセキュリティインシデント後の事後処理と、DAOによるガバナンス判断の難しさを浮き彫りにしている。資金管理の透明性と持続可能性が改めて問われている。",
+  "key_figure": {
+    "value": "6,300万",
+    "unit": "ドル",
+    "label": "推定される最大拠出額"
+  },
+  "term": {
+    "word": "DAO",
+    "meaning": "中央管理者が不在で、ブロックチェーン上の投票を通じて参加者全員で意思決定を行う組織のこと"
+  },
+  "importance": 2,
+  "category": "market",
+  "tags": [
+    "Aave",
+    "DeFi",
+    "DAO"
+  ],
+  "source_name": "Cointelegraph",
+  "official": false,
+  "source_url": "https://cointelegraph.com/news/aave-approves-up-to-63m-settle-kelp-exploit-debt-ethereum?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+  "original_title": "Aave approves up to $63M to settle Kelp exploit debt on Ethereum",
+  "batch": "2026-12-29-am",
+  "coin": null,
+  "image": "2026/12/20261229-765453a3.jpg",
+  "thumb": "2026/12/20261229-765453a3-t.jpg"
+}

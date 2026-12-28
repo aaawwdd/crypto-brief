@@ -1,0 +1,120 @@
+{
+  "id": "2026-12-29-am",
+  "date": "2026-12-29",
+  "slot": "am",
+  "created": "2026-12-29T07:15+09:00",
+  "updated": "2026-12-29T07:15+09:00",
+  "headline": "野村HDの子会社売却とマイニング難度の低下が話題に",
+  "lines": [
+    "野村HDが欧州の暗号資産子会社を売却する方針を示し、国内大手企業の戦略転換として注目を集めています。",
+    "ビットコインのマイニング難度が低下し、史上初の年間マイナス成長を記録するなど市場環境に変化が出ています。",
+    "ベトナムでの取引所認可やDeFiプロトコルの不良債権解消など、国内外の規制とガバナンスの動きが活発です。"
+  ],
+  "article_ids": [
+    "20261229-9612e352",
+    "20261229-5ce1b933",
+    "20261229-7da8ce1b",
+    "20261229-765453a3",
+    "20261229-151aa34b"
+  ],
+  "prices": [
+    {
+      "id": "bitcoin",
+      "symbol": "BTC",
+      "name": "ビットコイン",
+      "jpy": 7918145,
+      "change_24h": -1.81,
+      "stats": {
+        "market_cap": 159347848553464,
+        "market_cap_rank": 1,
+        "total_volume": 3755350286103,
+        "high_24h": 8073236,
+        "low_24h": 7764869,
+        "ath": 18962715,
+        "ath_change_percentage": -58.24361,
+        "ath_date": "2025-10-08T09:56:44.000Z",
+        "circulating_supply": 20124390.625,
+        "max_supply": 21000000.0,
+        "change_7d": 8.9004
+      }
+    },
+    {
+      "id": "ethereum",
+      "symbol": "ETH",
+      "name": "イーサリアム",
+      "jpy": 253566,
+      "change_24h": -1.57,
+      "stats": {
+        "market_cap": 31022281271592,
+        "market_cap_rank": 2,
+        "total_volume": 1196008949664,
+        "high_24h": 258271,
+        "low_24h": 247927,
+        "ath": 729909,
+        "ath_change_percentage": -65.26058,
+        "ath_date": "2025-08-24T10:41:03.000Z",
+        "circulating_supply": 122343908.08498049,
+        "change_7d": 5.8218
+      }
+    },
+    {
+      "id": "ripple",
+      "symbol": "XRP",
+      "name": "エックスアールピー",
+      "jpy": 124.66,
+      "change_24h": -3.87,
+      "stats": {
+        "market_cap": 7946879465553,
+        "market_cap_rank": 6,
+        "total_volume": 173034086495,
+        "high_24h": 129.85,
+        "low_24h": 122.94,
+        "ath": 541.92,
+        "ath_change_percentage": -76.99607,
+        "ath_date": "2025-07-17T19:40:53.000Z",
+        "circulating_supply": 63746614746.0,
+        "max_supply": 100000000000.0,
+        "change_7d": 2.3924
+      }
+    },
+    {
+      "id": "solana",
+      "symbol": "SOL",
+      "name": "ソラナ",
+      "jpy": 9647.77,
+      "change_24h": -1.41,
+      "stats": {
+        "market_cap": 5757270508739,
+        "market_cap_rank": 7,
+        "total_volume": 267794977014,
+        "high_24h": 9795.75,
+        "low_24h": 9455.66,
+        "ath": 45840,
+        "ath_change_percentage": -78.95348,
+        "ath_date": "2025-01-19T03:15:27.000Z",
+        "circulating_supply": 596746309.0190827,
+        "change_7d": 3.9675
+      }
+    },
+    {
+      "id": "dogecoin",
+      "symbol": "DOGE",
+      "name": "ドージコイン",
+      "jpy": 7.64,
+      "change_24h": -2.98,
+      "stats": {
+        "market_cap": 1201087611146,
+        "market_cap_rank": 14,
+        "total_volume": 56716419221,
+        "high_24h": 7.88,
+        "low_24h": 7.6,
+        "ath": 79.44,
+        "ath_change_percentage": -90.38257,
+        "ath_date": "2021-05-07T21:08:23.000Z",
+        "circulating_supply": 157204572858.98807,
+        "change_7d": -0.5399
+      }
+    }
+  ],
+  "image": "2026/12/brief-2026-12-29-am.jpg"
+}

@@ -1,0 +1,36 @@
+{
+  "slot": "2026-12-29-am",
+  "made": "2026-12-29T07:16+09:00",
+  "snapshot": {
+    "btc_jpy": 7918145,
+    "btc_24h": -1.81,
+    "btc_7d": 8.9004,
+    "alts": [
+      {
+        "symbol": "ETH",
+        "change_24h": -1.57
+      },
+      {
+        "symbol": "XRP",
+        "change_24h": -3.87
+      },
+      {
+        "symbol": "SOL",
+        "change_24h": -1.41
+      },
+      {
+        "symbol": "DOGE",
+        "change_24h": -2.98
+      }
+    ],
+    "fng": 13,
+    "fng_prev": 16,
+    "fng_week": 14,
+    "cap_jpy": 292544685530555.1,
+    "cap_24h": -2.85,
+    "btc_dom": 54.42
+  },
+  "comment": "全体的に下落が目立ち、慎重な見方が広がっています。今後の値動きに注目です。",
+  "comment_source": "ai",
+  "image": "2026/12/market-2026-12-29-am.jpg"
+}

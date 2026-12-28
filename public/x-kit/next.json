@@ -1,21 +1,13 @@
 {
- "slot": "2026-12-28-pm",
- "date": "2026-12-28",
- "made": "2026-12-29T04:59+09:00",
- "kind": "market",
- "text": "📊市況レポート|12/28 夜\n\nBTC 7,859,019円(24h -2.6% / 7日 +6.3%)\n恐怖・強欲指数 13(極度の恐怖)\n\n全体的に下落が進み市場は極度の恐怖状態です。今後の動向に注目が集まります。\n\n※AIによる自動分析・投資助言ではありません\n$BTC #仮想通貨\nhttps://crypto-brief.tkssbj95.workers.dev/market/",
- "image": "https://crypto-brief.tkssbj95.workers.dev/img/2026/12/market-2026-12-28-pm.jpg",
- "alt": "市況レポートのカード。ビットコイン 7,859,019円、24時間 -2.62%、恐怖・強欲指数 13(極度の恐怖)",
- "link": "https://crypto-brief.tkssbj95.workers.dev/market/",
+ "slot": "2026-12-29-am",
+ "date": "2026-12-29",
+ "made": "2026-12-29T07:16+09:00",
+ "kind": "briefing",
+ "text": "☀️朝のまとめ|野村HDの子会社売却とマイニング難度の低下が話題に\n\n・野村HDが欧州の暗号資産子会社を売却する方針を示し、国内大手企業の戦略転換として注目を集めています。\n・ビットコインのマイニング難度が低下し、史上初の年…\n\n#野村ホールディングス #仮想通貨\nhttps://crypto-brief.tkssbj95.workers.dev/briefing/2026-12-29-am/",
+ "image": "https://crypto-brief.tkssbj95.workers.dev/img/2026/12/brief-2026-12-29-am.jpg",
+ "alt": "朝のまとめ: 野村HDの子会社売却とマイニング難度の低下が話題に",
+ "link": "https://crypto-brief.tkssbj95.workers.dev/briefing/2026-12-29-am/",
  "ok": true,
  "reason": "",
- "skipped": [
-  {
-   "kind": "briefing",
-   "id": "2026-12-28-pm",
-   "problems": [
-    "20261228-e8027867: 見出しは上げ、実際は -2.62%"
-   ]
-  }
- ]
+ "skipped": []
 }
