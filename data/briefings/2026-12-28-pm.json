@@ -1,0 +1,118 @@
+{
+  "id": "2026-12-28-pm",
+  "date": "2026-12-28",
+  "slot": "pm",
+  "created": "2026-12-28T18:17+09:00",
+  "updated": "2026-12-28T18:17+09:00",
+  "headline": "マウントゴックスの資金移動と相場の調整が進行",
+  "lines": [
+    "マウントゴックス関連アドレスによる16億ドルのBTC移動が確認",
+    "クリスマス期間中はハッキング被害が相次ぎ業界全体で警戒感",
+    "ビットコインは5万ドル台を維持できず年末の調整売りに直面"
+  ],
+  "article_ids": [
+    "20261228-f49f005f",
+    "20261228-f2af3c48",
+    "20261228-29fa278b"
+  ],
+  "prices": [
+    {
+      "id": "bitcoin",
+      "symbol": "BTC",
+      "name": "ビットコイン",
+      "jpy": 7836985,
+      "change_24h": -2.73,
+      "stats": {
+        "market_cap": 157713701134544,
+        "market_cap_rank": 1,
+        "total_volume": 3614160729191,
+        "high_24h": 8186310,
+        "low_24h": 7768629,
+        "ath": 18962715,
+        "ath_change_percentage": -58.67161,
+        "ath_date": "2025-10-08T09:56:44.000Z",
+        "circulating_supply": 20124390.625,
+        "max_supply": 21000000.0,
+        "change_7d": 4.8603
+      }
+    },
+    {
+      "id": "ethereum",
+      "symbol": "ETH",
+      "name": "イーサリアム",
+      "jpy": 249452,
+      "change_24h": -3.51,
+      "stats": {
+        "market_cap": 30516375469725,
+        "market_cap_rank": 2,
+        "total_volume": 1162201946271,
+        "high_24h": 262212,
+        "low_24h": 248047,
+        "ath": 729909,
+        "ath_change_percentage": -65.82418,
+        "ath_date": "2025-08-24T10:41:03.000Z",
+        "circulating_supply": 122343908.08498049,
+        "change_7d": 0.6512
+      }
+    },
+    {
+      "id": "ripple",
+      "symbol": "XRP",
+      "name": "エックスアールピー",
+      "jpy": 124.9,
+      "change_24h": -4.32,
+      "stats": {
+        "market_cap": 7961834094233,
+        "market_cap_rank": 6,
+        "total_volume": 141886919675,
+        "high_24h": 131.74,
+        "low_24h": 124.35,
+        "ath": 541.92,
+        "ath_change_percentage": -76.95278,
+        "ath_date": "2025-07-17T19:40:53.000Z",
+        "circulating_supply": 63746614746.0,
+        "max_supply": 100000000000.0,
+        "change_7d": -0.2333
+      }
+    },
+    {
+      "id": "solana",
+      "symbol": "SOL",
+      "name": "ソラナ",
+      "jpy": 9539.59,
+      "change_24h": -2.52,
+      "stats": {
+        "market_cap": 5692427323667,
+        "market_cap_rank": 7,
+        "total_volume": 263196472471,
+        "high_24h": 9975.85,
+        "low_24h": 9460.24,
+        "ath": 45840,
+        "ath_change_percentage": -79.18948,
+        "ath_date": "2025-01-19T03:15:27.000Z",
+        "circulating_supply": 596746562.7832733,
+        "change_7d": -0.9151
+      }
+    },
+    {
+      "id": "dogecoin",
+      "symbol": "DOGE",
+      "name": "ドージコイン",
+      "jpy": 7.63,
+      "change_24h": -3.5,
+      "stats": {
+        "market_cap": 1199064471236,
+        "market_cap_rank": 14,
+        "total_volume": 55325171263,
+        "high_24h": 8.02,
+        "low_24h": 7.61,
+        "ath": 79.44,
+        "ath_change_percentage": -90.39886,
+        "ath_date": "2021-05-07T21:08:23.000Z",
+        "circulating_supply": 157204572858.98807,
+        "change_7d": -3.407
+      }
+    }
+  ],
+  "image": "2026/12/brief-2026-12-28-pm.jpg"
+}

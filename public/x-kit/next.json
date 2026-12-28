@@ -1,21 +1,13 @@
 {
- "slot": "2026-12-28-noon",
+ "slot": "2026-12-28-pm",
  "date": "2026-12-28",
- "made": "2026-12-28T12:17+09:00",
- "kind": "market",
- "text": "📊市況レポート|12/28 昼\n\nBTC 7,862,947円(24h -1.4% / 7日 +5.3%)\n恐怖・強欲指数 13(極度の恐怖)\n時価総額 286兆円・BTC比率 55.1%\n\n全体的に下落し市場は極度の恐怖状態です。今後の動向に注目です。\n\n※AIによる自動分析・投資助言ではありません\n$BTC #仮想通貨\nhttps://crypto-brief.tkssbj95.workers.dev/market/",
- "image": "https://crypto-brief.tkssbj95.workers.dev/img/2026/12/market-2026-12-28-noon.jpg",
- "alt": "市況レポートのカード。ビットコイン 7,862,947円、24時間 -1.35%、恐怖・強欲指数 13(極度の恐怖)",
- "link": "https://crypto-brief.tkssbj95.workers.dev/market/",
+ "made": "2026-12-28T18:18+09:00",
+ "kind": "briefing",
+ "text": "🌙夜のまとめ|マウントゴックスの資金移動と相場の調整が進行\n\n・マウントゴックス関連アドレスによる16億ドルのBTC移動が確認\n・クリスマス期間中はハッキング被害が相次ぎ業界全体で警戒感\n\n#マウントゴックス #仮想通貨\nhttps://crypto-brief.tkssbj95.workers.dev/briefing/2026-12-28-pm/",
+ "image": "https://crypto-brief.tkssbj95.workers.dev/img/2026/12/brief-2026-12-28-pm.jpg",
+ "alt": "夜のまとめ: マウントゴックスの資金移動と相場の調整が進行",
+ "link": "https://crypto-brief.tkssbj95.workers.dev/briefing/2026-12-28-pm/",
  "ok": true,
  "reason": "",
- "skipped": [
-  {
-   "kind": "briefing",
-   "id": "2026-12-28-noon",
-   "problems": [
-    "20261228-38781698: 見出しは上げ、実際は -1.35%"
-   ]
-  }
- ]
+ "skipped": []
 }
