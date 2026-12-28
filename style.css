@@ -174,7 +174,8 @@ main, .side, .lead, .brief, .card-body, .lead-body, .post { min-width: 0; }
 @media (max-width: 640px) { .post { padding: 20px 18px; } }
 .post h1 { font-size: 28px; font-weight: 800; line-height: 1.5; margin: 12px 0 10px; }
 @media (max-width: 640px) { .post h1 { font-size: 22px; } }
-.byline { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--sub); padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+.byline { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 13px; color: var(--sub); padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+.read-time { margin-left: auto; font-size: 12px; color: var(--sub); white-space: nowrap; }
 .ai-badge { font-size: 11px; font-weight: 700; color: var(--heading); background: var(--soft); padding: 2px 8px; border-radius: 3px; letter-spacing: .06em; }
 .hero { margin: 22px 0; }
 .hero { overflow: hidden; }
@@ -624,3 +625,6 @@ html:not([data-theme="light"]) .theme-btn .ic-sun { display: block; } html:not([
 .nx .kit-head span:last-child { font-size: 12px; color: var(--sub); }
 .nx-ok { color: var(--up); } .nx-ng { color: var(--down); }
 .nx-skip { margin: 6px 0; padding-left: 18px; }
+
+.tool-season { margin: 4px 0 18px; padding: 10px 14px; font-size: 14px; background: var(--tint); border-left: 3px solid var(--gold); border-radius: 0 4px 4px 0; }
+.tool-season a { color: var(--link); text-decoration: underline; text-underline-offset: 2px; }

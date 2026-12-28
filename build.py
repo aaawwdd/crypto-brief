@@ -556,6 +556,30 @@ def link_terms(paras, pairs, limit=3, skip=()):
     return out
 
 
+READ_CHARS_PER_MIN = 500  # 日本語を読む速さの目安(1分あたりの文字数)
+
+
+def read_minutes(a):
+    """記事本文(3行・なぜ重要・詳しく・背景・用語メモ)の文字数から、読むのにかかる時間(分)を出す。"""
+    detail = a.get("detail") or []
+    if isinstance(detail, str):
+        detail = [detail]
+    n = (sum(len(x) for x in a.get("summary", [])) + sum(len(x) for x in detail) + len(a.get("why") or "")
+         + len(a.get("background") or "") + len((a.get("term") or {}).get("meaning", "")))
+    return max(1, ceil(n / READ_CHARS_PER_MIN))
+
+
+def crumb_ld(*items):
+    """検索結果に「サイト › 区分 › ページ」の経路を出すための構造化データ(BreadcrumbList)。"""
+    return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": i, "name": name, "item": f"{URL}{path}"}
+        for i, (name, path) in enumerate(items, 1)]}
+
+
+def ld_tag(*objs):
+    return "".join(f'<script type="application/ld+json">{json.dumps(o, ensure_ascii=False)}</script>' for o in objs)
+
+
 def build_article(a, related, newer, older, ctx):
     tags = "".join(f'<span class="tag">#{e(t)}</span>' for t in a.get("tags", []))
     rel = "".join(f'<li><a href="{article_url(r)}"{"" if thumb(r) else " class=\"no-thumb\""}><span class="rel-thumb">{thumb(r)}</span>'
@@ -615,7 +639,7 @@ def build_article(a, related, newer, older, ctx):
 <article class="post">
   <div class="meta">{badge(a)}{chip(a['category'])}{time_tag(a['published'])}</div>
   <h1>{e(a['title'])}</h1>
-  <div class="byline"><span>出典 {e(a['source_name'])}</span><a class="ai-badge" href="/about/#policy" title="AIの使い方と編集方針">AI要約</a></div>
+  <div class="byline"><span>出典 {e(a['source_name'])}</span><a class="ai-badge" href="/about/#policy" title="AIの使い方と編集方針">AI要約</a><span class="read-time">約{read_minutes(a)}分で読めます</span></div>
   {top_visual}
   <div class="three-box">
     <div class="three-label">3行でわかる</div>
@@ -630,7 +654,11 @@ def build_article(a, related, newer, older, ctx):
 </article>
 {nav}
 <section class="related">{section_head("関連ニュース", "RELATED")}<ul>{rel or '<li class="empty">まだありません</li>'}</ul></section>"""
-    head = f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>'
+    crumbs = [("トップ", "/")]
+    if CATS.get(a["category"]):
+        crumbs.append((CATS[a["category"]], f"/category/{a['category']}/"))
+    crumbs.append((a["title"][:60], article_url(a)))
+    head = ld_tag(ld, crumb_ld(*crumbs))
     write(article_url(a), page(a["title"], body, ctx, desc=" ".join(a["summary"])[:120], path=article_url(a),
                                head_extra=head, og_image=abs_url(src) if src else None, og_type="article"))
 
@@ -694,7 +722,9 @@ def build_briefings(briefings, by_id, ctx):
 {section_head("このまとめのニュース", "STORIES")}{card_list(items)}"""
         write(briefing_url(b), page(f"{b['headline']}【{slot_label(b)}】", body, ctx,
                                     desc=" ".join(b["lines"])[:120], path=briefing_url(b),
-                                    og_image=abs_url(og) if og else None))
+                                    og_image=abs_url(og) if og else None,
+                                    head_extra=ld_tag(crumb_ld(("トップ", "/"), ("まとめ", "/briefing/"),
+                                                               (b["headline"][:60], briefing_url(b))))))
     rows = "".join(f'<li><a href="{briefing_url(b)}"><span class="rel-thumb">{briefing_visual(b, SITE)}</span>'
                    f'<span class="rel-text"><span class="sb-kicker">{slot_label(b)} {e(b["date"])}</span>'
                    f'{e(b["headline"])}</span></a></li>' for b in briefings[:90])
@@ -1071,7 +1101,8 @@ def build_weekly(weeklies, by_id, ctx):
 </article>"""
         og = image_src(w.get("image"))
         write(path, page(f"{w['title']}【週間まとめ {short_range(w)}】", body, ctx, path=path, og_type="article",
-                         desc=w["lead"][:120], og_image=abs_url(og) if og else None))
+                         desc=w["lead"][:120], og_image=abs_url(og) if og else None,
+                         head_extra=ld_tag(crumb_ld(("トップ", "/"), ("週間まとめ", "/weekly/"), (w["title"][:60], path)))))
     rows = "".join(f'<li><a href="{weekly_url(w)}"><span class="rel-text"><span class="sb-kicker">{e(short_range(w))}</span>'
                    f'{e(w["title"])}</span></a></li>' for w in weeklies)
     body = (f"<div class='page-head'><span>WEEKLY</span><h1>週間まとめ</h1></div>"
@@ -1224,7 +1255,8 @@ def build_guides(guides, ctx):
 </article>
 {f'<section class="related">{section_head("ほかのガイド", "GUIDES")}<ul class="guide-others">{others}</ul></section>' if others else ''}"""
         write(path, page(g["title"], body, ctx, desc=g["description"][:120], path=path, og_type="article",
-                         head_extra=f'<script type="application/ld+json">{ld}</script>'))
+                         head_extra=f'<script type="application/ld+json">{ld}</script>'
+                         + ld_tag(crumb_ld(("トップ", "/"), ("初心者ガイド", "/guide/"), (g["title"][:60], path)))))
     cards = "".join(f'<a class="guide-card" href="/guide/{e(g["slug"])}/"><strong>{e(g["title"])}</strong>'
                     f'<span>{e(g["description"])}</span><em>最終更新 {e(g["updated_ja"])}</em></a>' for g in guides)
     body = (f"<div class='page-head'><span>GUIDES</span><h1>初心者ガイド</h1></div>"
@@ -1364,6 +1396,7 @@ def build_tools(ctx):
   <div class="kicker gold">TOOL</div>
   <h1>仮想通貨の税金シミュレーター</h1>
   <p class="tool-lead">暗号資産(仮想通貨)の利益にかかる税金の目安を計算します。<strong>今のルール(総合課税)</strong>と、<strong>2028年から始まる見込みの分離課税(20%)</strong>を並べて比べられます。入力した数字はこの画面の中だけで計算され、どこにも送信されません。</p>
+  <p class="tool-season">2026年分の確定申告は<strong>2027年2月16日(火)〜3月15日(月)</strong>です。申告の流れは<a href="/guide/crypto-tax/">税金と確定申告ガイド</a>にまとめています。</p>
 
   <div class="calc" id="calc">
     <div class="calc-mode" role="group" aria-label="入力のしかた">
