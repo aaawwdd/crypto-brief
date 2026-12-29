@@ -1,0 +1,36 @@
+{
+  "slot": "2026-12-29-noon",
+  "made": "2026-12-29T12:17+09:00",
+  "snapshot": {
+    "btc_jpy": 7943451,
+    "btc_24h": 1.06,
+    "btc_7d": 8.4103,
+    "alts": [
+      {
+        "symbol": "ETH",
+        "change_24h": 1.4
+      },
+      {
+        "symbol": "XRP",
+        "change_24h": -1.11
+      },
+      {
+        "symbol": "SOL",
+        "change_24h": 1.87
+      },
+      {
+        "symbol": "DOGE",
+        "change_24h": 0.19
+      }
+    ],
+    "fng": 12,
+    "fng_prev": 13,
+    "fng_week": 12,
+    "cap_jpy": 293706377348781.06,
+    "cap_24h": -0.74,
+    "btc_dom": 54.35
+  },
+  "comment": "ビットコインは上昇基調ですが、市場全体では極度の恐怖状態が続いています。",
+  "comment_source": "ai",
+  "image": "2026/12/market-2026-12-29-noon.jpg"
+}

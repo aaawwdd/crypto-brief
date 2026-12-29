@@ -1,0 +1,38 @@
+{
+  "id": "20261229-a3f59929",
+  "published": "2026-12-29T09:20+09:00",
+  "added": "2026-12-29T12:17+09:00",
+  "title": "Aave、ケルプDAOの不具合に絡む借入の解消を加速する提案",
+  "summary": [
+    "分散型融資プロトコルのAaveで、リスクの高い担保に基づく借入を早期に解消する提案が出された。",
+    "過去の不正出金に関連する資産を対象としており、プロトコルのリスク低減を図る。",
+    "担保の価値評価ルールを変更し、借入者に返済や清算を促す仕組みとなっている。"
+  ],
+  "why": "主要なDeFiプロトコルのリスク管理体制の強化は、セクター全体の信頼性に直結するため。",
+  "detail": [
+    "分散型金融（DeFi）のAaveにおいて、リスク管理アドバイザーがリキッドステーキングトークンを担保とした巨額の借入ポジションの解消を加速するガバナンス提案を提出した。",
+    "今回の提案は、過去のプロトコル不正利用に関連する資産や、流動性の低い担保資産の露出を減らすための追加措置となる。担保の評価レートを凍結することで、借り手に早期の返済や清算を促す狙いがある。",
+    "Aaveは近年、市場全体の安全性を高めるためにリスクの高い担保の凍結を進めており、DAOによる不良債権の処理も並行して行われている。"
+  ],
+  "background": "DeFiプロトコルでは過去のハッキングや市場の急変に備えてリスク管理の厳格化が進められており、担保資産の整理が急務となっている。",
+  "key_figure": null,
+  "term": {
+    "word": "リキッドステーキング",
+    "meaning": "預け入れた暗号資産の証明書を発行し、他のサービスでも運用できるようにする仕組み。"
+  },
+  "importance": 2,
+  "category": "altcoin",
+  "tags": [
+    "Aave",
+    "DeFi",
+    "ガバナンス"
+  ],
+  "source_name": "Cointelegraph",
+  "official": false,
+  "source_url": "https://cointelegraph.com/news/aave-proposal-seeks-to-accelerate-477m-leveraged-eth-unwind?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+  "original_title": "Aave proposal seeks to accelerate $477M leveraged ETH unwind",
+  "batch": "2026-12-29-noon",
+  "coin": null,
+  "image": "2026/12/20261229-a3f59929.jpg",
+  "thumb": "2026/12/20261229-a3f59929-t.jpg"
+}
