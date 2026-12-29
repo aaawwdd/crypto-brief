@@ -1,0 +1,43 @@
+{
+  "id": "20261230-7eb18e41",
+  "published": "2026-12-30T06:40+09:00",
+  "added": "2026-12-30T07:16+09:00",
+  "title": "Lido、アップグレードに伴いバリデーター離脱の可能性",
+  "summary": [
+    "Lidoの提案によると、次期アップグレード時に未登録のバリデーターが強制退出の対象となる。",
+    "登録が間に合わない場合、約73日間にわたりステーキング報酬が得られなくなる見込み。",
+    "stETH保有者側での特別な対応は不要とされており、DAOでの投票を経て正式決定される。"
+  ],
+  "why": "大規模なステーキングプロトコルの技術的移行に伴うリスクであり、多くの参加者に影響を及ぼすため。",
+  "detail": [
+    "リキッドステーキングプロトコル「Lido」の貢献者らは、ネットワークの次期アップグレード「アイザール」に向けて新しい提案をまとめた。",
+    "これによれば、アップグレード時にコアステーキングプログラム内のバリデーターが鍵の再登録を完了していない場合、強制的に退出させられる可能性がある。",
+    "影響を受けるバリデーターの背後にあるステークは、約73日間にわたって報酬を獲得できなくなるおそれがある。",
+    "ただし、stETH保有者自身による対応は不要であり、11月以降に予定されるDAOの投票結果を経て実施される見通しだ。"
+  ],
+  "background": "イーサリアムのエコシステム全体で量子耐性や次世代セキュリティへの移行が進む中、大手ステーキングプロトコルにおける技術的移行の複雑さが浮き彫りになっている。",
+  "key_figure": {
+    "value": "73",
+    "unit": "日",
+    "label": "報酬が得られない想定期間"
+  },
+  "term": {
+    "word": "stETH",
+    "meaning": "イーサリアムをステーキングした際に受け取る、利回り付きの代替トークン。"
+  },
+  "importance": 2,
+  "category": "tech",
+  "tags": [
+    "Ethereum",
+    "Lido",
+    "ステーキング"
+  ],
+  "source_name": "CryptoSlate",
+  "official": false,
+  "source_url": "https://cryptoslate.com/ethereum-upgrade-could-leave-some-lido-validators-without-rewards-for-73-days/",
+  "original_title": "Ethereum upgrade could leave some Lido validators without rewards for 73 days",
+  "batch": "2026-12-30-am",
+  "coin": null,
+  "image": "2026/12/20261230-7eb18e41.jpg",
+  "thumb": "2026/12/20261230-7eb18e41-t.jpg"
+}

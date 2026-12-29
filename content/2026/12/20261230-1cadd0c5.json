@@ -1,0 +1,43 @@
+{
+  "id": "20261230-1cadd0c5",
+  "published": "2026-12-30T01:17+09:00",
+  "added": "2026-12-30T07:16+09:00",
+  "title": "Initia、一連のハッキング被害を受けブロックチェーン終了",
+  "summary": [
+    "Initiaは、相次ぐ3度のハッキング被害を受けL1ブロックチェーンの終了を発表した。",
+    "総額約680万ドルの損失が発生し、ネットワークの安全維持が困難になったことが理由。",
+    "ネイティブトークンであるINITは、1対1の比率でイーサリアム上のERC-20へ移行される。"
+  ],
+  "why": "相次ぐセキュリティ侵害によりチェーンの継続を断念した事例であり、マルチチェーン環境におけるリスクを示しているため。",
+  "detail": [
+    "レイヤー1ブロックチェーンを手がけるInitiaは、過去2ヶ月未満の間に3度のハッキングを受け、総額約6,80,000ドルの損失を出したことからネットワークの終了を決定した。",
+    "AIを用いた脆弱性探索の急増により、コスト面およびセキュリティ面でチェーンを維持することが困難になったとチームは説明している。",
+    "なお、直近の被害分については補填を行う方針であり、保有者の残高スナップショットが取得されている。",
+    "ネイティブトークンのINITはイーサリアム上のERC-20トークンとして1対1で移行され、総供給量やリリーススケジュールは維持される予定だ。"
+  ],
+  "background": "レイヤー1や多数のロールアップを展開するプロジェクトにおいて、相次ぐセキュリティインシデントと維持コストの増大が存続を脅かす事例が増えている。",
+  "key_figure": {
+    "value": "680",
+    "unit": "万ドル",
+    "label": "一連の攻撃による総被害額"
+  },
+  "term": {
+    "word": "ロールアップ",
+    "meaning": "メインチェーンの負荷を軽減するため、別の場所でトランザクションを処理する技術。"
+  },
+  "importance": 2,
+  "category": "altcoin",
+  "tags": [
+    "Layer1",
+    "セキュリティ",
+    "ハッキング"
+  ],
+  "source_name": "The Block",
+  "official": false,
+  "source_url": "https://www.theblock.co/news/ecosystems/2026-12-29-initia-sunsets-blockchain-losing-6-8-million-string-exploits-migrates-token-ethereum-457994",
+  "original_title": "Initia sunsets blockchain after losing $6.8 million in string of exploits, migrates token to Ethereum",
+  "batch": "2026-12-30-am",
+  "coin": null,
+  "image": "2026/12/20261230-1cadd0c5.jpg",
+  "thumb": "2026/12/20261230-1cadd0c5-t.jpg"
+}

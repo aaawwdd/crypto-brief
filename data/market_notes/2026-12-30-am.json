@@ -1,0 +1,36 @@
+{
+  "slot": "2026-12-30-am",
+  "made": "2026-12-30T07:17+09:00",
+  "snapshot": {
+    "btc_jpy": 7832973,
+    "btc_24h": -1.04,
+    "btc_7d": 2.4241,
+    "alts": [
+      {
+        "symbol": "ETH",
+        "change_24h": -1.14
+      },
+      {
+        "symbol": "XRP",
+        "change_24h": -2.02
+      },
+      {
+        "symbol": "SOL",
+        "change_24h": 0.24
+      },
+      {
+        "symbol": "DOGE",
+        "change_24h": -1.35
+      }
+    ],
+    "fng": 12,
+    "fng_prev": 13,
+    "fng_week": 12,
+    "cap_jpy": 289582214312736.44,
+    "cap_24h": -3.65,
+    "btc_dom": 54.24
+  },
+  "comment": "市場全体に強い警戒感が漂う中、下落傾向が続いています。今後の値動きや全体の推移に注目です。",
+  "comment_source": "ai",
+  "image": "2026/12/market-2026-12-30-am.jpg"
+}
