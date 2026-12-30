@@ -1,0 +1,121 @@
+{
+  "id": "2026-12-30-noon",
+  "date": "2026-12-30",
+  "slot": "noon",
+  "created": "2026-12-30T12:16+09:00",
+  "updated": "2026-12-30T12:16+09:00",
+  "headline": "米裁判所の判断や各国の規制整備、企業の財務戦略に注目が集まる一日",
+  "lines": [
+    "米地裁が個別株の無期限先物に対する規制当局の承認に差止命令を出し、デリバティブ市場に波紋を広げている。",
+    "カザフスタンやベトナムでは国家レベルでの暗号資産の取り込みやライセンス制度の整備が着実に進展している。",
+    "AIの自律的な投資利用に対する懸念や、大手上場企業の財務管理手法の変化など、多角的な話題が市場を賑わせている。"
+  ],
+  "article_ids": [
+    "20261230-e8e453f1",
+    "20261230-b30d5618",
+    "20261230-cdaa93f6",
+    "20261230-dc33bbf1",
+    "20261230-b8a73487",
+    "20261230-a96c8617"
+  ],
+  "prices": [
+    {
+      "id": "bitcoin",
+      "symbol": "BTC",
+      "name": "ビットコイン",
+      "jpy": 7859076,
+      "change_24h": -1.17,
+      "stats": {
+        "market_cap": 158159109834889,
+        "market_cap_rank": 1,
+        "total_volume": 3334339843191,
+        "high_24h": 8014247,
+        "low_24h": 7767267,
+        "ath": 18962715,
+        "ath_change_percentage": -58.55511,
+        "ath_date": "2025-10-08T09:56:44.000Z",
+        "circulating_supply": 20124390.625,
+        "max_supply": 21000000.0,
+        "change_7d": 2.1569
+      }
+    },
+    {
+      "id": "ethereum",
+      "symbol": "ETH",
+      "name": "イーサリアム",
+      "jpy": 251948,
+      "change_24h": -1.76,
+      "stats": {
+        "market_cap": 30825789374898,
+        "market_cap_rank": 2,
+        "total_volume": 1061643613003,
+        "high_24h": 257887,
+        "low_24h": 248066,
+        "ath": 729909,
+        "ath_change_percentage": -65.48226,
+        "ath_date": "2025-08-24T10:41:03.000Z",
+        "circulating_supply": 122349758.82445018,
+        "change_7d": 1.4061
+      }
+    },
+    {
+      "id": "ripple",
+      "symbol": "XRP",
+      "name": "エックスアールピー",
+      "jpy": 122.29,
+      "change_24h": -2.27,
+      "stats": {
+        "market_cap": 7795553578261,
+        "market_cap_rank": 6,
+        "total_volume": 148388400396,
+        "high_24h": 125.9,
+        "low_24h": 121.11,
+        "ath": 541.92,
+        "ath_change_percentage": -77.43412,
+        "ath_date": "2025-07-17T19:40:53.000Z",
+        "circulating_supply": 63746614746.0,
+        "max_supply": 100000000000.0,
+        "change_7d": -2.1977
+      }
+    },
+    {
+      "id": "solana",
+      "symbol": "SOL",
+      "name": "ソラナ",
+      "jpy": 9680.63,
+      "change_24h": -0.89,
+      "stats": {
+        "market_cap": 5777408373143,
+        "market_cap_rank": 7,
+        "total_volume": 209179295254,
+        "high_24h": 9820.69,
+        "low_24h": 9551.28,
+        "ath": 45840,
+        "ath_change_percentage": -78.8818,
+        "ath_date": "2025-01-19T03:15:27.000Z",
+        "circulating_supply": 596800853.6866947,
+        "change_7d": 0.8803
+      }
+    },
+    {
+      "id": "dogecoin",
+      "symbol": "DOGE",
+      "name": "ドージコイン",
+      "jpy": 7.51,
+      "change_24h": -2.81,
+      "stats": {
+        "market_cap": 1181206970732,
+        "market_cap_rank": 15,
+        "total_volume": 53868061166,
+        "high_24h": 7.78,
+        "low_24h": 7.44,
+        "ath": 79.44,
+        "ath_change_percentage": -90.54176,
+        "ath_date": "2021-05-07T21:08:23.000Z",
+        "circulating_supply": 157204572858.98807,
+        "change_7d": -7.4899
+      }
+    }
+  ],
+  "image": "2026/12/brief-2026-12-30-noon.jpg"
+}

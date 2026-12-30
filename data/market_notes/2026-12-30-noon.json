@@ -1,0 +1,36 @@
+{
+  "slot": "2026-12-30-noon",
+  "made": "2026-12-30T12:16+09:00",
+  "snapshot": {
+    "btc_jpy": 7859076,
+    "btc_24h": -1.17,
+    "btc_7d": 2.1569,
+    "alts": [
+      {
+        "symbol": "ETH",
+        "change_24h": -1.76
+      },
+      {
+        "symbol": "XRP",
+        "change_24h": -2.27
+      },
+      {
+        "symbol": "SOL",
+        "change_24h": -0.89
+      },
+      {
+        "symbol": "DOGE",
+        "change_24h": -2.81
+      }
+    ],
+    "fng": 10,
+    "fng_prev": 12,
+    "fng_week": 10,
+    "cap_jpy": 290741007750134.6,
+    "cap_24h": -3.8,
+    "btc_dom": 54.2
+  },
+  "comment": "市場全体が下落し極度の恐怖が続く中、様子見ムードが広がっています。",
+  "comment_source": "ai",
+  "image": "2026/12/market-2026-12-30-noon.jpg"
+}

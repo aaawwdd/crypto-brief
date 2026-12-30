@@ -1,0 +1,39 @@
+{
+  "id": "20261230-b30d5618",
+  "published": "2026-12-30T08:02+09:00",
+  "added": "2026-12-30T12:16+09:00",
+  "title": "21シェアーズ、米国で暗号資産ETFをさらに9本終了へ",
+  "summary": [
+    "資産運用会社21シェアーズが米国上場の暗号資産ETFを相次いで終了すると発表した。",
+    "今月に入り清算対象となったファンドは合計で9本に達し、定期的な商品ラインナップの見直しの一環。",
+    "ドージコインETFや各種ステーキングETFなど、市場で競争力を欠いた商品が整理されている。"
+  ],
+  "why": "米国の暗号資産ETF市場における淘汰と資金集中の傾向を象徴する動きだから。",
+  "detail": [
+    "暗号資産運用会社21シェアーズは、米国で上場している複数の暗号資産ETFの取引を1月28日付で終了すると発表した。",
+    "対象にはイーサリアムやソラナのステーキングETF、さらにドージコインETFが含まれており、2月4日以降に保有分は自動的に現金化される。",
+    "同社は先週もレバレッジ型やインデックス型のETFなど6銘柄の清算を発表しており、一連の動きは定期的な商品見直しに基づくものとしている。",
+    "大手運用会社が提供する類似商品に資金が集中する中、ニッチな商品は資金流入の伸び悩みに直面し整理が進んでいる。"
+  ],
+  "background": "米国市場では多数の暗号資産ETFが承認されたものの、流動性や資産残高の規模によって勝敗が分かれ始めており、運用会社による不採算ファンドの整理が活発化している。",
+  "key_figure": null,
+  "term": {
+    "word": "ETF",
+    "meaning": "証券取引所に上場し、株価指数などの資産価格に連動するように運用される投資信託。"
+  },
+  "importance": 2,
+  "category": "etf",
+  "tags": [
+    "ETF",
+    "暗号資産",
+    "米国市場"
+  ],
+  "source_name": "Cointelegraph",
+  "official": false,
+  "source_url": "https://cointelegraph.com/news/21shares-to-shutter-9-us-crypto-etfs-in-january?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+  "original_title": "21Shares to shutter 9 US crypto ETFs in January",
+  "batch": "2026-12-30-noon",
+  "coin": null,
+  "image": "2026/12/20261230-b30d5618.jpg",
+  "thumb": "2026/12/20261230-b30d5618-t.jpg"
+}
