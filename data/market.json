@@ -1,16 +1,16 @@
 {
   "fng": {
-    "value": 12,
-    "prev": 13,
-    "week": 12,
-    "date": "2026-12-29"
+    "value": 10,
+    "prev": 12,
+    "week": 10,
+    "date": "2026-12-30"
   },
   "global": {
-    "market_cap_jpy": 289582214312736.44,
-    "volume_jpy": 8525291688542.424,
-    "btc_dominance": 54.24,
+    "market_cap_jpy": 288099206711500.25,
+    "volume_jpy": 8144471609027.885,
+    "btc_dominance": 54.12,
     "eth_dominance": 10.56,
-    "change_24h": -3.65
+    "change_24h": -4.21
   },
-  "updated": "2026-12-30T07:15+09:00"
+  "updated": "2026-12-30T11:42+09:00"
 }
