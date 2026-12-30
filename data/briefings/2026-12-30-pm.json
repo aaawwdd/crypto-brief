@@ -1,0 +1,119 @@
+{
+  "id": "2026-12-30-pm",
+  "date": "2026-12-30",
+  "slot": "pm",
+  "created": "2026-12-30T18:16+09:00",
+  "updated": "2026-12-30T18:16+09:00",
+  "headline": "ロシアの違法マイニング厳罰化や取引所への規制強化が進行",
+  "lines": [
+    "ロシアでは無登録のマイニングに最長5年の懲役刑を科す法律が成立し、取締りが一層厳格化される。",
+    "コインベースはクリスマスに発生した不正出金による約8,750万ドルの損失を正式に確認し、対策を急ぐ。",
+    "韓国ではNAVER系企業による国内最大手取引所アップビット運営会社の買収計画が当局により阻止された。"
+  ],
+  "article_ids": [
+    "20261230-c96150bf",
+    "20261230-145dffe0",
+    "20261230-52a82ef2",
+    "20261230-9c305eca"
+  ],
+  "prices": [
+    {
+      "id": "bitcoin",
+      "symbol": "BTC",
+      "name": "ビットコイン",
+      "jpy": 7913984,
+      "change_24h": -0.23,
+      "stats": {
+        "market_cap": 159264100689817,
+        "market_cap_rank": 1,
+        "total_volume": 3618697636346,
+        "high_24h": 7934485,
+        "low_24h": 7746425,
+        "ath": 18962715,
+        "ath_change_percentage": -58.26556,
+        "ath_date": "2025-10-08T09:56:44.000Z",
+        "circulating_supply": 20124390.625,
+        "max_supply": 21000000.0,
+        "change_7d": 2.9208
+      }
+    },
+    {
+      "id": "ethereum",
+      "symbol": "ETH",
+      "name": "イーサリアム",
+      "jpy": 255639,
+      "change_24h": 0.65,
+      "stats": {
+        "market_cap": 31277412362215,
+        "market_cap_rank": 2,
+        "total_volume": 1194412039938,
+        "high_24h": 256696,
+        "low_24h": 247619,
+        "ath": 729909,
+        "ath_change_percentage": -64.97655,
+        "ath_date": "2025-08-24T10:41:03.000Z",
+        "circulating_supply": 122349758.77169152,
+        "change_7d": 3.3776
+      }
+    },
+    {
+      "id": "ripple",
+      "symbol": "XRP",
+      "name": "エックスアールピー",
+      "jpy": 122.86,
+      "change_24h": -0.91,
+      "stats": {
+        "market_cap": 7831962408374,
+        "market_cap_rank": 6,
+        "total_volume": 147055335409,
+        "high_24h": 123.54,
+        "low_24h": 120.89,
+        "ath": 541.92,
+        "ath_change_percentage": -77.32872,
+        "ath_date": "2025-07-17T19:40:53.000Z",
+        "circulating_supply": 63746614746.0,
+        "max_supply": 100000000000.0,
+        "change_7d": -2.1497
+      }
+    },
+    {
+      "id": "solana",
+      "symbol": "SOL",
+      "name": "ソラナ",
+      "jpy": 9847.52,
+      "change_24h": 1.03,
+      "stats": {
+        "market_cap": 5877551164023,
+        "market_cap_rank": 7,
+        "total_volume": 242441351864,
+        "high_24h": 9869.37,
+        "low_24h": 9534.04,
+        "ath": 45840,
+        "ath_change_percentage": -78.51773,
+        "ath_date": "2025-01-19T03:15:27.000Z",
+        "circulating_supply": 596855989.083628,
+        "change_7d": 2.5784
+      }
+    },
+    {
+      "id": "dogecoin",
+      "symbol": "DOGE",
+      "name": "ドージコイン",
+      "jpy": 7.59,
+      "change_24h": -0.61,
+      "stats": {
+        "market_cap": 1193745892354,
+        "market_cap_rank": 15,
+        "total_volume": 56081864632,
+        "high_24h": 7.62,
+        "low_24h": 7.42,
+        "ath": 79.44,
+        "ath_change_percentage": -90.44136,
+        "ath_date": "2021-05-07T21:08:23.000Z",
+        "circulating_supply": 157204572858.98807,
+        "change_7d": -5.4934
+      }
+    }
+  ],
+  "image": "2026/12/brief-2026-12-30-pm.jpg"
+}

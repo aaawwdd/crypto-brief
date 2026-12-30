@@ -1,0 +1,36 @@
+{
+  "slot": "2026-12-30-pm",
+  "made": "2026-12-30T18:17+09:00",
+  "snapshot": {
+    "btc_jpy": 7913984,
+    "btc_24h": -0.23,
+    "btc_7d": 2.9208,
+    "alts": [
+      {
+        "symbol": "ETH",
+        "change_24h": 0.65
+      },
+      {
+        "symbol": "XRP",
+        "change_24h": -0.91
+      },
+      {
+        "symbol": "SOL",
+        "change_24h": 1.03
+      },
+      {
+        "symbol": "DOGE",
+        "change_24h": -0.61
+      }
+    ],
+    "fng": 10,
+    "fng_prev": 12,
+    "fng_week": 10,
+    "cap_jpy": 288443026430976.0,
+    "cap_24h": -2.42,
+    "btc_dom": 55.14
+  },
+  "comment": "市場全体に慎重な空気が漂っています。今後の価格変動が落ち着くかどうかに注目が集まっています。",
+  "comment_source": "ai",
+  "image": "2026/12/market-2026-12-30-pm.jpg"
+}
