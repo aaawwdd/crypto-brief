@@ -1,12 +1,12 @@
 {
- "slot": "2026-12-31-noon",
+ "slot": "2026-12-31-pm",
  "date": "2026-12-31",
- "made": "2026-12-31T12:18+09:00",
+ "made": "2026-12-31T18:17+09:00",
  "kind": "briefing",
- "text": "🕛昼のまとめ|ビットコイン一時5万1000ドル回復、米機関は暗号技術に警告\n\n・ビットコインが売りポジションの精算を伴いながら一時5万1000ドル台へと上昇しました。\n・米政府機関がAIの進化を見据えて脆弱な暗号アルゴリズムを指定し、業界で対策が…\n\n#先物取引 #仮想通貨\nhttps://crypto-brief.tkssbj95.workers.dev/briefing/2026-12-31-noon/",
- "image": "https://crypto-brief.tkssbj95.workers.dev/img/2026/12/brief-2026-12-31-noon.jpg",
- "alt": "昼のまとめ: ビットコイン一時5万1000ドル回復、米機関は暗号技術に警告",
- "link": "https://crypto-brief.tkssbj95.workers.dev/briefing/2026-12-31-noon/",
+ "text": "🌙夜のまとめ|暗号資産市場は小動き、ETFの動向と規制・セキュリティの話題が中心に\n\n・ビットコインETFは年末にかけて資金流入が見られたものの年間では初の流出へ\n・米当局による量子耐性暗号への早期移行要請やNY州のステーブルコイン規制改定が注目…\n\n#ETF #仮想通貨\nhttps://crypto-brief.tkssbj95.workers.dev/briefing/2026-12-31-pm/",
+ "image": "https://crypto-brief.tkssbj95.workers.dev/img/2026/12/brief-2026-12-31-pm.jpg",
+ "alt": "夜のまとめ: 暗号資産市場は小動き、ETFの動向と規制・セキュリティの話題が中心に",
+ "link": "https://crypto-brief.tkssbj95.workers.dev/briefing/2026-12-31-pm/",
  "ok": true,
  "reason": "",
  "skipped": []

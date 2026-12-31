@@ -1,0 +1,36 @@
+{
+  "slot": "2026-12-31-pm",
+  "made": "2026-12-31T18:16+09:00",
+  "snapshot": {
+    "btc_jpy": 8293237,
+    "btc_24h": 4.87,
+    "btc_7d": 6.6767,
+    "alts": [
+      {
+        "symbol": "ETH",
+        "change_24h": 4.19
+      },
+      {
+        "symbol": "XRP",
+        "change_24h": 0.92
+      },
+      {
+        "symbol": "SOL",
+        "change_24h": 0.43
+      },
+      {
+        "symbol": "DOGE",
+        "change_24h": 3.08
+      }
+    ],
+    "fng": 19,
+    "fng_prev": 10,
+    "fng_week": 13,
+    "cap_jpy": 303056473203548.25,
+    "cap_24h": 1.96,
+    "btc_dom": 54.92
+  },
+  "comment": "ビットコインを中心にプラス圏の動きがみられますが、市場全体の警戒感は残る展開となっています。",
+  "comment_source": "ai",
+  "image": "2026/12/market-2026-12-31-pm.jpg"
+}
