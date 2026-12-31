@@ -1,0 +1,120 @@
+{
+  "id": "2027-01-01-am",
+  "date": "2027-01-01",
+  "slot": "am",
+  "created": "2027-01-01T07:15+09:00",
+  "updated": "2027-01-01T07:15+09:00",
+  "headline": "ビットコイン下落と技術的脅威、波乱の年末相場",
+  "lines": [
+    "ビットコインは年末にかけて44.5%安となり、2022年以来の厳しい年間下落率を記録する見通しとなった。",
+    "AIや量子技術の進歩による暗号技術への懸念が浮上し、開発現場や市場でセキュリティ見直しの議論が急ピッチで進む。",
+    "一部のプライバシー系プロトコルでは資金流出の懸念から引き出しが呼びかけられるなど、波乱の展開となっている。"
+  ],
+  "article_ids": [
+    "20270101-0c5ca4ac",
+    "20270101-5e5e60ae",
+    "20270101-f23d31ea",
+    "20270101-a0271c1a",
+    "20270101-b7b3b8e0"
+  ],
+  "prices": [
+    {
+      "id": "bitcoin",
+      "symbol": "BTC",
+      "name": "ビットコイン",
+      "jpy": 8069553,
+      "change_24h": -0.07,
+      "stats": {
+        "market_cap": 162394828031514,
+        "market_cap_rank": 1,
+        "total_volume": 5232443617936,
+        "high_24h": 8400352,
+        "low_24h": 7972067,
+        "ath": 18962715,
+        "ath_change_percentage": -57.44516,
+        "ath_date": "2025-10-08T09:56:44.000Z",
+        "circulating_supply": 20124390.625,
+        "max_supply": 21000000.0,
+        "change_7d": 1.6948
+      }
+    },
+    {
+      "id": "ethereum",
+      "symbol": "ETH",
+      "name": "イーサリアム",
+      "jpy": 260997,
+      "change_24h": 1.06,
+      "stats": {
+        "market_cap": 31933627421812,
+        "market_cap_rank": 2,
+        "total_volume": 1710506825069,
+        "high_24h": 269496,
+        "low_24h": 256862,
+        "ath": 729909,
+        "ath_change_percentage": -64.24258,
+        "ath_date": "2025-08-24T10:41:03.000Z",
+        "circulating_supply": 122352634.90728407,
+        "change_7d": 3.2086
+      }
+    },
+    {
+      "id": "ripple",
+      "symbol": "XRP",
+      "name": "エックスアールピー",
+      "jpy": 120.89,
+      "change_24h": -1.75,
+      "stats": {
+        "market_cap": 7706617030066,
+        "market_cap_rank": 6,
+        "total_volume": 217406978372,
+        "high_24h": 126.48,
+        "low_24h": 119.31,
+        "ath": 541.92,
+        "ath_change_percentage": -77.69156,
+        "ath_date": "2025-07-17T19:40:53.000Z",
+        "circulating_supply": 63746614746.0,
+        "max_supply": 100000000000.0,
+        "change_7d": -7.2825
+      }
+    },
+    {
+      "id": "solana",
+      "symbol": "SOL",
+      "name": "ソラナ",
+      "jpy": 9785.51,
+      "change_24h": 0.3,
+      "stats": {
+        "market_cap": 5841029560559,
+        "market_cap_rank": 7,
+        "total_volume": 509354583515,
+        "high_24h": 10233.37,
+        "low_24h": 9622.32,
+        "ath": 45840,
+        "ath_change_percentage": -78.65301,
+        "ath_date": "2025-01-19T03:15:27.000Z",
+        "circulating_supply": 596906246.7355604,
+        "change_7d": -0.5445
+      }
+    },
+    {
+      "id": "dogecoin",
+      "symbol": "DOGE",
+      "name": "ドージコイン",
+      "jpy": 7.53,
+      "change_24h": -1.02,
+      "stats": {
+        "market_cap": 1183874022171,
+        "market_cap_rank": 15,
+        "total_volume": 60635930975,
+        "high_24h": 7.87,
+        "low_24h": 7.45,
+        "ath": 79.44,
+        "ath_change_percentage": -90.52041,
+        "ath_date": "2021-05-07T21:08:23.000Z",
+        "circulating_supply": 157204572858.98807,
+        "change_7d": -6.8823
+      }
+    }
+  ],
+  "image": "2027/01/brief-2027-01-01-am.jpg"
+}
