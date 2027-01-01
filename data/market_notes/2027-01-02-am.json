@@ -1,14 +1,14 @@
 {
   "slot": "2027-01-02-am",
-  "made": "2027-01-02T04:47+09:00",
+  "made": "2027-01-02T04:51+09:00",
   "snapshot": {
-    "btc_jpy": 7997140,
+    "btc_jpy": 7996100,
     "btc_24h": -0.35,
     "btc_7d": -0.7096,
     "alts": [
       {
         "symbol": "ETH",
-        "change_24h": 1.65
+        "change_24h": 1.63
       },
       {
         "symbol": "XRP",
@@ -16,21 +16,21 @@
       },
       {
         "symbol": "SOL",
-        "change_24h": 2.63
+        "change_24h": 2.62
       },
       {
         "symbol": "DOGE",
-        "change_24h": 0.46
+        "change_24h": 0.38
       }
     ],
     "fng": 19,
     "fng_prev": 19,
     "fng_week": 15,
-    "cap_jpy": 296535472486572.5,
-    "cap_24h": -2.25,
-    "btc_dom": 54.15
+    "cap_jpy": 296673422273638.44,
+    "cap_24h": -2.23,
+    "btc_dom": 54.14
   },
-  "comment": "ビットコインは小幅な値動きとなる一方、市場全体では慎重な雰囲気が広がっています。",
-  "comment_source": "ai",
+  "comment": "投資家心理は冷え込んだままです。値動きは落ち着いています。",
+  "comment_source": "template",
   "image": "2027/01/market-2027-01-02-am.jpg"
 }
