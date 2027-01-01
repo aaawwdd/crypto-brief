@@ -350,11 +350,14 @@ def site_nav(ctx, path):
     cats = "".join(f'<a href="/category/{k}/">{e(v)}</a>' for k, v in CATS.items())
     coins = "".join(f'<a href="{coin_url(c)}">{e(c["name"])}<small>{e(c["symbol"])}</small></a>'
                     for c in (ctx.get("prices") or {}).get("coins", []))
+    lp = ctx.get("live_paths") or set()
+    live = ((f'<a class="dd-sub" href="/market/fear-greed/">恐怖・強欲指数</a>' if "/market/fear-greed/" in lp else "") +
+            (f'<a class="dd-sub" href="/market/halving/">半減期カウントダウン</a>' if "/market/halving/" in lp else ""))
     return f"""<nav class="catnav" aria-label="メニュー"><div class="wrap nav-row">
   <details class="dd"><summary class="nav-i{on('news')}">ニュース</summary>
     <div class="dd-menu"><a class="dd-all" href="/">新着ニュース(すべて)</a>{cats}</div></details>
   <details class="dd"><summary class="nav-i{on('market')}">相場</summary>
-    <div class="dd-menu"><a class="dd-all" href="/market/">価格一覧・今日の市場</a>{coins}<a class="dd-sub" href="/market/fear-greed/">恐怖・強欲指数</a><a class="dd-sub" href="/market/halving/">半減期カウントダウン</a></div></details>
+    <div class="dd-menu"><a class="dd-all" href="/market/">価格一覧・今日の市場</a>{coins}{live}</div></details>
   <a class="nav-i{on('brief')}" href="/briefing/">まとめ</a>
   <a class="nav-i{on('guide')}" href="/guide/">ガイド</a>
   <a class="nav-i{on('glossary')}" href="/glossary/">用語集</a>
@@ -823,7 +826,7 @@ def build_market(articles, ctx):
   <table><thead><tr><th>銘柄</th><th>価格</th><th>24時間</th><th class="m-spark">7日間</th></tr></thead><tbody>{rows}</tbody></table>
   <p class="market-note"><span class="q-time">{fmt_time(prices['updated']) + ' 時点・24h比' if prices else ''}</span> ページを開いている間、約2分ごとに自動更新します。銘柄名を押すとチャートと関連ニュースを見られます。価格データ: CoinGecko</p>
 </div>
-<div class="mkt-links"><a href="/market/fear-greed/"><b>恐怖・強欲指数</b><span>今日の値と推移グラフ</span></a><a href="/market/halving/"><b>半減期カウントダウン</b><span>次の半減期まであと何日?</span></a></div>
+<div class="mkt-links">{'<a href="/market/fear-greed/"><b>恐怖・強欲指数</b><span>今日の値と推移グラフ</span></a>' if "/market/fear-greed/" in (ctx.get("live_paths") or set()) else ""}{'<a href="/market/halving/"><b>半減期カウントダウン</b><span>次の半減期まであと何日?</span></a>' if "/market/halving/" in (ctx.get("live_paths") or set()) else ""}</div>
 {section_head("相場のニュース", "MARKET NEWS")}{card_list(news)}"""
     write("/market/", page("暗号資産の価格一覧(円建て)・今日の相場", body, ctx, path="/market/",
                            desc="ビットコイン・イーサリアム・XRPなど主要な暗号資産の円建て価格と24時間の値動き、最新の相場ニュース。"))
@@ -1291,7 +1294,7 @@ def build_glossary(terms, articles, ctx):
         news = term_mentions(t, articles, n=8)
         words_all = [w] + list(t.get("aliases") or [])
         live = ""
-        if any(x in ("半減期", "ビットコイン半減期", "Halving") for x in words_all):
+        if any(x in ("半減期", "ビットコイン半減期", "Halving") for x in words_all) and HALVING_PATH in (ctx.get("live_paths") or set()):
             live = '<div class="box learn-box"><h3>ライブデータ</h3><ul><li><a href="/market/halving/">ビットコイン半減期カウントダウン(次はいつ?)</a></li></ul></div>'
         elif any(x in ("恐怖・強欲指数", "恐怖強欲指数", "Fear & Greed Index") for x in words_all):
             live = '<div class="box learn-box"><h3>ライブデータ</h3><ul><li><a href="/market/fear-greed/">恐怖・強欲指数(今日の値と推移)</a></li></ul></div>'
@@ -1755,7 +1758,7 @@ def build_fear_greed(ctx):
 <div class="box learn-box"><h3>あわせて見る</h3><ul>
 <li><a href="/market/">今日の市場と価格一覧</a></li>
 <li><a href="{coin_url({"id": "bitcoin"})}">ビットコインの価格と最新ニュース</a></li>
-<li><a href="{HALVING_PATH}">ビットコイン半減期カウントダウン</a></li>
+{f'<li><a href="{HALVING_PATH}">ビットコイン半減期カウントダウン</a></li>' if HALVING_PATH in (ctx.get("live_paths") or set()) else ''}
 </ul>{f'<p class="learn-gl">{gl}</p>' if gl and 'href' in gl else ''}</div>"""
     ld = {"@context": "https://schema.org", "@type": "WebPage", "name": "暗号資産の恐怖・強欲指数(今日の値と推移)",
           "url": f"{URL}{FNG_PATH}", "dateModified": m.get("updated") or now_jst().isoformat(timespec="minutes"),
@@ -1865,9 +1868,12 @@ def learn_links(a, ctx):
             break
         if path.startswith("/guide/") and path not in guides_alive:
             continue
+        if path in (FNG_PATH, HALVING_PATH) and path not in (ctx.get("live_paths") or set()):
+            continue
         if any(w in text for w in words) and path not in [p for p, _ in out]:
             out.append((path, label))
-    if len(out) < 2 and a["category"] in ("market", "bitcoin", "altcoin") and FNG_PATH not in [p for p, _ in out]:
+    if (len(out) < 2 and a["category"] in ("market", "bitcoin", "altcoin") and FNG_PATH not in [p for p, _ in out]
+            and FNG_PATH in (ctx.get("live_paths") or set())):
         out.append((FNG_PATH, "恐怖・強欲指数(今日の値と推移)"))
     if not out:
         return ""
@@ -1963,6 +1969,9 @@ def main():
     ctx = {"prices": prices, "market": read_json(DATA_DIR / "market.json"), "months": months, "briefings": briefings, "important": important, "guides": guides,
            "glossary": terms, "gl_by_word": gl_by_word, "gl_pairs": term_pairs(terms),
            "guide_paths": {f"/guide/{g['slug']}/" for g in guides}}
+    mk = ctx["market"] or {}
+    ctx["live_paths"] = ({FNG_PATH} if (mk.get("fng") or (DATA_DIR / "fng_history.json").exists()) else set()) | \
+                        ({HALVING_PATH} if (mk.get("chain") or {}).get("height") else set())
 
     if PUBLIC_DIR.exists():
         shutil.rmtree(PUBLIC_DIR)
