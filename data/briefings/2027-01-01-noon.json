@@ -1,0 +1,121 @@
+{
+  "id": "2027-01-01-noon",
+  "date": "2027-01-01",
+  "slot": "noon",
+  "created": "2027-01-01T12:15+09:00",
+  "updated": "2027-01-01T12:15+09:00",
+  "headline": "Bittensorのハッキング被害とAIを巡るセキュリティの動向",
+  "lines": [
+    "分散型AIネットワークのBittensorで大規模な資金流出が発生し、再開が延期されました。",
+    "2026年の暗号資産VC投資はAIへの資金シフトにより前年から大幅に減少しました。",
+    "AIを活用した暗号解析やモバイル端末を狙うマルウェアなど、新たな技術的リスクへの警戒が強まっています。"
+  ],
+  "article_ids": [
+    "20270101-f743ea1c",
+    "20270101-3a579721",
+    "20270101-ffe05d4c",
+    "20270101-de35e739",
+    "20270101-48f98869",
+    "20270101-3e692325"
+  ],
+  "prices": [
+    {
+      "id": "bitcoin",
+      "symbol": "BTC",
+      "name": "ビットコイン",
+      "jpy": 8027915,
+      "change_24h": -2.6,
+      "stats": {
+        "market_cap": 161556893060370,
+        "market_cap_rank": 1,
+        "total_volume": 4287063158567,
+        "high_24h": 8368205,
+        "low_24h": 7972067,
+        "ath": 18962715,
+        "ath_change_percentage": -57.66474,
+        "ath_date": "2025-10-08T09:56:44.000Z",
+        "circulating_supply": 20124390.625,
+        "max_supply": 21000000.0,
+        "change_7d": -0.5032
+      }
+    },
+    {
+      "id": "ethereum",
+      "symbol": "ETH",
+      "name": "イーサリアム",
+      "jpy": 259453,
+      "change_24h": -2.55,
+      "stats": {
+        "market_cap": 31745537592470,
+        "market_cap_rank": 2,
+        "total_volume": 1383013775888,
+        "high_24h": 269250,
+        "low_24h": 256862,
+        "ath": 729909,
+        "ath_change_percentage": -64.45404,
+        "ath_date": "2025-08-24T10:41:03.000Z",
+        "circulating_supply": 122355551.28646074,
+        "change_7d": 1.5031
+      }
+    },
+    {
+      "id": "ripple",
+      "symbol": "XRP",
+      "name": "エックスアールピー",
+      "jpy": 120.84,
+      "change_24h": -2.78,
+      "stats": {
+        "market_cap": 7703384237898,
+        "market_cap_rank": 6,
+        "total_volume": 185428631959,
+        "high_24h": 125.48,
+        "low_24h": 119.31,
+        "ath": 541.92,
+        "ath_change_percentage": -77.70092,
+        "ath_date": "2025-07-17T19:40:53.000Z",
+        "circulating_supply": 63746614746.0,
+        "max_supply": 100000000000.0,
+        "change_7d": -9.1877
+      }
+    },
+    {
+      "id": "solana",
+      "symbol": "SOL",
+      "name": "ソラナ",
+      "jpy": 9780.56,
+      "change_24h": -1.55,
+      "stats": {
+        "market_cap": 5838460221880,
+        "market_cap_rank": 7,
+        "total_volume": 452556306996,
+        "high_24h": 10233.37,
+        "low_24h": 9622.32,
+        "ath": 45840,
+        "ath_change_percentage": -78.66381,
+        "ath_date": "2025-01-19T03:15:27.000Z",
+        "circulating_supply": 596945655.2954059,
+        "change_7d": -2.2448
+      }
+    },
+    {
+      "id": "dogecoin",
+      "symbol": "DOGE",
+      "name": "ドージコイン",
+      "jpy": 7.53,
+      "change_24h": -2.7,
+      "stats": {
+        "market_cap": 1183700423676,
+        "market_cap_rank": 15,
+        "total_volume": 49413522796,
+        "high_24h": 7.87,
+        "low_24h": 7.45,
+        "ath": 79.44,
+        "ath_change_percentage": -90.5218,
+        "ath_date": "2021-05-07T21:08:23.000Z",
+        "circulating_supply": 157204572858.98807,
+        "change_7d": -8.046
+      }
+    }
+  ],
+  "image": "2027/01/brief-2027-01-01-noon.jpg"
+}

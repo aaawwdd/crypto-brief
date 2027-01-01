@@ -1,12 +1,12 @@
 {
- "slot": "2027-01-01-am",
+ "slot": "2027-01-01-noon",
  "date": "2027-01-01",
- "made": "2027-01-01T11:44+09:00",
+ "made": "2027-01-01T12:16+09:00",
  "kind": "briefing",
- "text": "☀️朝のまとめ|ビットコイン下落と技術的脅威、波乱の年末相場\n\n・ビットコインは年末にかけて44.5%安となり、2022年以来の厳しい年間下落率を記録する見通しとなった。\n・AIや量子技術の進歩による暗号技術への懸念が浮上し、開発現場や市場でセ…\n\n#価格動向 #仮想通貨\nhttps://crypto-brief.tkssbj95.workers.dev/briefing/2027-01-01-am/",
- "image": "https://crypto-brief.tkssbj95.workers.dev/img/2027/01/brief-2027-01-01-am.jpg",
- "alt": "朝のまとめ: ビットコイン下落と技術的脅威、波乱の年末相場",
- "link": "https://crypto-brief.tkssbj95.workers.dev/briefing/2027-01-01-am/",
+ "text": "🕛昼のまとめ|Bittensorのハッキング被害とAIを巡るセキュリティの動向\n\n・分散型AIネットワークのBittensorで大規模な資金流出が発生し、再開が延期されました。\n・2026年の暗号資産VC投資はAIへの資金シフトにより前年から大幅に減少しました。\n\n#Bittensor #仮想通貨\nhttps://crypto-brief.tkssbj95.workers.dev/briefing/2027-01-01-noon/",
+ "image": "https://crypto-brief.tkssbj95.workers.dev/img/2027/01/brief-2027-01-01-noon.jpg",
+ "alt": "昼のまとめ: Bittensorのハッキング被害とAIを巡るセキュリティの動向",
+ "link": "https://crypto-brief.tkssbj95.workers.dev/briefing/2027-01-01-noon/",
  "ok": true,
  "reason": "",
  "skipped": []

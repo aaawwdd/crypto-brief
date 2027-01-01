@@ -1,0 +1,36 @@
+{
+  "slot": "2027-01-01-noon",
+  "made": "2027-01-01T12:16+09:00",
+  "snapshot": {
+    "btc_jpy": 8027915,
+    "btc_24h": -2.6,
+    "btc_7d": -0.5032,
+    "alts": [
+      {
+        "symbol": "ETH",
+        "change_24h": -2.55
+      },
+      {
+        "symbol": "XRP",
+        "change_24h": -2.78
+      },
+      {
+        "symbol": "SOL",
+        "change_24h": -1.55
+      },
+      {
+        "symbol": "DOGE",
+        "change_24h": -2.7
+      }
+    ],
+    "fng": 19,
+    "fng_prev": 19,
+    "fng_week": 15,
+    "cap_jpy": 296193959823127.94,
+    "cap_24h": -5.27,
+    "btc_dom": 54.46
+  },
+  "comment": "主要な銘柄が値を下げており、市場には慎重な雰囲気が広がっています。今後の値動きや全体の推移に注目です。",
+  "comment_source": "ai",
+  "image": "2027/01/market-2027-01-01-noon.jpg"
+}
