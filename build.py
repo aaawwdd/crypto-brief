@@ -354,7 +354,7 @@ def site_nav(ctx, path):
   <details class="dd"><summary class="nav-i{on('news')}">ニュース</summary>
     <div class="dd-menu"><a class="dd-all" href="/">新着ニュース(すべて)</a>{cats}</div></details>
   <details class="dd"><summary class="nav-i{on('market')}">相場</summary>
-    <div class="dd-menu"><a class="dd-all" href="/market/">価格一覧・今日の市場</a>{coins}</div></details>
+    <div class="dd-menu"><a class="dd-all" href="/market/">価格一覧・今日の市場</a>{coins}<a class="dd-sub" href="/market/fear-greed/">恐怖・強欲指数</a><a class="dd-sub" href="/market/halving/">半減期カウントダウン</a></div></details>
   <a class="nav-i{on('brief')}" href="/briefing/">まとめ</a>
   <a class="nav-i{on('guide')}" href="/guide/">ガイド</a>
   <a class="nav-i{on('glossary')}" href="/glossary/">用語集</a>
@@ -649,6 +649,7 @@ def build_article(a, related, newer, older, ctx):
   <a class="source-btn" href="{e(a['source_url'])}" target="_blank" rel="noopener nofollow">元記事を読む({e(a['source_name'])})<span>↗</span></a>
   <div class="tags">{tags}</div>
   {share_bar(a['title'], article_url(a))}
+  {learn_links(a, ctx)}
   {ad_block()}
   {trust_box(a, src)}
 </article>
@@ -778,6 +779,7 @@ def market_panel(ctx, more=True):
   <span class="mkt-label">{gl_link(ctx, "恐怖・強欲指数", "恐怖・強欲指数", "恐怖強欲指数", "Fear & Greed Index")}</span>
   <div class="fng-wrap">{fng_gauge(v)}<div class="fng-val"><b>{v}</b><span style="color:{fng_color(v)}">{fng_label(v)}</span></div></div>
   <small>{e(sub)}</small>
+  <a class="mkt-sub" href="/market/fear-greed/">推移を見る →</a>
 </div>""")
     if g:
         ch = g.get("change_24h") or 0
@@ -821,6 +823,7 @@ def build_market(articles, ctx):
   <table><thead><tr><th>銘柄</th><th>価格</th><th>24時間</th><th class="m-spark">7日間</th></tr></thead><tbody>{rows}</tbody></table>
   <p class="market-note"><span class="q-time">{fmt_time(prices['updated']) + ' 時点・24h比' if prices else ''}</span> ページを開いている間、約2分ごとに自動更新します。銘柄名を押すとチャートと関連ニュースを見られます。価格データ: CoinGecko</p>
 </div>
+<div class="mkt-links"><a href="/market/fear-greed/"><b>恐怖・強欲指数</b><span>今日の値と推移グラフ</span></a><a href="/market/halving/"><b>半減期カウントダウン</b><span>次の半減期まであと何日?</span></a></div>
 {section_head("相場のニュース", "MARKET NEWS")}{card_list(news)}"""
     write("/market/", page("暗号資産の価格一覧(円建て)・今日の相場", body, ctx, path="/market/",
                            desc="ビットコイン・イーサリアム・XRPなど主要な暗号資産の円建て価格と24時間の値動き、最新の相場ニュース。"))
@@ -1271,7 +1274,7 @@ def term_mentions(t, articles, n=6):
     hits = []
     for a in articles:
         text = " ".join([a["title"], " ".join(a.get("summary") or []), " ".join(a.get("detail") or []),
-                         (a.get("term") or {}).get("word", "")])
+                         a.get("background") or "", a.get("why") or "", (a.get("term") or {}).get("word", "")])
         if any(w in text for w in words):
             hits.append(a)
             if len(hits) >= n:
@@ -1285,16 +1288,22 @@ def build_glossary(terms, articles, ctx):
     for t in terms:
         path = f"/glossary/{t['slug']}/"
         w = t["word"]
-        news = term_mentions(t, articles)
+        news = term_mentions(t, articles, n=8)
+        words_all = [w] + list(t.get("aliases") or [])
+        live = ""
+        if any(x in ("半減期", "ビットコイン半減期", "Halving") for x in words_all):
+            live = '<div class="box learn-box"><h3>ライブデータ</h3><ul><li><a href="/market/halving/">ビットコイン半減期カウントダウン(次はいつ?)</a></li></ul></div>'
+        elif any(x in ("恐怖・強欲指数", "恐怖強欲指数", "Fear & Greed Index") for x in words_all):
+            live = '<div class="box learn-box"><h3>ライブデータ</h3><ul><li><a href="/market/fear-greed/">恐怖・強欲指数(今日の値と推移)</a></li></ul></div>'
+        news_html = live
         rel = []
         for r in t.get("related") or []:
             slug = by_word.get(norm(r))
             if slug and slug != t["slug"] and slug not in [x[1] for x in rel]:
                 rel.append((r, slug))
         sec = lambda h, body, cls="": (f'<section class="gl-sec {cls}"><h2>{h}</h2><p>{e(body)}</p></section>' if body else "")
-        news_html = ""
         if news:
-            news_html = (f'<section class="gl-news"><h2>「{e(w)}」が出てくる最近のニュース</h2><ul>' +
+            news_html += (f'<section class="gl-news"><h2>「{e(w)}」が出てくる最近のニュース</h2><ul>' +
                          "".join(f'<li><a href="{article_url(a)}"><span>{fmt_time(a["published"])}</span>{e(a["title"])}</a></li>'
                                  for a in news) + "</ul></section>")
         rel_html = ""
@@ -1591,6 +1600,281 @@ def build_static_pages(ctx):
     (PUBLIC_DIR / "404.html").write_text(page("ページが見つかりません", nf, ctx, noindex=True), encoding="utf-8")
 
 
+
+# ---------------------------------------------------------------- 恐怖・強欲指数 / 半減期
+FNG_PATH = "/market/fear-greed/"
+HALVING_PATH = "/market/halving/"
+FNG_CLS = {"extreme fear": "極度の恐怖", "fear": "恐怖", "neutral": "中立", "greed": "強欲", "extreme greed": "極度の強欲"}
+FNG_ORDER = ["extreme fear", "fear", "neutral", "greed", "extreme greed"]
+FNG_COL = {"extreme fear": "#d9434b", "fear": "#ee8a3a", "neutral": "#9aa3b2", "greed": "#5cbf87", "extreme greed": "#16a06a"}
+FNG_CREDIT = ('<p class="src-credit">データ: <a href="https://alternative.me/crypto/fear-and-greed-index/" target="_blank" '
+              'rel="noopener">Alternative.me「Crypto Fear &amp; Greed Index」</a>(1日1回更新)</p>')
+
+
+def fng_cls_of(row):
+    c = (row[2] if len(row) > 2 else "") or ""
+    return c if c in FNG_CLS else None
+
+
+def fng_line_svg(rows, w=640, h=200, pad=28):
+    """推移の折れ線(0〜100)。背景に5つのゾーンの帯。"""
+    if len(rows) < 2:
+        return ""
+    n = len(rows)
+    x = lambda i: pad + (w - pad - 8) * i / (n - 1)
+    y = lambda v: 8 + (h - 8 - 22) * (1 - v / 100)
+    bands = ""
+    for lo, hi, key in ((0, 25, "extreme fear"), (25, 45, "fear"), (45, 55, "neutral"), (55, 75, "greed"), (75, 100, "extreme greed")):
+        bands += f'<rect x="{pad}" y="{y(hi):.1f}" width="{w - pad - 8}" height="{y(lo) - y(hi):.1f}" fill="{FNG_COL[key]}" opacity=".10"/>'
+    grid = "".join(f'<text x="{pad - 6}" y="{y(v) + 4:.1f}" text-anchor="end" class="sv-axis">{v}</text>' for v in (0, 25, 50, 75, 100))
+    pts = " ".join(f"{x(i):.1f},{y(r[1]):.1f}" for i, r in enumerate(rows))
+    first, last = rows[0][0], rows[-1][0]
+    labels = (f'<text x="{pad}" y="{h - 4}" class="sv-axis">{first[:4]}/{int(first[5:7])}/{int(first[8:])}</text>'
+              f'<text x="{w - 8}" y="{h - 4}" text-anchor="end" class="sv-axis">{last[:4]}/{int(last[5:7])}/{int(last[8:])}</text>')
+    lx, ly = x(n - 1), y(rows[-1][1])
+    return (f'<svg class="fng-line" viewBox="0 0 {w} {h}" role="img" aria-label="恐怖・強欲指数の推移 {first}〜{last}" '
+            f'xmlns="http://www.w3.org/2000/svg">{bands}{grid}<polyline points="{pts}" fill="none" class="sv-line" stroke-width="2"/>'
+            f'<circle cx="{lx:.1f}" cy="{ly:.1f}" r="4" class="sv-dot"/>{labels}</svg>')
+
+
+def fng_bars_svg(rows, w=640, h=150):
+    """直近30日の棒グラフ(色はその日の分類)。"""
+    if not rows:
+        return ""
+    n = len(rows)
+    bw = (w - 16) / n
+    out = ""
+    for i, r in enumerate(rows):
+        bh = (h - 30) * r[1] / 100
+        col = FNG_COL.get(fng_cls_of(r) or "", "#9aa3b2")
+        out += (f'<rect x="{8 + i * bw + 1:.1f}" y="{h - 20 - bh:.1f}" width="{max(bw - 2, 1):.1f}" height="{bh:.1f}" fill="{col}" rx="1.5">'
+                f'<title>{r[0]} {r[1]}</title></rect>')
+    first, last = rows[0][0], rows[-1][0]
+    return (f'<svg class="fng-bars" viewBox="0 0 {w} {h}" role="img" aria-label="直近30日の恐怖・強欲指数" xmlns="http://www.w3.org/2000/svg">{out}'
+            f'<text x="8" y="{h - 4}" class="sv-axis">{int(first[5:7])}/{int(first[8:])}</text>'
+            f'<text x="{w - 8}" y="{h - 4}" text-anchor="end" class="sv-axis">{int(last[5:7])}/{int(last[8:])}</text></svg>')
+
+
+def fng_jdate(d):
+    return f"{int(d[:4])}年{int(d[5:7])}月{int(d[8:])}日"
+
+
+def build_fear_greed(ctx):
+    m = ctx.get("market") or {}
+    hist = read_json(DATA_DIR / "fng_history.json", []) or []
+    fng = m.get("fng") or {}
+    if not hist and not fng:
+        return False
+    if hist:
+        today_row = hist[-1]
+    else:
+        today_row = [fng["date"], int(fng["value"]), fng.get("cls") or ""]
+    v, day = today_row[1], today_row[0]
+    cls = fng_cls_of(today_row) or {"極度の恐怖": "extreme fear", "恐怖": "fear", "中立": "neutral",
+                                     "強欲": "greed", "極度の強欲": "extreme greed"}[fng_label(v)]
+    label = FNG_CLS[cls]
+    by_day = {r[0]: r for r in hist}
+
+    def ago(days):
+        d = (datetime.strptime(day, "%Y-%m-%d") - timedelta(days=days)).strftime("%Y-%m-%d")
+        return by_day.get(d)
+    tiles = ""
+    for name, days in (("昨日", 1), ("1週間前", 7), ("1か月前", 30), ("1年前", 365)):
+        r = ago(days)
+        if r:
+            c = fng_cls_of(r)
+            tiles += (f'<div class="fg-tile"><span>{name}</span><b>{r[1]}</b>'
+                      f'<em style="color:{FNG_COL.get(c or "", "#9aa3b2")}">{FNG_CLS.get(c, fng_label(r[1]))}</em></div>')
+    # いまのゾーンが何日続いているか
+    streak = 0
+    for r in reversed(hist):
+        if fng_cls_of(r) == cls:
+            streak += 1
+        else:
+            break
+    stats = ""
+    year = [r for r in hist if r[0] > (datetime.strptime(day, "%Y-%m-%d") - timedelta(days=365)).strftime("%Y-%m-%d")]
+    if len(year) >= 30:
+        hi = max(year, key=lambda r: r[1])
+        lo = min(year, key=lambda r: r[1])
+        avg = sum(r[1] for r in year) / len(year)
+        avg30 = sum(r[1] for r in hist[-30:]) / len(hist[-30:])
+        stats = f"""<table class="fg-table"><tbody>
+<tr><th>直近30日の平均</th><td>{avg30:.0f}</td></tr>
+<tr><th>直近1年の平均</th><td>{avg:.0f}</td></tr>
+<tr><th>直近1年の最高</th><td>{hi[1]}({fng_jdate(hi[0])})</td></tr>
+<tr><th>直近1年の最低</th><td>{lo[1]}({fng_jdate(lo[0])})</td></tr>
+{f'<tr><th>「{label}」が続いている日数</th><td>{streak}日</td></tr>' if streak else ''}
+</tbody></table>"""
+    dist = ""
+    classed = [r for r in hist if fng_cls_of(r)]
+    if len(classed) >= 100:
+        total = len(classed)
+        bars = ""
+        for k in FNG_ORDER:
+            cnt = sum(1 for r in classed if r[2] == k)
+            pct = cnt / total * 100
+            bars += (f'<div class="fg-dist-row"><span>{FNG_CLS[k]}</span><div class="fg-dist-bar"><i style="width:{pct:.1f}%;background:{FNG_COL[k]}"></i></div>'
+                     f'<b>{pct:.0f}%</b><small>{cnt:,}日</small></div>')
+        dist = (f'<h2>これまでの分布({fng_jdate(classed[0][0])}〜)</h2>'
+                f'<p>記録が残っている{total:,}日のうち、それぞれの分類だった日の割合です。</p><div class="fg-dist">{bars}</div>')
+    charts = ""
+    if len(hist) >= 30:
+        charts += f'<h2>直近30日の動き</h2><div class="fg-chart">{fng_bars_svg(hist[-30:])}</div>'
+    if len(year) >= 60:
+        charts += f'<h2>直近1年の推移</h2><div class="fg-chart">{fng_line_svg(year)}</div>'
+    if charts:
+        charts += FNG_CREDIT
+    gl = gl_link(ctx, "恐怖・強欲指数の用語解説", "恐怖・強欲指数", "恐怖強欲指数", "Fear & Greed Index")
+    body = f"""<nav class="crumb"><a href="/">トップ</a><span>›</span><a href="/market/">相場</a></nav>
+<div class='page-head'><span>FEAR &amp; GREED INDEX</span><h1>暗号資産の恐怖・強欲指数(今日の値と推移)</h1></div>
+<p class="guide-intro">ビットコイン市場の「投資家の気分」を0〜100の数字で表した指標です。0に近いほど不安が強く(恐怖)、100に近いほど楽観的(強欲)とされます。毎日の値と、これまでの推移をまとめました。</p>
+<section class="fg-now">
+  <div class="fg-main">{fng_gauge(v)}<div class="fng-val"><b>{v}</b><span style="color:{FNG_COL[cls]}">{label}</span></div></div>
+  <p class="fg-date">{fng_jdate(day)}の値</p>
+  <div class="fg-tiles">{tiles}</div>
+  {FNG_CREDIT}
+</section>
+{charts}
+{stats and '<h2>数字で見る</h2>' + stats}
+{dist}
+<h2>恐怖・強欲指数とは</h2>
+<p>米国のAlternative.meが毎日公表している指標で、ビットコインの市場心理を数字にしたものです。0〜24が「極度の恐怖」、100に近づくほど「極度の強欲」と分類されます。値が大きく下がっているときは不安が広がっている状態、大きく上がっているときは楽観が広がっている状態といえます。</p>
+<h2>何から計算しているの?</h2>
+<p>Alternative.meは、次の要素を組み合わせて計算していると説明しています。</p>
+<ul class="fg-list">
+<li><b>値動きの大きさ</b>(25%):最近の価格変動や下落の幅</li>
+<li><b>勢いと取引量</b>(25%):取引の勢いと出来高</li>
+<li><b>SNSの反応</b>(15%):ビットコインに関する投稿の量や反応</li>
+<li><b>アンケート</b>(15%):現在は休止中</li>
+<li><b>ドミナンス</b>(10%):暗号資産全体に占めるビットコインの割合</li>
+<li><b>検索の動向</b>(10%):ビットコイン関連の検索の増え方</li>
+</ul>
+<h2>見るときの注意</h2>
+<p>この指数は「今の市場の雰囲気」を表すもので、この先の値動きを予想するものではありません。「恐怖」が長く続くこともあれば、「強欲」のまま上昇が続くこともあります。売買の判断は、ご自身の状況やほかの情報もあわせて行ってください。当サイトは投資の助言をしていません。</p>
+<div class="box learn-box"><h3>あわせて見る</h3><ul>
+<li><a href="/market/">今日の市場と価格一覧</a></li>
+<li><a href="{coin_url({"id": "bitcoin"})}">ビットコインの価格と最新ニュース</a></li>
+<li><a href="{HALVING_PATH}">ビットコイン半減期カウントダウン</a></li>
+</ul>{f'<p class="learn-gl">{gl}</p>' if gl and 'href' in gl else ''}</div>"""
+    ld = {"@context": "https://schema.org", "@type": "WebPage", "name": "暗号資産の恐怖・強欲指数(今日の値と推移)",
+          "url": f"{URL}{FNG_PATH}", "dateModified": m.get("updated") or now_jst().isoformat(timespec="minutes"),
+          "publisher": {"@type": "Organization", "name": SITE, "url": URL}}
+    write(FNG_PATH, page(f"恐怖・強欲指数(Fear & Greed Index)今日は{v}「{label}」|推移とグラフ", body, ctx, path=FNG_PATH,
+                         desc=f"暗号資産(ビットコイン)の恐怖・強欲指数の今日の値は{v}({label})。昨日・1週間前との比較、30日と1年の推移グラフ、これまでの分布をまとめています。",
+                         head_extra=ld_tag(ld, crumb_ld(("トップ", "/"), ("相場", "/market/"), ("恐怖・強欲指数", FNG_PATH)))))
+    return True
+
+
+HALVINGS = [  # (回, 日付, ブロック高, 前の報酬, 後の報酬)
+    (1, "2012年11月28日", 210_000, "50", "25"),
+    (2, "2016年7月9日", 420_000, "25", "12.5"),
+    (3, "2020年5月11日", 630_000, "12.5", "6.25"),
+    (4, "2024年4月20日", 840_000, "6.25", "3.125"),
+]
+
+
+def build_halving(ctx):
+    ch = (ctx.get("market") or {}).get("chain") or {}
+    if not ch.get("height"):
+        return False
+    h = int(ch["height"])
+    nxt = (h // 210_000 + 1) * 210_000
+    left = nxt - h
+    done = (h - (nxt - 210_000)) / 210_000 * 100
+    base = dt(ch["checked"])
+    eta = base + timedelta(seconds=left * 600)
+    avg = float(ch.get("avg_block_sec") or 600)
+    eta_recent = base + timedelta(seconds=left * avg)
+    n_next = nxt // 210_000
+    reward_now = 50 / (2 ** (nxt // 210_000 - 1))
+    reward_next = reward_now / 2
+    fmt_r = lambda r: f"{r:.8f}".rstrip("0").rstrip(".")
+    jd = lambda d: f"{d.year}年{d.month}月{d.day}日"
+    rows = "".join(f"<tr><td>{n}回目</td><td>{d}</td><td>{b:,}</td><td>{p} → {q} BTC</td></tr>" for n, d, b, p, q in HALVINGS)
+    rows += (f'<tr class="hv-next"><td>{n_next}回目(予想)</td><td>{jd(eta)}ごろ</td><td>{nxt:,}</td>'
+             f'<td>{fmt_r(reward_now)} → {fmt_r(reward_next)} BTC</td></tr>')
+    same = abs((eta_recent - eta).days) < 7
+    pace = ("" if same else
+            f'<p class="hv-pace">直近のブロックは平均約{avg / 60:.1f}分ごとに生まれています。このペースが続くと<b>{jd(eta_recent)}ごろ</b>になる計算です。</p>')
+    body = f"""<nav class="crumb"><a href="/">トップ</a><span>›</span><a href="/market/">相場</a></nav>
+<div class='page-head'><span>BITCOIN HALVING</span><h1>ビットコイン半減期カウントダウン</h1></div>
+<p class="guide-intro">ビットコインの新しい発行ペースが半分になる「半減期」まで、あと何ブロック・何日かを自動で計算しています。サイトの更新(1日3回)のたびに最新のブロック高に合わせて計算し直します。</p>
+<section class="hv-now">
+  <p class="hv-label">次の半減期({n_next}回目)の予想日</p>
+  <p class="hv-date">{jd(eta)}ごろ</p>
+  <p class="hv-count" data-countdown="{eta.isoformat(timespec='minutes')}">あと約{max(0, (eta - base).days)}日</p>
+  <div class="hv-bar" aria-label="今の期間の進み具合 {done:.1f}%"><i style="width:{done:.1f}%"></i></div>
+  <div class="hv-nums">
+    <div><span>今のブロック高</span><b>{h:,}</b></div>
+    <div><span>半減期のブロック高</span><b>{nxt:,}</b></div>
+    <div><span>残りブロック</span><b>{left:,}</b></div>
+    <div><span>1ブロックの報酬</span><b>{fmt_r(reward_now)} → {fmt_r(reward_next)} BTC</b></div>
+  </div>
+  <p class="src-credit">ブロック高: {e(ch.get("source") or "mempool.space")}({fmt_time(ch["checked"])} 時点)。予想日は1ブロック10分として計算した目安で、実際の日付は前後します。</p>
+  {pace}
+</section>
+<h2>半減期とは</h2>
+<p>ビットコインは、取引の記録(ブロック)を新しく作った人(マイナー)に、報酬として新しいビットコインが発行される仕組みです。この報酬が<b>21万ブロックごとに半分</b>になるのが半減期です。1ブロックはおよそ10分で作られるので、約4年に1回やってきます。</p>
+<p>半分になるのは「新しく発行されるビットコインの量」です。ビットコインの価格や、すでに持っているビットコインの数が半分になるわけではありません。</p>
+<h2>これまでの半減期</h2>
+<div class="tbl-wrap"><table class="hv-table"><thead><tr><th>回</th><th>日付</th><th>ブロック高</th><th>1ブロックの報酬</th></tr></thead><tbody>{rows}</tbody></table></div>
+<p>発行の上限は約2,100万枚と決められていて、半減期をくり返しながら発行のペースがゆっくりになっていきます。</p>
+<h2>半減期と価格の関係</h2>
+<p>半減期は新しく出回るビットコインの量が減るできごとなので、毎回大きな注目を集めます。ただし、価格は需要や金利、規制など多くの要因で動くため、半減期のあとに価格が必ず上がる(または下がる)と決まっているわけではありません。当サイトは投資の助言をしていません。</p>
+<div class="box learn-box"><h3>あわせて見る</h3><ul>
+<li><a href="{coin_url({"id": "bitcoin"})}">ビットコインの価格と最新ニュース</a></li>
+<li><a href="{FNG_PATH}">恐怖・強欲指数(今日の値と推移)</a></li>
+<li><a href="/glossary/">暗号資産の用語集</a></li>
+</ul></div>"""
+    ld = {"@context": "https://schema.org", "@type": "WebPage", "name": "ビットコイン半減期カウントダウン",
+          "url": f"{URL}{HALVING_PATH}", "dateModified": ch["checked"],
+          "publisher": {"@type": "Organization", "name": SITE, "url": URL}}
+    write(HALVING_PATH, page(f"ビットコイン半減期カウントダウン|次は{eta.year}年{eta.month}月ごろ(あと{left:,}ブロック)", body, ctx,
+                             path=HALVING_PATH,
+                             desc=f"ビットコインの次の半減期({n_next}回目)は{jd(eta)}ごろの見込み。今のブロック高{h:,}から残り{left:,}ブロック。これまでの半減期の日付と報酬、仕組みをやさしく解説。",
+                             head_extra=ld_tag(ld, crumb_ld(("トップ", "/"), ("相場", "/market/"), ("半減期カウントダウン", HALVING_PATH)))))
+    return True
+
+
+# 記事の下に出す「あわせて読みたい」。記事の内容に合うページを最大3つ
+LEARN_RULES = [
+    (("分離課税",), ("/guide/crypto-separate-tax/", "20%分離課税はいつから?わかりやすく解説")),
+    (("確定申告", "課税", "税金", "税制", "国税庁"), ("/guide/crypto-tax/", "仮想通貨の税金と確定申告ガイド")),
+    (("確定申告", "課税", "税金", "税制", "利益"), (TAX_PATH, "税金シミュレーターで自分の税額を計算")),
+    (("ステーブルコイン", "USDC", "USDT", "JPYC", "テザー"), ("/guide/stablecoin/", "ステーブルコインとは?種類と日本のルール")),
+    (("ETF",), ("/guide/bitcoin-etf/", "ビットコインETFとは?")),
+    (("半減期", "マイニング", "マイナー", "ハッシュレート"), (HALVING_PATH, "ビットコイン半減期カウントダウン")),
+    (("恐怖", "強欲", "投資家心理", "センチメント", "市場心理"), (FNG_PATH, "恐怖・強欲指数(今日の値と推移)")),
+    (("取引所", "口座", "金融庁", "登録"), ("/guide/how-to-choose-exchange/", "暗号資産取引所の選び方")),
+]
+
+
+def learn_links(a, ctx):
+    text = " ".join([a["title"], " ".join(a.get("summary") or []), " ".join(a.get("detail") or []),
+                     a.get("background") or "", a.get("why") or ""])
+    guides_alive = ctx.get("guide_paths") or set()
+    out = []
+    coin = a.get("coin") or {}
+    for c in (ctx.get("prices") or {}).get("coins", []):
+        if coin and c["symbol"] == coin.get("symbol"):
+            out.append((coin_url(c), f"{c['name']}の価格と最新ニュース"))
+            break
+    for words, (path, label) in LEARN_RULES:
+        if len(out) >= 3:
+            break
+        if path.startswith("/guide/") and path not in guides_alive:
+            continue
+        if any(w in text for w in words) and path not in [p for p, _ in out]:
+            out.append((path, label))
+    if len(out) < 2 and a["category"] in ("market", "bitcoin", "altcoin") and FNG_PATH not in [p for p, _ in out]:
+        out.append((FNG_PATH, "恐怖・強欲指数(今日の値と推移)"))
+    if not out:
+        return ""
+    return ('<div class="box learn-box"><h3>あわせて読みたい</h3><ul>' +
+            "".join(f'<li><a href="{p}">{e(l)}</a></li>' for p, l in out[:3]) + "</ul></div>")
+
+
 def build_feeds(articles, briefings, terms=()):
     def u(loc, lastmod=None):
         lm = f"<lastmod>{lastmod}</lastmod>" if lastmod else ""
@@ -1600,7 +1884,8 @@ def build_feeds(articles, briefings, terms=()):
     urls = [u("/", today), u("/market/", today), u("/briefing/", today), u("/about/"), u("/privacy/"),
             u("/contact/"), u("/guide/")]
     urls += [u(f"/guide/{g['slug']}/", g["updated"] or None) for g in load_guides(ROOT)]
-    urls += [u(TAX_PATH, "2026-12-23")]
+    urls += [u(TAX_PATH, "2026-12-28")]
+    urls += [u(p, today) for p in (FNG_PATH, HALVING_PATH) if (PUBLIC_DIR / p.strip("/") / "index.html").exists()]
     prices = read_json(DATA_DIR / "prices.json") or {}
     urls += [u(coin_url(c), today) for c in prices.get("coins", [])]
     weeklies = load_weeklies()
@@ -1676,7 +1961,8 @@ def main():
         for w in [t["word"]] + list(t.get("aliases") or []):
             gl_by_word.setdefault(norm(w), t["slug"])
     ctx = {"prices": prices, "market": read_json(DATA_DIR / "market.json"), "months": months, "briefings": briefings, "important": important, "guides": guides,
-           "glossary": terms, "gl_by_word": gl_by_word, "gl_pairs": term_pairs(terms)}
+           "glossary": terms, "gl_by_word": gl_by_word, "gl_pairs": term_pairs(terms),
+           "guide_paths": {f"/guide/{g['slug']}/" for g in guides}}
 
     if PUBLIC_DIR.exists():
         shutil.rmtree(PUBLIC_DIR)
@@ -1705,6 +1991,8 @@ def main():
     build_briefings(briefings, by_id, ctx)
     build_market(articles, ctx)
     build_coins(articles, ctx)
+    build_fear_greed(ctx)
+    build_halving(ctx)
     write_article_redirects(dups)
     build_search(articles, ctx)
     weeklies = load_weeklies()

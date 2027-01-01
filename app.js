@@ -106,6 +106,17 @@
   }
   relTimes(); setInterval(relTimes, 60000);
 
+  /* ---------- 半減期カウントダウン(予想日までの残り時間) ---------- */
+  function countdowns() {
+    document.querySelectorAll("[data-countdown]").forEach(function (el) {
+      var ms = new Date(el.getAttribute("data-countdown")).getTime() - Date.now();
+      if (!(ms > 0)) return;
+      var m = Math.floor(ms / 60000), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60);
+      el.textContent = "あと約" + d + "日" + h + "時間";
+    });
+  }
+  countdowns(); setInterval(countdowns, 60000);
+
   /* ---------- リンクをコピー ---------- */
   document.querySelectorAll("[data-copy]").forEach(function (b) {
     b.addEventListener("click", function () {

@@ -266,6 +266,8 @@ def fetch_prices(cfg):
 
 
 MARKET_PATH = DATA_DIR / "market.json"
+FNG_HISTORY_PATH = DATA_DIR / "fng_history.json"   # 恐怖・強欲指数の全期間 [[日付, 値, 分類], ...] 古い順
+HALVING_EVERY = 210_000                               # ビットコインの半減期はこのブロック数ごと
 
 
 def fetch_market(cfg):
@@ -278,9 +280,41 @@ def fetch_market(cfg):
         vals = [int(x["value"]) for x in d]
         out["fng"] = {"value": vals[0], "prev": vals[1] if len(vals) > 1 else None,
                       "week": vals[7] if len(vals) > 7 else None,
+                      "cls": (d[0].get("value_classification") or "").lower() or None,
                       "date": datetime.fromtimestamp(int(d[0]["timestamp"]), JST).strftime("%Y-%m-%d")}
     except Exception as e:   # 外部サービスの不具合でニュース更新を止めない
         print(f"[warn] 恐怖・強欲指数を取得できませんでした: {e}")
+    try:   # 全期間の推移(恐怖・強欲指数のページ用)。1日1回だけ取り直す
+        hist = read_json(FNG_HISTORY_PATH, []) or []
+        today_fng = (out.get("fng") or {}).get("date")
+        if not hist or (today_fng and hist[-1][0] != today_fng):
+            d = json.loads(http_get("https://api.alternative.me/fng/?limit=0"))["data"]
+            rows = {}
+            for x in d:
+                day = datetime.fromtimestamp(int(x["timestamp"]), JST).strftime("%Y-%m-%d")
+                rows[day] = [day, int(x["value"]), (x.get("value_classification") or "").lower()]
+            if len(rows) > 30:
+                write_json(FNG_HISTORY_PATH, [rows[k] for k in sorted(rows)])
+    except Exception as e:
+        print(f"[warn] 恐怖・強欲指数の推移を取得できませんでした: {e}")
+    try:   # ビットコインのブロック高(半減期カウントダウン用)
+        tip = int(http_get("https://mempool.space/api/blocks/tip/height").decode().strip())
+        avg = 600.0
+        try:
+            da = json.loads(http_get("https://mempool.space/api/v1/difficulty-adjustment"))
+            if 300_000 <= float(da.get("timeAvg") or 0) <= 1_200_000:   # ミリ秒。極端な値は使わない
+                avg = float(da["timeAvg"]) / 1000
+        except Exception:
+            pass
+        out["chain"] = {"height": tip, "avg_block_sec": round(avg, 1), "source": "mempool.space",
+                        "checked": now_jst().isoformat(timespec="minutes")}
+    except Exception as e:
+        try:
+            tip = int(http_get("https://blockchain.info/q/getblockcount").decode().strip())
+            out["chain"] = {"height": tip, "avg_block_sec": 600.0, "source": "blockchain.com",
+                            "checked": now_jst().isoformat(timespec="minutes")}
+        except Exception as e2:
+            print(f"[warn] ブロック高を取得できませんでした: {e} / {e2}")
     try:
         key = os.environ.get("COINGECKO_API_KEY")
         g = json.loads(http_get("https://api.coingecko.com/api/v3/global" + (f"?x_cg_demo_api_key={key}" if key else "")))["data"]
@@ -587,12 +621,21 @@ def to_importance(v):
         return 1
 
 
+def title_key(t):
+    """見出しの比較用。空白と記号を除いて比べる。"""
+    return re.sub(r"[\s、。,.!?!?「」『』()()・:：\-—〜~]", "", t or "")
+
+
 def save_results(cfg, items, ai, prices):
     now = now_jst()
     day, slot = SLOT if SLOT else (now, slot_of(now))
     batch_id = f"{day:%Y-%m-%d}-{slot}"
     coins = prices["coins"] if prices else []
     saved = []
+    seen_titles = {}   # 見出しが同じ記事は、同じ出来事を二重に載せたものとみなして載せない
+    for old in load_articles()[:200]:
+        if not old.get("duplicate_of"):
+            seen_titles.setdefault(title_key(old["title"]), old["id"])
     for a in ai.get("articles", []):
         if a.get("skip") or len(saved) >= cfg["max_articles_per_run"]:
             continue
@@ -609,6 +652,9 @@ def save_results(cfg, items, ai, prices):
         if checked != title or price_note:
             print(f"  [見出しを確認] 今の価格と食い違うため{'差し替え' if checked != title else '注記を付加'}: {title} → {checked}")
         title = checked
+        if title_key(title) in seen_titles:
+            print(f"  [重複] 同じ見出しの記事がすでにあるので載せません: {title}(先の記事 {seen_titles[title_key(title)]})")
+            continue
         coin = detect_coin(title, coins)
         term = a.get("term") if isinstance(a.get("term"), dict) and a["term"].get("word") else None
         detail = []
@@ -659,6 +705,7 @@ def save_results(cfg, items, ai, prices):
                                                            check=lambda im: image_has_text(cfg, im))
         write_json(CONTENT_DIR / f"{now:%Y}" / f"{now:%m}" / f"{article['id']}.json", article)
         saved.append(article["id"])
+        seen_titles[title_key(title)] = article["id"]
         print(f"  ✓ {title}{'  [画像あり]' if article['image'] else ''}{'  [詳しく]' if detail else ''}")
 
     b = ai.get("briefing") or {}

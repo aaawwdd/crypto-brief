@@ -35,5 +35,6 @@
   "batch": "2026-12-30-noon",
   "coin": null,
   "image": "2026/12/20261230-e8e453f1.jpg",
-  "thumb": "2026/12/20261230-e8e453f1-t.jpg"
+  "thumb": "2026/12/20261230-e8e453f1-t.jpg",
+  "duplicate_of": "20261230-2f542e75"
 }
