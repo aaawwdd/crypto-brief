@@ -3,14 +3,21 @@
     "value": 19,
     "prev": 19,
     "week": 15,
+    "cls": "extreme fear",
     "date": "2027-01-01"
   },
   "global": {
-    "market_cap_jpy": 297822370044883.75,
-    "volume_jpy": 6765999818217.562,
-    "btc_dominance": 54.16,
-    "eth_dominance": 10.85,
-    "change_24h": -1.97
+    "market_cap_jpy": 296535472486572.5,
+    "volume_jpy": 6384786018829.286,
+    "btc_dominance": 54.15,
+    "eth_dominance": 10.81,
+    "change_24h": -2.25
   },
-  "updated": "2027-01-02T02:20+09:00"
+  "updated": "2027-01-02T04:46+09:00",
+  "chain": {
+    "height": 982656,
+    "avg_block_sec": 561.0,
+    "source": "mempool.space",
+    "checked": "2027-01-02T04:46+09:00"
+  }
 }

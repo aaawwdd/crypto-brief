@@ -628,3 +628,55 @@ html:not([data-theme="light"]) .theme-btn .ic-sun { display: block; } html:not([
 
 .tool-season { margin: 4px 0 18px; padding: 10px 14px; font-size: 14px; background: var(--tint); border-left: 3px solid var(--gold); border-radius: 0 4px 4px 0; }
 .tool-season a { color: var(--link); text-decoration: underline; text-underline-offset: 2px; }
+
+/* ---------- 恐怖・強欲指数 / 半減期 / あわせて読みたい ---------- */
+.dd-menu a.dd-sub { border-top: 1px solid var(--rule); color: var(--gold); }
+.mkt-sub { margin-top: 2px; font-size: 12px; font-weight: 700; color: var(--link); }
+.mkt-links { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 18px 0 8px; }
+.mkt-links a { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--gold); }
+.mkt-links b { font-size: 15px; color: var(--heading); } .mkt-links span { font-size: 12px; color: var(--sub); }
+.src-credit { font-size: 12px; color: var(--sub); margin: 8px 0 0; line-height: 1.6; }
+.src-credit a { color: var(--link); text-decoration: underline; text-underline-offset: 2px; }
+.fg-now, .hv-now { background: var(--card); border: 1px solid var(--line); padding: 20px; margin: 16px 0 8px; }
+.fg-main { display: flex; align-items: center; justify-content: center; gap: 16px; }
+.fg-main .fng-gauge { width: 190px; }
+.fg-main .fng-val b { font-size: 44px; line-height: 1; } .fg-main .fng-val span { font-size: 17px; font-weight: 800; }
+.fg-date { text-align: center; font-size: 13px; color: var(--sub); margin: 6px 0 14px; }
+.fg-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.fg-tile { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 4px; background: var(--soft); }
+.fg-tile span { font-size: 12px; color: var(--sub); } .fg-tile b { font-size: 22px; color: var(--heading); } .fg-tile em { font-style: normal; font-size: 12px; font-weight: 700; }
+.fg-chart { background: var(--card); border: 1px solid var(--line); padding: 10px; }
+.fg-chart svg { width: 100%; height: auto; display: block; }
+.fng-line .sv-line { stroke: var(--heading); } .fng-line .sv-dot { fill: var(--gold); }
+.fng-line .sv-axis, .fng-bars .sv-axis { font-size: 11px; fill: var(--sub); }
+.fg-table, .hv-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.fg-table th, .fg-table td, .hv-table th, .hv-table td { padding: 9px 10px; border-bottom: 1px solid var(--rule); text-align: left; }
+.fg-table td { text-align: right; font-weight: 700; white-space: nowrap; }
+.hv-table thead th { font-size: 12px; color: var(--sub); }
+.hv-table tr.hv-next td { color: var(--gold); font-weight: 700; }
+.tbl-wrap { overflow-x: auto; }
+.fg-dist { display: flex; flex-direction: column; gap: 8px; }
+.fg-dist-row { display: grid; grid-template-columns: 80px 1fr 40px 60px; align-items: center; gap: 8px; font-size: 13px; }
+.fg-dist-bar { height: 10px; background: var(--soft); } .fg-dist-bar i { display: block; height: 100%; }
+.fg-dist-row b { text-align: right; } .fg-dist-row small { color: var(--sub); text-align: right; }
+.fg-list { padding-left: 1.2em; } .fg-list li { margin: 4px 0; }
+.hv-label { margin: 0; font-size: 13px; color: var(--sub); text-align: center; }
+.hv-date { margin: 4px 0; text-align: center; font-size: 30px; font-weight: 800; color: var(--heading); }
+.hv-count { margin: 0 0 14px; text-align: center; font-size: 16px; font-weight: 700; color: var(--gold); }
+.hv-bar { height: 10px; background: var(--soft); margin-bottom: 14px; } .hv-bar i { display: block; height: 100%; background: var(--gold); }
+.hv-nums { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.hv-nums div { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; background: var(--soft); }
+.hv-nums span { font-size: 12px; color: var(--sub); } .hv-nums b { font-size: 17px; color: var(--heading); }
+.hv-pace { font-size: 13px; margin: 10px 0 0; }
+.learn-box { background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--gold); padding: 14px 18px; margin: 18px 0; }
+.learn-box h3 { margin: 0 0 6px; font-size: 14px; color: var(--heading); }
+.learn-box ul { margin: 0; padding-left: 1.1em; } .learn-box li { margin: 5px 0; }
+.learn-box a { color: var(--link); font-weight: 600; }
+.learn-gl { margin: 8px 0 0; font-size: 13px; }
+@media (max-width: 640px) {
+  .fg-tiles { grid-template-columns: repeat(2, 1fr); }
+  .mkt-links { grid-template-columns: 1fr; }
+  .fg-main .fng-gauge { width: 150px; } .fg-main .fng-val b { font-size: 36px; }
+  .hv-date { font-size: 26px; }
+  .fg-dist-row { grid-template-columns: 70px 1fr 36px; } .fg-dist-row small { display: none; }
+}
