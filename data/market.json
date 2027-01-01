@@ -6,11 +6,11 @@
     "date": "2027-01-01"
   },
   "global": {
-    "market_cap_jpy": 296193959823127.94,
-    "volume_jpy": 10095645174231.967,
-    "btc_dominance": 54.46,
-    "eth_dominance": 10.7,
-    "change_24h": -5.27
+    "market_cap_jpy": 297067238092658.4,
+    "volume_jpy": 8893986110869.97,
+    "btc_dominance": 54.45,
+    "eth_dominance": 10.74,
+    "change_24h": -4.91
   },
-  "updated": "2027-01-01T12:15+09:00"
+  "updated": "2027-01-01T18:15+09:00"
 }

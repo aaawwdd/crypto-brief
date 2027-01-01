@@ -1,0 +1,39 @@
+{
+  "id": "20270101-8b7f37f0",
+  "published": "2027-01-01T08:30+09:00",
+  "added": "2027-01-01T18:16+09:00",
+  "title": "OpenAIのコーディング支援アプリ、設定オフでもコードが外部送信",
+  "summary": [
+    "OpenAIの「Codex」アプリでプライバシーに関する不具合が判明",
+    "分析機能をオフにしていてもコードの変更履歴がサーバーに送信",
+    "開発チームはすでにバグを修正しサーバー側のデータも破棄へ"
+  ],
+  "why": "AI開発ツールのセキュリティとプライバシーに関する重大な不具合が発覚し、注目を集めているため。",
+  "detail": [
+    "OpenAIのコーディング支援アプリ「Codex」において、ユーザーが分析機能を無効化しているにもかかわらず、ローカルでのコード変更履歴が同社のサーバーに送信されていたことが判明しました。",
+    "同アプリのチームを率いるティボ・ソティオー氏は12月30日、6月に導入された機能にバグがあったとXで認めました。OpenAIはすでにこの機能を無効化し、サーバーに届いたデータを破棄するようシステムを変更しています。",
+    "テストを行ったテスターによれば、挨拶を入力しただけに関係のないファイルの変更差分（Git diff）が外部に送信されたり、追跡外に設定していたファイルの内容が含まれていたケースが報告されています。",
+    "ただし、開発チームは送信されたデータがモデルのトレーニングには使用されておらず、実際の機密情報が流出した証拠はないとしています。ユーザーがモデル学習の拒否を選択していた設定自体は尊重されていました。"
+  ],
+  "background": "AI開発におけるプライバシー管理やデータの取り扱いは、開発者や企業ユーザーにとって極めて敏感な問題です。今回の不具合は情報漏洩の懸念を招きましたが、迅速な対応により実害は防がれた形となります。",
+  "key_figure": null,
+  "term": {
+    "word": "Git diff",
+    "meaning": "プログラムのソースコードの変更前と変更後の差分を表示する仕組みのこと。"
+  },
+  "importance": 2,
+  "category": "tech",
+  "tags": [
+    "OpenAI",
+    "AI",
+    "セキュリティ"
+  ],
+  "source_name": "CryptoSlate",
+  "official": false,
+  "source_url": "https://cryptoslate.com/openais-codex-sent-private-code-changes-to-its-servers-despite-users-disabling-analytics/",
+  "original_title": "OpenAI’s Codex sent private code changes to its servers despite users disabling analytics",
+  "batch": "2027-01-01-pm",
+  "coin": null,
+  "image": "2027/01/20270101-8b7f37f0.jpg",
+  "thumb": "2027/01/20270101-8b7f37f0-t.jpg"
+}

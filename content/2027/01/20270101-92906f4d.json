@@ -1,0 +1,43 @@
+{
+  "id": "20270101-92906f4d",
+  "published": "2026-12-31T23:37+09:00",
+  "added": "2027-01-01T18:16+09:00",
+  "title": "Bittensor、セキュリティ修正の未適用で22.9万TAO流出",
+  "summary": [
+    "暗号資産AIネットワーク「Bittensor」で不正流出",
+    "事前のセキュリティ修正が適用されず被害が拡大",
+    "開発チームが一時ネットワークを停止し対応にあたる"
+  ],
+  "why": "AI関連の人気暗号資産で大規模なハッキングが発生し、市場のセキュリティ懸念が高まるため。",
+  "detail": [
+    "暗号資産ネットワークのBittensor（TAO）が12月30日にハッキングを受け、約22万9,000TAOが不正に流出しました。原因は、ポスト量子移行で使用していたサードパーティ製ライブラリ「RISC Zero」の脆弱性です。",
+    "この脆弱性を突いた攻撃者は6つのアカウントの制御を奪い、そのうち5つから外部のブリッジなどを通じて約15万9,000TAOを持ち去りました。残りの70,000TAOは開発者によって保護されました。",
+    "オプテンサー財団の開発者は同日、ネットワークを一時停止して被害の拡大を防ぎました。その後、悪用された移行メカニズムを無効化し、不正な鍵を削除した上で、同日夕方に正常な稼働を再開させました。",
+    "財団の共同創設者であるジェコブ・スティーブス氏は、今回の被害を受けたユーザーに対して、今後数週間のうちにTAO建てで補償を行うことを個人的に表明しています。"
+  ],
+  "background": "Bittensorは次世代の量子耐性を見据えた移行を進めている最中でしたが、外部ソフトの脆弱性を突かれ巨額の流出を許しました。セキュリティ管理の甘さが露呈したことで、AI関連の分散型プロジェクトに対する信頼回復が急務となっています。",
+  "key_figure": {
+    "value": "229,000",
+    "unit": "TAO",
+    "label": "不正流出したトークン数量"
+  },
+  "term": {
+    "word": "脆弱性",
+    "meaning": "プログラムの設計ミスなどで生じる、セキュリティ上の弱点や欠陥のこと。"
+  },
+  "importance": 3,
+  "category": "tech",
+  "tags": [
+    "Bittensor",
+    "ハッキング",
+    "セキュリティ"
+  ],
+  "source_name": "The Block",
+  "official": false,
+  "source_url": "https://www.theblock.co/news/ecosystems/2026-12-31-bittensor-developers-failed-to-apply-security-fix-before-229000-tao-theft-foundation-says-458084",
+  "original_title": "Bittensor developers failed to apply security fix before 229,000 TAO theft, foundation says",
+  "batch": "2027-01-01-pm",
+  "coin": null,
+  "image": "2027/01/20270101-92906f4d.jpg",
+  "thumb": "2027/01/20270101-92906f4d-t.jpg"
+}
