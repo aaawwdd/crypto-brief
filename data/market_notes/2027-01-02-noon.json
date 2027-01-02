@@ -1,0 +1,36 @@
+{
+  "slot": "2027-01-02-noon",
+  "made": "2027-01-02T12:16+09:00",
+  "snapshot": {
+    "btc_jpy": 7688107,
+    "btc_24h": -4.17,
+    "btc_7d": -5.4631,
+    "alts": [
+      {
+        "symbol": "ETH",
+        "change_24h": -3.06
+      },
+      {
+        "symbol": "XRP",
+        "change_24h": -2.6
+      },
+      {
+        "symbol": "SOL",
+        "change_24h": -3.53
+      },
+      {
+        "symbol": "DOGE",
+        "change_24h": -4.94
+      }
+    ],
+    "fng": 12,
+    "fng_prev": 19,
+    "fng_week": 15,
+    "cap_jpy": 287964761514902.5,
+    "cap_24h": -5.72,
+    "btc_dom": 53.81
+  },
+  "comment": "全体的に下落が進み市場は極度の恐怖状態です。今後の底固めに注目が集まります。",
+  "comment_source": "ai",
+  "image": "2027/01/market-2027-01-02-noon.jpg"
+}
