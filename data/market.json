@@ -7,17 +7,17 @@
     "date": "2027-01-02"
   },
   "global": {
-    "market_cap_jpy": 280687323158381.94,
-    "volume_jpy": 8324432624500.458,
+    "market_cap_jpy": 280191374090272.84,
+    "volume_jpy": 8320655232625.696,
     "btc_dominance": 54.78,
-    "eth_dominance": 10.82,
-    "change_24h": -8.01
+    "eth_dominance": 10.8,
+    "change_24h": -6.91
   },
-  "updated": "2027-01-02T18:15+09:00",
+  "updated": "2027-01-02T19:17+09:00",
   "chain": {
-    "height": 982744,
-    "avg_block_sec": 560.1,
-    "source": "mempool.space",
-    "checked": "2027-01-02T18:15+09:00"
+    "height": 982752,
+    "avg_block_sec": 600.0,
+    "source": "blockchain.com",
+    "checked": "2027-01-02T19:17+09:00"
   }
 }
