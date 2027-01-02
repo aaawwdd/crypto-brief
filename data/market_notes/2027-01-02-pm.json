@@ -1,0 +1,36 @@
+{
+  "slot": "2027-01-02-pm",
+  "made": "2027-01-02T18:18+09:00",
+  "snapshot": {
+    "btc_jpy": 7644743,
+    "btc_24h": -5.07,
+    "btc_7d": -4.6643,
+    "alts": [
+      {
+        "symbol": "ETH",
+        "change_24h": -4.98
+      },
+      {
+        "symbol": "XRP",
+        "change_24h": -3.63
+      },
+      {
+        "symbol": "SOL",
+        "change_24h": -4.54
+      },
+      {
+        "symbol": "DOGE",
+        "change_24h": -5.52
+      }
+    ],
+    "fng": 12,
+    "fng_prev": 19,
+    "fng_week": 15,
+    "cap_jpy": 280687323158381.94,
+    "cap_24h": -8.01,
+    "btc_dom": 54.78
+  },
+  "comment": "全体的に下落が進み、市場心理は極度の不安に包まれています。",
+  "comment_source": "ai",
+  "image": "2027/01/market-2027-01-02-pm.jpg"
+}
