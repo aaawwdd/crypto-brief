@@ -1,23 +1,23 @@
 {
   "fng": {
-    "value": 19,
+    "value": 12,
     "prev": 19,
     "week": 15,
     "cls": "extreme fear",
-    "date": "2027-01-01"
+    "date": "2027-01-02"
   },
   "global": {
-    "market_cap_jpy": 290209833764668.94,
-    "volume_jpy": 6742045632658.875,
+    "market_cap_jpy": 287726771322685.2,
+    "volume_jpy": 7569925959925.921,
     "btc_dominance": 53.8,
-    "eth_dominance": 10.75,
-    "change_24h": -4.8
+    "eth_dominance": 10.7,
+    "change_24h": -5.34
   },
-  "updated": "2027-01-02T07:16+09:00",
+  "updated": "2027-01-02T11:42+09:00",
   "chain": {
-    "height": 982674,
-    "avg_block_sec": 559.7,
+    "height": 982701,
+    "avg_block_sec": 560.6,
     "source": "mempool.space",
-    "checked": "2027-01-02T07:16+09:00"
+    "checked": "2027-01-02T11:42+09:00"
   }
 }
